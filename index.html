@@ -5,31 +5,128 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Ежедневник-антихаос</title>
 <style>
-  :root { --bg: #121216; --card: #1c1c22; --text: #f3f3f6; --muted: #8e909e; --accent: #d4af37; --border: #2c2c35; }
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #0ea5e9;
+    --accent-hover: #0284c7;
+    --border: #e2e8f0;
+  }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+  }
   .app { width: 100%; max-width: 600px; }
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  h1 { font-size: 20px; margin: 0; color: var(--accent); }
-  .sync-btns button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; margin-left: 4px; }
-  textarea { width: 100%; height: 110px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 15px; resize: vertical; outline: none; }
-  textarea:focus { border-color: var(--accent); }
-  .main-btn { width: 100%; margin-top: 10px; padding: 14px; background: var(--accent); color: #121216; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  h1 { font-size: 20px; margin: 0; color: #0369a1; font-weight: 700; }
+  .sync-btns button {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(8px);
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 4px;
+    transition: 0.2s;
+  }
+  .sync-btns button:hover { background: #ffffff; }
+  textarea {
+    width: 100%;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--text);
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 15px;
+    resize: vertical;
+    outline: none;
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.06);
+  }
+  textarea:focus { border-color: var(--accent); background: #ffffff; }
+  .main-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px;
+    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    transition: 0.2s;
+  }
+  .main-btn:hover { background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); }
   .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 16px 0 12px; padding-bottom: 4px; }
-  .tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 7px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; white-space: nowrap; }
-  .tab.active { background: var(--accent); color: #121216; font-weight: 600; border-color: var(--accent); }
-  .item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 10px; }
-  .item.done { opacity: 0.45; text-decoration: line-through; }
+  .tab {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(6px);
+    color: var(--muted);
+    border: 1px solid #cbd5e1;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s;
+  }
+  .tab.active {
+    background: #0ea5e9;
+    color: #ffffff;
+    font-weight: 600;
+    border-color: #0ea5e9;
+    box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25);
+  }
+  .item {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .item.done { opacity: 0.5; text-decoration: line-through; }
   .check { width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; cursor: pointer; }
   .content { flex: 1; }
-  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px; margin-bottom: 4px; cursor: pointer; font-weight: 600; }
-  .t-idea { background: #2e2442; color: #c4a7ff; }
-  .t-task { background: #1d352e; color: #6ee7b7; }
-  .t-buy  { background: #3b2a1a; color: #fcd34d; }
-  .t-rem  { background: #3f1d24; color: #fda4af; }
-  .txt { font-size: 15px; line-height: 1.4; word-break: break-word; }
-  .del { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 0 4px; }
-  .msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #121216; padding: 10px 18px; border-radius: 20px; font-weight: 600; font-size: 14px; display: none; }
+  .tag { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 6px; margin-bottom: 5px; cursor: pointer; font-weight: 600; }
+  .t-idea { background: #f3e8ff; color: #7e22ce; }
+  .t-task { background: #dcfce7; color: #15803d; }
+  .t-buy  { background: #fef3c7; color: #b45309; }
+  .t-rem  { background: #ffe4e6; color: #be123c; }
+  .txt { font-size: 15px; line-height: 1.45; word-break: break-word; color: #1e293b; }
+  .del { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; padding: 0 4px; }
+  .del:hover { color: #ef4444; }
+  .msg {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0284c7;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    display: none;
+  }
 </style>
 </head>
 <body>
