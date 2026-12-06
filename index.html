@@ -32,10 +32,11 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
 .top-bar{padding:11px 16px;background:rgba(255,255,255,.92);border-bottom:1px solid #e4dff5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;backdrop-filter:blur(8px)}
 .top-bar h2{margin:0;font-size:16px}
 .sv-st{font-size:12px;color:#64607d}
+.sv-st.warn{color:#b45309;font-weight:600}
 .fmt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 16px;background:#f9f8fe;border-bottom:1px solid #ebe7f8;position:relative}
 .fb{background:#fff;border:1px solid #dcd6f7;color:#2b124c;border-radius:7px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer}
 .fb:hover{background:#ece8fc}
-.tag-pop{position:absolute;top:100%;left:16px;z-index:30;background:#fff;border:1px solid #c5bbf2;border-radius:12px;padding:8px;box-shadow:0 6px 20px rgba(43,18,76,.14);display:none;flex-wrap:wrap;gap:5px;max-width:340px}
+.tag-pop{position:absolute;top:100%;left:16px;z-index:30;background:#fff;border:1px solid #c5bbf2;border-radius:12px;padding:8px;box-shadow:0 6px 20px rgba(43,18,76,.14);display:none;flex-wrap:wrap;gap:5px;max-width:380px}
 .tag-pop.open{display:flex}
 .tag-bar{display:none;flex-wrap:wrap;gap:5px;padding:8px 18px 0}
 .tag-chip{background:#f3f0fc;border:1px solid #d5cef7;color:#2b124c;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer}
@@ -128,13 +129,13 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
       <button class="fb" onmousedown="event.preventDefault();fmt('hiliteColor','#fef08a')" title="Маркер">Маркер</button>
       <button class="fb" onmousedown="event.preventDefault();addLink()" title="Вставить ссылку">Ссылка</button>
       <button class="fb" onmousedown="event.preventDefault();fmt('removeFormat')" title="Очистить стиль">Сброс</button>
-      <button class="fb" onmousedown="event.preventDefault();toggleTagPop()" title="Быстрый хештег">#</button>
+      <button class="fb" onmousedown="event.preventDefault();pressHash()" title="Вставить # и открыть подсказки">#</button>
       <div id="tagPop" class="tag-pop"></div>
     </div>
     <div id="tagBar" class="tag-bar"></div>
     <div class="chat" id="chat"></div>
     <div class="pad-wrap" id="padWrap" style="display:none">
-      <div id="pad" class="rich-ed" contenteditable="true" oninput="dirty=true;svSt.textContent='Есть правки...'" data-ph="Свободное пространство: пишите, выделяйте жирным, вставляйте ссылки, диктуйте голосом..."></div>
+      <div id="pad" class="rich-ed" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="dirty=true;svSt.textContent='Есть правки...';svSt.classList.remove('warn')" data-ph="Свободное пространство: пишите, выделяйте жирным, вставляйте ссылки, диктуйте голосом..."></div>
     </div>
     <div class="pad-wrap" id="edWrap" style="display:none">
       <div class="ed-bar">
@@ -143,7 +144,7 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
         <button class="g" onclick="edSave()">Скачать Word</button>
         <button class="g" onclick="edBox.innerHTML='';dirty=true;saveNow(false)">Очистить лист</button>
       </div>
-      <div id="edBox" class="rich-ed" contenteditable="true" oninput="dirty=true;svSt.textContent='Есть правки...'" data-ph="Загрузите файл Word или Блокнот, либо печатайте здесь..."></div>
+      <div id="edBox" class="rich-ed" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="dirty=true;svSt.textContent='Есть правки...';svSt.classList.remove('warn')" data-ph="Загрузите файл Word или Блокнот, либо печатайте здесь..."></div>
     </div>
     <div class="map-wrap" id="mapWrap" style="display:none">
       <div><button class="g" onclick="addCard()">+ Добавить карточку (браузер / аккаунт)</button></div>
@@ -155,7 +156,7 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
         <button class="g" style="height:52px;padding:0 10px;border-radius:14px" onclick="iIn.click()">Скриншот</button>
         <button id="vChat" class="g" style="height:52px;padding:0 10px;border-radius:14px" onclick="toggleVoice(this)">Голос</button>
         <button class="g" style="height:52px;padding:0 10px;border-radius:14px" onclick="cleanStruct()">Структура</button>
-        <div id="in" class="cin" contenteditable="true" data-ph="Пишите или диктуйте в главный чат..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();add()}"></div>
+        <div id="in" class="cin" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" data-ph="Пишите или диктуйте в главный чат..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();add()}"></div>
         <button class="send" onclick="add()">Отправить</button>
       </div>
     </div>
@@ -177,7 +178,7 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
       <button class="fb" onmousedown="event.preventDefault();addLink()">Ссылка</button>
       <button class="fb" onmousedown="event.preventDefault();fmt('removeFormat')">Сброс</button>
     </div>
-    <div id="cvsTa" class="cvs-ed" contenteditable="true" oninput="dirty=true;svSt.textContent='Правки на холсте...'" data-ph="Закреплённый лист справа: ваш главный план и заметки..."></div>
+    <div id="cvsTa" class="cvs-ed" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="dirty=true;svSt.textContent='Правки на холсте...';svSt.classList.remove('warn')" data-ph="Закреплённый лист справа: ваш главный план и заметки..."></div>
   </section>
 </div>
 <input type="file" id="fIn" accept=".json,.txt" hidden onchange="lF(this.files[0])">
@@ -197,6 +198,7 @@ const PR = 'https:' + '//';
 const GH_API = PR + 'api.' + 'github.com' + '/gists';
 const DEF = [{k:'chat',n:'Главный чат'},{k:'idea',n:'Идеи'},{k:'buy',n:'Оплаты'},{k:'map',n:'Карта'},{k:'ed',n:'Редактор'},{k:'arc',n:'Архив'}];
 const HIDE = new Set(['task','rem','note']);
+const BASE_TAGS = ['#промпты','#архив','#стол','#оплаты','#карта','#редактор','#антихаусличный','#идеи','#антихаус2'];
 const C_PAL = [
   ['#f4f8ee','#dce8cf'],
   ['#eff7f0','#d2e6d5'],
@@ -228,34 +230,74 @@ function addLink(){
 }
 function toHtml(s){if(!s)return'';return/<[a-z][\s\S]*>/i.test(s)?s:s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')}
 
-function getTabTags(){
-  const skip=new Set(['главный','чат','и','в','на','по','для','с']);
-  const out=[];
-  D.tabs.forEach(t=>{
-    if(t.k==='chat')return;
-    const words=t.n.toLowerCase().replace(/[^a-zа-яё0-9\s]/gi,'').split(/\s+/).filter(w=>w.length>1&&!skip.has(w));
-    const w=words[0]||t.n.toLowerCase().trim();
-    if(w&&!out.includes('#'+w))out.push('#'+w);
+function insertExactText(txt){
+  const activeBox = document.activeElement && document.activeElement.isContentEditable ? document.activeElement : (F==='chat'?inp:(F==='ed'?edBox:pad));
+  if(!activeBox) return;
+  activeBox.focus();
+  const sel = window.getSelection();
+  if(!sel.rangeCount){
+    const r = document.createRange();
+    r.selectNodeContents(activeBox);
+    r.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+  const range = sel.getRangeAt(0);
+  if(!activeBox.contains(range.commonAncestorContainer)){
+    range.selectNodeContents(activeBox);
+    range.collapse(false);
+  }
+  range.deleteContents();
+  const node = document.createTextNode(txt);
+  range.insertNode(node);
+  range.setStartAfter(node);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+  dirty = true;
+}
+
+function getAllTags(){
+  const out=[...BASE_TAGS];
+  const counts=new Map();
+  const scan=txt=>{
+    if(!txt)return;
+    const d=document.createElement('div');d.innerHTML=toHtml(txt);
+    (d.innerText.match(/#[a-zа-яё0-9_]+/gi)||[]).forEach(tg=>{
+      const low=tg.toLowerCase();
+      counts.set(low,(counts.get(low)||0)+1);
+    });
+  };
+  (D.msgs||[]).forEach(m=>scan(m.t));
+  Object.values(D.pads||{}).forEach(p=>scan(p));
+  counts.forEach((cnt,tg)=>{
+    if(cnt>=3 && !out.includes(tg)) out.push(tg);
   });
   return out;
 }
-function toggleTagPop(){
-  if(tagPop.classList.contains('open')){tagPop.classList.remove('open');return}
-  const tags=getTabTags();
-  tagPop.innerHTML=tags.map(tg=>`<button class="fb" onmousedown="event.preventDefault();insTag('${tg}')">${tg}</button>`).join('')+`<button class="fb" onmousedown="event.preventDefault();insTag('#')">Просто #</button>`;
+
+function pressHash(){
+  insertExactText('#');
+  const tags=getAllTags();
+  tagPop.innerHTML=tags.map(tg=>`<button class="fb" onmousedown="event.preventDefault();pickTag('${tg}')">${tg}</button>`).join('');
   tagPop.classList.add('open');
 }
-function insTag(tg){
+
+function pickTag(tg){
   tagPop.classList.remove('open');
-  const txt=tg==='#'?'#':tg+' ';
-  if(!document.execCommand('insertText',false,txt)){
-    const box=F==='chat'?inp:(F==='ed'?edBox:pad);
-    box.focus();document.execCommand('insertText',false,txt);
+  const sel=window.getSelection();
+  let hasHashBefore=false;
+  if(sel && sel.rangeCount){
+    const r=sel.getRangeAt(0);
+    if(r.startContainer.nodeType===3 && r.startOffset>0){
+      const prevCh=r.startContainer.textContent.charAt(r.startOffset-1);
+      if(prevCh==='#') hasHashBefore=true;
+    }
   }
-  dirty=true;
+  const word=hasHashBefore ? tg.slice(1)+' ' : tg+' ';
+  insertExactText(word);
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#fmtMain'))tagPop.classList.remove('open')});
-
 function toggleCvs(){
   const on=cvs.classList.toggle('open');
   document.getElementById('cvsBtn').classList.toggle('on',on);
@@ -265,6 +307,7 @@ function toggleCvs(){
 }
 function cpCvs(){navigator.clipboard?.writeText(cvsTa.innerText);svSt.textContent='Холст скопирован'}
 function saveCvsWord(){const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>'+cvsTa.innerHTML+'</body></html>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download='holst.doc';a.click()}
+
 function guessTab(s){
   const l=s.toLowerCase();
   if(/купить|оплат|заказат|продлит|карт|денег|руб|счет|налог|тариф/.test(l)&&D.tabs.find(t=>t.k==='buy'))return 'buy';
@@ -353,20 +396,24 @@ function cycleCardSt(id,idx){
   c.rows[idx].st=((c.rows[idx].st||0)+1)%3;c.ts=Date.now();saveNow(false);rn();
 }
 function mergeData(rem){
-  if(!rem)return;
+  let changed=false;
+  if(!rem)return false;
   const del=new Set([...(D.delIds||[]),...(rem.delIds||[])]);D.delIds=[...del].slice(-300);
-  const map=new Map();[...(D.msgs||[]),...(rem.msgs||[])].forEach(m=>{if(!del.has(m.id)&&!map.has(m.id))map.set(m.id,m)});
+  const map=new Map();(D.msgs||[]).forEach(m=>{if(!del.has(m.id))map.set(m.id,m)});
+  (rem.msgs||[]).forEach(m=>{if(!del.has(m.id)&&!map.has(m.id)){map.set(m.id,m);changed=true}});
   D.msgs=[...map.values()].sort((a,b)=>a.id-b.id);
-  const tMap=new Map();[...DEF,...(D.tabs||[]),...(rem.tabs||[])].forEach(t=>{if(!HIDE.has(t.k)&&!del.has(t.k)&&!tMap.has(t.k))tMap.set(t.k,t)});
+  const tMap=new Map();[...DEF,...(D.tabs||[])].forEach(t=>{if(!HIDE.has(t.k)&&!del.has(t.k))tMap.set(t.k,t)});
+  (rem.tabs||[]).forEach(t=>{if(!HIDE.has(t.k)&&!del.has(t.k)&&!tMap.has(t.k)){tMap.set(t.k,t);changed=true}});
   D.tabs=[...tMap.values()];
-  Object.keys({...D.pads,...rem.pads}).forEach(k=>{if(del.has(k))return;const lt=D.padTs[k]||0,rt=(rem.padTs||{})[k]||0;if(rt>lt){D.pads[k]=rem.pads[k];D.padTs[k]=rt}});
-  const cMap=new Map();
-  [...(D.cards||[]),...(rem.cards||[])].forEach(c=>{
+  Object.keys({...D.pads,...rem.pads}).forEach(k=>{if(del.has(k))return;const lt=D.padTs[k]||0,rt=(rem.padTs||{})[k]||0;if(rt>lt){D.pads[k]=rem.pads[k];D.padTs[k]=rt;changed=true}});
+  const cMap=new Map();(D.cards||[]).forEach(c=>{if(!del.has(c.id))cMap.set(c.id,c)});
+  (rem.cards||[]).forEach(c=>{
     if(del.has(c.id))return;
     const ex=cMap.get(c.id);
-    if(!ex||(c.ts||0)>(ex.ts||0))cMap.set(c.id,c);
+    if(!ex||(c.ts||0)>(ex.ts||0)){cMap.set(c.id,c);changed=true}
   });
   D.cards=[...cMap.values()].sort((a,b)=>a.id-b.id);
+  return changed;
 }
 
 async function syncCloud(skipPull){
@@ -375,10 +422,21 @@ async function syncCloud(skipPull){
   try{
     const h={'Authorization':'token '+TOK,'Accept':'application/vnd.github+json'};
     if(!GID){const r=await fetch(GH_API,{headers:h}),l=await r.json(),f=Array.isArray(l)&&l.find(g=>g.files&&g.files['antichaos-db.json']);if(f){GID=f.id;localStorage.setItem('gh_gid',GID)}}
-    if(GID&&!skipPull){const r=await fetch(GH_API+'/'+GID,{headers:h});if(r.ok){const g=await r.json(),raw=g.files['antichaos-db.json']?.content;if(raw){mergeData(JSON.parse(raw));localStorage.setItem('ac_v4',JSON.stringify(D));rn();if(cvs.classList.contains('open'))cvsTa.innerHTML=toHtml(D.pads.canvas||'')}}}
+    if(GID&&!skipPull){
+      const r=await fetch(GH_API+'/'+GID,{headers:h});
+      if(r.ok){
+        const g=await r.json(),raw=g.files['antichaos-db.json']?.content;
+        if(raw && mergeData(JSON.parse(raw))){
+          localStorage.setItem('ac_v4',JSON.stringify(D));
+          const edActive=document.activeElement && document.activeElement.isContentEditable;
+          if(!edActive) rn();
+          if(cvs.classList.contains('open') && document.activeElement!==cvsTa) cvsTa.innerHTML=toHtml(D.pads.canvas||'');
+        }
+      }
+    }
     const body=JSON.stringify({description:'Antichaos Sync',public:false,files:{'antichaos-db.json':{content:JSON.stringify(D)}}});
     const res=await fetch(GID?GH_API+'/'+GID:GH_API,{method:GID?'PATCH':'POST',headers:h,body});
-    if(res.ok){const j=await res.json();if(!GID){GID=j.id;localStorage.setItem('gh_gid',GID)}svSt.textContent='Облако: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+    if(res.ok){const j=await res.json();if(!GID){GID=j.id;localStorage.setItem('gh_gid',GID)}if(!svSt.classList.contains('warn'))svSt.textContent='Облако: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
   }catch(e){svSt.textContent='Ошибка облака'}
 }
 
@@ -394,8 +452,23 @@ function saveNow(skipPull){
   if(cvs.classList.contains('open')&&cvsTa.innerHTML!==(D.pads.canvas||'')){D.pads.canvas=cvsTa.innerHTML;D.padTs.canvas=Date.now()}
   if(F==='ed'){D.pads.ed=edBox.innerHTML;D.padTs.ed=Date.now()}
   else if(F!=='chat'&&F!=='map'){D.pads[F]=pad.innerHTML;D.padTs[F]=Date.now()}
-  localStorage.setItem('ac_v4',JSON.stringify(D));dirty=false;
-  svSt.textContent='Сохранено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const rawStr=JSON.stringify(D);
+  try{
+    localStorage.setItem('ac_v4',rawStr);
+  }catch(e){
+    svSt.textContent='Память заполнена! Нажмите «Файл» и «Очистить»';
+    svSt.classList.add('warn');
+    return;
+  }
+  dirty=false;
+  const pct=Math.round((rawStr.length*2)/(5*1024*1024)*100);
+  if(pct>=80){
+    svSt.textContent='Память '+pct+'% — скачайте «Файл»!';
+    svSt.classList.add('warn');
+  }else{
+    svSt.classList.remove('warn');
+    svSt.textContent='Сохранено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
   if(TOK)syncCloud(skipPull);
 }
 setInterval(()=>{if(dirty)saveNow(false)},5000);
@@ -427,10 +500,6 @@ const edSave=()=>{const h='<html xmlns:o="urn:schemas-microsoft-com:office:offic
 function addTab(){const n=prompt('Название новой вкладки:');if(!n||!n.trim())return;const k='c_'+Date.now();D.tabs.push({k,n:n.trim(),custom:true});F=k;saveNow(false);rn()}
 function renTab(e,k){e.stopPropagation();const t=D.tabs.find(x=>x.k===k);if(!t)return;const n=prompt('Новое название вкладки:',t.n);if(!n||!n.trim())return;t.n=n.trim();saveNow(true);rn()}
 function delTab(e,k){e.stopPropagation();if(!confirm('Удалить вкладку?'))return;D.delIds.push(k);D.tabs=D.tabs.filter(t=>t.k!==k);delete D.pads[k];if(F===k)F='chat';saveNow(true);rn()}
-function addTab(){const n=prompt('Название новой вкладки:');if(!n||!n.trim())return;const k='c_'+Date.now();D.tabs.push({k,n:n.trim(),custom:true});F=k;saveNow(false);rn()}
-function renTab(e,k){e.stopPropagation();const t=D.tabs.find(x=>x.k===k);if(!t)return;const n=prompt('Новое название вкладки:',t.n);if(!n||!n.trim())return;t.n=n.trim();saveNow(true);rn()}
-function delTab(e,k){e.stopPropagation();if(!confirm('Удалить вкладку?'))return;D.delIds.push(k);D.tabs=D.tabs.filter(t=>t.k!==k);delete D.pads[k];if(F===k)F='chat';saveNow(true);rn()}
-
 function add(){let t=inp.innerText.trim();if(!t)return;let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});D.msgs.push({id:Date.now()+Math.random(),t:inp.innerHTML,tm:now,src:cs});inp.innerHTML='';cs='';st.style.display='none';saveNow(false);rn();setTimeout(()=>chat.scrollTop=chat.scrollHeight,30)}
 async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.innerText=(inp.innerText.trim()?inp.innerText.trim()+'\n':'')+x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.innerHTML=(pad.innerHTML?pad.innerHTML+'<br><br>':'')+x.replace(/</g,'&lt;').replace(/\n/g,'<br>');dirty=true;saveNow(false);st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
 document.addEventListener('paste',e=>{const i=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(i){e.preventDefault();rI(i.getAsFile())}});
