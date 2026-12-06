@@ -46,7 +46,8 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
 .msg:active{cursor:grabbing}
 .msg.dragging{opacity:.45}
 .tab.drop-over,#cvsBtn.drop-over{outline:2px dashed #8b7ae0;background:#ece8fc!important;transform:scale(1.02)}
-.tx{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;user-select:text}
+.tx{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;user-select:text;cursor:text;outline:none;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+.tx:focus{background:#faf9fe}
 .tx a,.rich-ed a{color:#5b3cc4;text-decoration:underline}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;padding-top:6px;border-top:1px solid #f2effa;font-size:11px;color:#7a7291}
 .m-act{background:#f4f2fc;border:1px solid #dcd6f7;color:#2b124c;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer}
@@ -254,6 +255,7 @@ function insertExactText(txt){
   range.collapse(true);
   sel.removeAllRanges();
   sel.addRange(range);
+  activeBox.dispatchEvent(new Event('input',{bubbles:true}));
   dirty = true;
 }
 
@@ -400,7 +402,11 @@ function mergeData(rem){
   if(!rem)return false;
   const del=new Set([...(D.delIds||[]),...(rem.delIds||[])]);D.delIds=[...del].slice(-300);
   const map=new Map();(D.msgs||[]).forEach(m=>{if(!del.has(m.id))map.set(m.id,m)});
-  (rem.msgs||[]).forEach(m=>{if(!del.has(m.id)&&!map.has(m.id)){map.set(m.id,m);changed=true}});
+  (rem.msgs||[]).forEach(m=>{
+    if(del.has(m.id))return;
+    const ex=map.get(m.id);
+    if(!ex || (m.ts||0)>(ex.ts||0)){map.set(m.id,m);changed=true}
+  });
   D.msgs=[...map.values()].sort((a,b)=>a.id-b.id);
   const tMap=new Map();[...DEF,...(D.tabs||[])].forEach(t=>{if(!HIDE.has(t.k)&&!del.has(t.k))tMap.set(t.k,t)});
   (rem.tabs||[]).forEach(t=>{if(!HIDE.has(t.k)&&!del.has(t.k)&&!tMap.has(t.k)){tMap.set(t.k,t);changed=true}});
@@ -500,7 +506,11 @@ const edSave=()=>{const h='<html xmlns:o="urn:schemas-microsoft-com:office:offic
 function addTab(){const n=prompt('Название новой вкладки:');if(!n||!n.trim())return;const k='c_'+Date.now();D.tabs.push({k,n:n.trim(),custom:true});F=k;saveNow(false);rn()}
 function renTab(e,k){e.stopPropagation();const t=D.tabs.find(x=>x.k===k);if(!t)return;const n=prompt('Новое название вкладки:',t.n);if(!n||!n.trim())return;t.n=n.trim();saveNow(true);rn()}
 function delTab(e,k){e.stopPropagation();if(!confirm('Удалить вкладку?'))return;D.delIds.push(k);D.tabs=D.tabs.filter(t=>t.k!==k);delete D.pads[k];if(F===k)F='chat';saveNow(true);rn()}
-function add(){let t=inp.innerText.trim();if(!t)return;let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});D.msgs.push({id:Date.now()+Math.random(),t:inp.innerHTML,tm:now,src:cs});inp.innerHTML='';cs='';st.style.display='none';saveNow(false);rn();setTimeout(()=>chat.scrollTop=chat.scrollHeight,30)}
+function add(){let t=inp.innerText.trim();if(!t)return;let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});D.msgs.push({id:Date.now()+Math.random(),ts:Date.now(),t:inp.innerHTML,tm:now,src:cs});inp.innerHTML='';cs='';st.style.display='none';saveNow(false);rn();setTimeout(()=>chat.scrollTop=chat.scrollHeight,30)}
+function updMsg(id,el){
+  const m=D.msgs.find(x=>x.id==id);if(!m)return;
+  if(m.t!==el.innerHTML){m.t=el.innerHTML;m.ts=Date.now();dirty=true;svSt.textContent='Есть правки...';svSt.classList.remove('warn')}
+}
 async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.innerText=(inp.innerText.trim()?inp.innerText.trim()+'\n':'')+x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.innerHTML=(pad.innerHTML?pad.innerHTML+'<br><br>':'')+x.replace(/</g,'&lt;').replace(/\n/g,'<br>');dirty=true;saveNow(false);st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
 document.addEventListener('paste',e=>{const i=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(i){e.preventDefault();rI(i.getAsFile())}});
 
@@ -554,7 +564,10 @@ function bindDragDrop(){
 
   document.querySelectorAll('.msg[data-id]').forEach(el=>{
     const id=el.getAttribute('data-id');
-    el.ondragstart=e=>{dragId=id;el.classList.add('dragging');e.dataTransfer?.setData('text/plain',id)};
+    el.ondragstart=e=>{
+      if(document.activeElement && document.activeElement.classList.contains('tx')){e.preventDefault();return}
+      dragId=id;el.classList.add('dragging');e.dataTransfer?.setData('text/plain',id);
+    };
     el.ondragend=()=>{dragId=null;el.classList.remove('dragging');document.querySelectorAll('.drop-over').forEach(x=>x.classList.remove('drop-over'))};
 
     let tTimer=null,tActive=false,lastOver=null;
@@ -621,7 +634,7 @@ function rn(){
       tBar.innerHTML=`<button class="tag-chip ${!tagFilt?'on':''}" onclick="tagFilt='';rn()">Все</button>`+[...foundTags].map(tg=>`<button class="tag-chip ${tagFilt===tg?'on':''}" onclick="tagFilt='${tg}';rn()">${tg}</button>`).join('');
     }
     const list=tagFilt?D.msgs.filter(m=>{const d=document.createElement('div');d.innerHTML=toHtml(m.t);return d.innerText.toLowerCase().includes(tagFilt)}):D.msgs;
-    chat.innerHTML=list.length?list.map(i=>`<div class="msg" draggable="true" data-id="${i.id}"><div class="tx">${toHtml(i.t)}</div><div class="meta"><span>${i.tm}</span>${i.src?`<span>· ${i.src}</span>`:''}<button class="m-act" onclick="openSplit(${i.id})">${splitId===i.id?'Скрыть':'Разобрать'}</button><button class="m-act" onclick="cpMsg(${i.id})">Копировать</button><button class="m-act" onclick="dl(${i.id})">Удалить</button></div>${splitId===i.id?renderSplit(i):''}</div>`).join(''):'<div style="margin:auto;color:#9b92b0;font-size:14px">Главный чат пуст.</div>';
+    chat.innerHTML=list.length?list.map(i=>`<div class="msg" draggable="true" data-id="${i.id}"><div class="tx" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" onfocus="this.parentElement.draggable=false" onblur="this.parentElement.draggable=true;updMsg(${i.id},this)" oninput="updMsg(${i.id},this)">${toHtml(i.t)}</div><div class="meta"><span>${i.tm}</span>${i.src?`<span>· ${i.src}</span>`:''}<button class="m-act" onclick="openSplit(${i.id})">${splitId===i.id?'Скрыть':'Разобрать'}</button><button class="m-act" onclick="cpMsg(${i.id})">Копировать</button><button class="m-act" onclick="dl(${i.id})">Удалить</button></div>${splitId===i.id?renderSplit(i):''}</div>`).join(''):'<div style="margin:auto;color:#9b92b0;font-size:14px">Главный чат пуст.</div>';
     bindDragDrop();
   }else if(F==='map'){
     document.getElementById('mapWrap').style.display='flex';renderMap();
