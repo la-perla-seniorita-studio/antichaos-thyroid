@@ -35,7 +35,10 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
 .fb{background:#fff;border:1px solid #dcd6f7;color:#2b124c;border-radius:7px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer}
 .fb:hover{background:#ece8fc}
 .chat{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.msg{align-self:flex-start;max-width:88%;background:#ffffff;border:1px solid #e4dff5;border-radius:16px 16px 16px 4px;padding:11px 14px}
+.msg{align-self:flex-start;max-width:88%;background:#ffffff;border:1px solid #e4dff5;border-radius:16px 16px 16px 4px;padding:11px 14px;cursor:grab;transition:.15s}
+.msg:active{cursor:grabbing}
+.msg.dragging{opacity:.45}
+.tab.drop-over,#cvsBtn.drop-over{outline:2px dashed #8b7ae0;background:#ece8fc!important;transform:scale(1.02)}
 .tx{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;user-select:text}
 .tx a,.rich-ed a{color:#5b3cc4;text-decoration:underline}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;padding-top:6px;border-top:1px solid #f2effa;font-size:11px;color:#7a7291}
@@ -355,6 +358,58 @@ function renderSplit(i){
   </div>`;
 }
 
+let dragId=null;
+function dropToTarget(k,id){
+  const m=D.msgs.find(x=>x.id==id);if(!m||k==='chat')return;
+  const html=toHtml(m.t);
+  const cur=toHtml(D.pads[k]||'');
+  D.pads[k]=(cur?cur+'<br><br>':'')+html;
+  D.padTs[k]=Date.now();
+  if(k==='canvas'&&cvs.classList.contains('open'))cvsTa.innerHTML=D.pads.canvas;
+  saveNow(false);
+  const name=k==='canvas'?'Холст':(D.tabs.find(t=>t.k===k)?.n||'вкладку');
+  svSt.textContent='Перенесено в «'+name+'»';
+}
+
+function bindDragDrop(){
+  const cBtn=document.getElementById('cvsBtn');
+  cBtn.ondragover=e=>{e.preventDefault();cBtn.classList.add('drop-over')};
+  cBtn.ondragleave=()=>cBtn.classList.remove('drop-over');
+  cBtn.ondrop=e=>{e.preventDefault();cBtn.classList.remove('drop-over');if(dragId!==null)dropToTarget('canvas',dragId)};
+
+  document.querySelectorAll('.tab[data-f]').forEach(tb=>{
+    const k=tb.getAttribute('data-f');if(k==='chat')return;
+    tb.ondragover=e=>{e.preventDefault();tb.classList.add('drop-over')};
+    tb.ondragleave=()=>tb.classList.remove('drop-over');
+    tb.ondrop=e=>{e.preventDefault();tb.classList.remove('drop-over');if(dragId!==null)dropToTarget(k,dragId)};
+  });
+
+  document.querySelectorAll('.msg[data-id]').forEach(el=>{
+    const id=el.getAttribute('data-id');
+    el.ondragstart=e=>{dragId=id;el.classList.add('dragging');e.dataTransfer?.setData('text/plain',id)};
+    el.ondragend=()=>{dragId=null;el.classList.remove('dragging');document.querySelectorAll('.drop-over').forEach(x=>x.classList.remove('drop-over'))};
+
+    let tTimer=null,tActive=false,lastOver=null;
+    el.addEventListener('touchstart',e=>{
+      if(e.target.closest('button,a,select,[contenteditable="true"]'))return;
+      tTimer=setTimeout(()=>{tActive=true;dragId=id;el.classList.add('dragging')},350);
+    },{passive:true});
+    el.addEventListener('touchmove',e=>{
+      if(!tActive){clearTimeout(tTimer);return}
+      e.preventDefault();
+      const t=e.touches[0],over=document.elementFromPoint(t.clientX,t.clientY)?.closest('.tab[data-f],#cvsBtn');
+      if(lastOver&&lastOver!==over)lastOver.classList.remove('drop-over');
+      if(over&&over.getAttribute('data-f')!=='chat'){over.classList.add('drop-over');lastOver=over}else lastOver=null;
+    },{passive:false});
+    el.addEventListener('touchend',()=>{
+      clearTimeout(tTimer);
+      if(tActive){
+        if(lastOver){const k=lastOver.id==='cvsBtn'?'canvas':lastOver.getAttribute('data-f');dropToTarget(k,id);lastOver.classList.remove('drop-over')}
+        el.classList.remove('dragging');tActive=false;dragId=null;lastOver=null;
+      }
+    });
+  });
+}
 function rn(){
   const q=document.getElementById('srch').value.trim().toLowerCase();
   const cur=D.tabs.find(c=>c.k===F)||D.tabs[0];F=cur.k;
@@ -374,7 +429,8 @@ function rn(){
   chat.style.display='none';document.getElementById('foot').style.display='none';document.getElementById('padWrap').style.display='none';document.getElementById('edWrap').style.display='none';document.getElementById('cpAll').style.display='none';document.getElementById('vPad').style.display='none';document.getElementById('stPad').style.display='none';
   if(F==='chat'){
     chat.style.display='flex';document.getElementById('foot').style.display='block';
-    chat.innerHTML=D.msgs.length?D.msgs.map(i=>`<div class="msg"><div class="tx">${toHtml(i.t)}</div><div class="meta"><span>${i.tm}</span>${i.src?`<span>· ${i.src}</span>`:''}<button class="m-act" onclick="openSplit(${i.id})">${splitId===i.id?'Скрыть':'Разобрать'}</button><button class="m-act" onclick="cpMsg(${i.id})">Копировать</button><button class="m-act" onclick="dl(${i.id})">Удалить</button></div>${splitId===i.id?renderSplit(i):''}</div>`).join(''):'<div style="margin:auto;color:#9b92b0;font-size:14px">Главный чат пуст.</div>';
+    chat.innerHTML=D.msgs.length?D.msgs.map(i=>`<div class="msg" draggable="true" data-id="${i.id}"><div class="tx">${toHtml(i.t)}</div><div class="meta"><span>${i.tm}</span>${i.src?`<span>· ${i.src}</span>`:''}<button class="m-act" onclick="openSplit(${i.id})">${splitId===i.id?'Скрыть':'Разобрать'}</button><button class="m-act" onclick="cpMsg(${i.id})">Копировать</button><button class="m-act" onclick="dl(${i.id})">Удалить</button></div>${splitId===i.id?renderSplit(i):''}</div>`).join(''):'<div style="margin:auto;color:#9b92b0;font-size:14px">Главный чат пуст.</div>';
+    bindDragDrop();
   }else if(F==='ed'){
     document.getElementById('edWrap').style.display='flex';document.getElementById('cpAll').style.display='inline-block';document.getElementById('vPad').style.display='inline-block';document.getElementById('stPad').style.display='inline-block';
     edBox.innerHTML=toHtml(D.pads.ed||'');
