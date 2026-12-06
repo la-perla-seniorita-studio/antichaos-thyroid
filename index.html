@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ежедневник-антихаос</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
 .wrap{display:flex;height:100vh;width:100%}
 .side{width:270px;background:#f6f4fc;border-right:1px solid #e4dff5;display:flex;flex-direction:column;padding:14px;flex-shrink:0}
-.side h1{font-size:18px;margin:0 0 12px;font-weight:700}
-.tools{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.side h1{font-size:18px;margin:0 0 10px;font-weight:700}
+.srch{width:100%;padding:8px 11px;border:1px solid #d5cef7;border-radius:10px;font-size:13px;margin-bottom:10px;outline:none;background:#fff;color:#2b124c}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
 .g{background:rgba(255,255,255,.92);color:#2b124c;border:1px solid #d5cef7;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
 .g:hover{background:#ece8fc}
 .g.on{background:#e3dcfb;border-color:#8b7ae0}
@@ -23,23 +25,27 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
 .tab[data-f="rem"]{background:#fff0f3;border-color:#ffd2dc}
 .tab[data-f="buy"]{background:#fff8e7;border-color:#f9e4b7}
 .tab[data-f="note"]{background:#eef6ff;border-color:#cde3fa}
+.tab[data-f="ed"]{background:#f0f4ff;border-color:#cbd8fa}
 .tab[data-f="arc"]{background:#f1f3f8;border-color:#dce1ec;color:#525866}
 .tab.act{border-color:#2b124c;box-shadow:0 3px 10px rgba(43,18,76,.12)}
 .t-del{font-size:15px;opacity:.55;padding:0 4px}
-.t-del:hover{opacity:1;color:#be123c}
 .add-t{margin-top:6px;background:rgba(255,255,255,.7);border:1px dashed #b8acee;border-radius:12px;padding:9px;font-size:13px;font-weight:600;color:#5c4b7d;cursor:pointer}
-.add-t:hover{background:#fff;color:#2b124c}
 .main{flex:1;display:flex;flex-direction:column;background:#fcfbff;background-image:radial-gradient(#e6e2f5 1px,transparent 1px);background-size:18px 18px;min-width:0}
-.top-bar{padding:12px 18px;background:rgba(255,255,255,.92);border-bottom:1px solid #e4dff5;display:flex;justify-content:space-between;align-items:center;gap:8px;backdrop-filter:blur(8px)}
+.top-bar{padding:11px 18px;background:rgba(255,255,255,.92);border-bottom:1px solid #e4dff5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;backdrop-filter:blur(8px)}
 .top-bar h2{margin:0;font-size:16px}
 .sv-st{font-size:12px;color:#64607d}
 .chat{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
-.msg{align-self:flex-start;max-width:82%;background:#ffffff;border:1px solid #e4dff5;border-radius:16px 16px 16px 4px;padding:11px 14px;box-shadow:0 2px 8px rgba(43,18,76,.04)}
+.msg{align-self:flex-start;max-width:82%;background:#ffffff;border:1px solid #e4dff5;border-radius:16px 16px 16px 4px;padding:11px 14px}
 .tx{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;user-select:text}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:7px;padding-top:6px;border-top:1px solid #f2effa;font-size:11px;color:#7a7291}
 .m-act{background:#f4f2fc;border:1px solid #dcd6f7;color:#2b124c;border-radius:7px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer}
-.pad-wrap{flex:1;padding:16px 20px;display:flex;flex-direction:column}
+.pad-wrap{flex:1;padding:16px 20px;display:flex;flex-direction:column;overflow:hidden}
 .pad{flex:1;width:100%;background:#ffffff;color:#2b124c;border:1px solid #d5cef7;border-radius:16px;padding:16px;font-size:15px;line-height:1.55;resize:none;outline:none}
+.ed-box{flex:1;width:100%;background:#ffffff;color:#2b124c;border:1px solid #d5cef7;border-radius:16px;padding:16px;font-size:15px;line-height:1.6;overflow-y:auto;outline:none;white-space:pre-wrap}
+.ed-new{background:#ece6ff;border-bottom:2px solid #8b7ae0;padding:1px 4px;border-radius:4px}
+.ed-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.s-res{background:#fff;border:1px solid #d5cef7;border-radius:14px;padding:12px;margin-bottom:8px}
+.s-tag{font-size:11px;font-weight:700;color:#5c4b7d;margin-bottom:4px}
 .foot{padding:12px 16px;background:#ffffff;border-top:1px solid #e4dff5}
 #st{font-size:12px;color:#5c4b7d;margin-bottom:6px;display:none}
 .in-row{display:flex;gap:8px;align-items:flex-end}
@@ -56,6 +62,7 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
 <div class="wrap">
   <aside class="side">
     <h1>Ежедневник-антихаос</h1>
+    <input id="srch" class="srch" oninput="rn()" placeholder="Поиск по слову...">
     <div class="tools">
       <button id="cldBtn" class="g" onclick="cfgCloud()">Облако</button>
       <button class="g" onclick="sF()">Файл</button>
@@ -77,6 +84,15 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
     <div class="pad-wrap" id="padWrap" style="display:none">
       <textarea id="pad" class="pad" oninput="dirty=true;svSt.textContent='Есть правки...'" placeholder="Свободное пространство: пишите, вставляйте (Ctrl+V), редактируйте..."></textarea>
     </div>
+    <div class="pad-wrap" id="edWrap" style="display:none">
+      <div class="ed-bar">
+        <button class="g" onclick="edIn.click()">Загрузить файл (.txt / .docx)</button>
+        <button class="g" onclick="edAcc()">Принять и убрать подсветку</button>
+        <button class="g" onclick="edSave()">Скачать .txt</button>
+        <button class="g" onclick="edBox.innerHTML='';dirty=true;saveNow()">Очистить лист</button>
+      </div>
+      <div id="edBox" class="ed-box" contenteditable="true" oninput="dirty=true;svSt.textContent='Есть правки...'"></div>
+    </div>
     <div class="foot" id="foot">
       <div id="st"></div>
       <div class="in-row">
@@ -89,109 +105,124 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
 </div>
 <input type="file" id="fIn" accept=".json,.txt" hidden onchange="lF(this.files[0])">
 <input type="file" id="iIn" accept="image/*" hidden onchange="rI(this.files[0])">
+<input type="file" id="edIn" accept=".txt,.docx" hidden onchange="loadDoc(this.files[0])">
 <script>
-const DEF=[{k:'chat',n:'Главный чат'},{k:'idea',n:'Идеи'},{k:'task',n:'Задачи'},{k:'rem',n:'Напомнить'},{k:'buy',n:'Оплаты'},{k:'note',n:'Заметки'},{k:'arc',n:'Архив'}];
+const DEF=[{k:'chat',n:'Главный чат'},{k:'idea',n:'Идеи'},{k:'task',n:'Задачи'},{k:'rem',n:'Напомнить'},{k:'buy',n:'Оплаты'},{k:'note',n:'Заметки'},{k:'ed',n:'Редактор'},{k:'arc',n:'Архив'}];
 let D=JSON.parse(localStorage.getItem('ac_v4')||'null')||{msgs:[],pads:{},padTs:{},delIds:[],tabs:DEF};
-if(!D.tabs)D.tabs=DEF;if(!D.padTs)D.padTs={};if(!D.delIds)D.delIds=[];
+if(!D.tabs)D.tabs=DEF;if(!D.tabs.find(x=>x.k==='ed'))D.tabs.splice(6,0,{k:'ed',n:'Редактор'});
+if(!D.padTs)D.padTs={};if(!D.delIds)D.delIds=[];
 let F='chat',cs='',dirty=false,TOK=localStorage.getItem('gh_tok')||'',GID=localStorage.getItem('gh_gid')||'';
-const inp=document.getElementById('in'),st=document.getElementById('st'),chat=document.getElementById('chat'),pad=document.getElementById('pad'),svSt=document.getElementById('svSt');
+const inp=document.getElementById('in'),st=document.getElementById('st'),chat=document.getElementById('chat'),pad=document.getElementById('pad'),edBox=document.getElementById('edBox'),svSt=document.getElementById('svSt');
 
 function mergeData(rem){
   if(!rem)return;
-  const del=new Set([...(D.delIds||[]),...(rem.delIds||[])]);
-  D.delIds=[...del].slice(-300);
-  const map=new Map();
-  [...(D.msgs||[]),...(rem.msgs||[])].forEach(m=>{if(!del.has(m.id)&&!map.has(m.id))map.set(m.id,m)});
+  const del=new Set([...(D.delIds||[]),...(rem.delIds||[])]);D.delIds=[...del].slice(-300);
+  const map=new Map();[...(D.msgs||[]),...(rem.msgs||[])].forEach(m=>{if(!del.has(m.id)&&!map.has(m.id))map.set(m.id,m)});
   D.msgs=[...map.values()].sort((a,b)=>a.id-b.id);
-  const tMap=new Map();
-  [...DEF,...(D.tabs||[]),...(rem.tabs||[])].forEach(t=>{if(!tMap.has(t.k))tMap.set(t.k,t)});
+  const tMap=new Map();[...DEF,...(D.tabs||[]),...(rem.tabs||[])].forEach(t=>{if(!tMap.has(t.k))tMap.set(t.k,t)});
   D.tabs=[...tMap.values()];
-  Object.keys({...D.pads,...rem.pads}).forEach(k=>{
-    const lt=D.padTs[k]||0,rt=(rem.padTs||{})[k]||0;
-    if(rt>lt){D.pads[k]=rem.pads[k];D.padTs[k]=rt}
-  });
+  Object.keys({...D.pads,...rem.pads}).forEach(k=>{const lt=D.padTs[k]||0,rt=(rem.padTs||{})[k]||0;if(rt>lt){D.pads[k]=rem.pads[k];D.padTs[k]=rt}});
 }
 
-async function syncCloud(pushOnly){
+async function syncCloud(skipPull){
   if(!TOK)return;
   document.getElementById('cldBtn').classList.add('on');
   try{
     const h={'Authorization':'token '+TOK,'Accept':'application/vnd.github+json'};
-    if(!GID){
-      const r=await fetch('https://api.github.com/gists',{headers:h});
-      const list=await r.json();
-      const found=Array.isArray(list)&&list.find(g=>g.files&&g.files['antichaos-db.json']);
-      if(found){GID=found.id;localStorage.setItem('gh_gid',GID)}
-    }
-    if(GID&&!pushOnly){
-      const r=await fetch('https://api.github.com/gists/'+GID,{headers:h});
-      if(r.ok){const g=await r.json();const raw=g.files['antichaos-db.json']?.content;if(raw){mergeData(JSON.parse(raw));localStorage.setItem('ac_v4',JSON.stringify(D));rn()}}
-    }
+    if(!GID){const r=await fetch('https://api.github.com/gists',{headers:h}),l=await r.json(),f=Array.isArray(l)&&l.find(g=>g.files&&g.files['antichaos-db.json']);if(f){GID=f.id;localStorage.setItem('gh_gid',GID)}}
+    if(GID&&!skipPull){const r=await fetch('https://api.github.com/gists/'+GID,{headers:h});if(r.ok){const g=await r.json(),raw=g.files['antichaos-db.json']?.content;if(raw){mergeData(JSON.parse(raw));localStorage.setItem('ac_v4',JSON.stringify(D));rn()}}}
     const body=JSON.stringify({description:'Antichaos Sync',public:false,files:{'antichaos-db.json':{content:JSON.stringify(D)}}});
     const res=await fetch(GID?'https://api.github.com/gists/'+GID:'https://api.github.com/gists',{method:GID?'PATCH':'POST',headers:h,body});
     if(res.ok){const j=await res.json();if(!GID){GID=j.id;localStorage.setItem('gh_gid',GID)}svSt.textContent='Облако: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
-  }catch(e){svSt.textContent='Ошибка связи с облаком'}
+  }catch(e){svSt.textContent='Ошибка облака'}
 }
 
 function cfgCloud(){
-  const t=prompt('Вставьте ваш ключ GitHub (ghp_...) для облачной синхронизации (оставьте пустым для отключения):',TOK);
-  if(t===null)return;
-  TOK=t.trim();GID='';localStorage.setItem('gh_tok',TOK);localStorage.removeItem('gh_gid');
-  if(TOK){syncCloud(false)}else{document.getElementById('cldBtn').classList.remove('on');alert('Облако отключено')}
+  const msg=TOK?'Облако подключено (ключ скрыт).\nВведите новый ключ для замены или 0 для отключения:':'Вставьте ваш ключ GitHub (ghp_...) для синхронизации:';
+  const t=prompt(msg,'');
+  if(t===null||!t.trim())return;
+  if(t.trim()==='0'){TOK='';GID='';localStorage.removeItem('gh_tok');localStorage.removeItem('gh_gid');document.getElementById('cldBtn').classList.remove('on');return alert('Облако отключено')}
+  TOK=t.trim();GID='';localStorage.setItem('gh_tok',TOK);localStorage.removeItem('gh_gid');syncCloud(false);
 }
 
-function saveNow(){
-  if(F!=='chat'){D.pads[F]=pad.value;D.padTs[F]=Date.now()}
+function saveNow(skipPull){
+  if(F==='ed'){D.pads.ed=edBox.innerHTML;D.padTs.ed=Date.now()}
+  else if(F!=='chat'){D.pads[F]=pad.value;D.padTs[F]=Date.now()}
   localStorage.setItem('ac_v4',JSON.stringify(D));dirty=false;
   svSt.textContent='Сохранено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  if(TOK)syncCloud(false);
+  if(TOK)syncCloud(skipPull);
 }
-setInterval(()=>{if(dirty)saveNow()},5000);
+setInterval(()=>{if(dirty)saveNow(false)},5000);
+function smartMergeText(newTxt){
+  const curTxt=edBox.innerText.trim();
+  if(!curTxt){edBox.innerText=newTxt.trim();dirty=true;return saveNow(false)}
+  const exist=new Set(curTxt.split(/\n+/).map(s=>s.trim()).filter(Boolean));
+  const added=newTxt.split(/\n+/).map(s=>s.trim()).filter(s=>s&&!exist.has(s));
+  if(!added.length)return alert('Новых строк не найдено.');
+  added.forEach(line=>{const d=document.createElement('div');d.innerHTML=`<span class="ed-new">${line.replace(/</g,'&lt;')}</span>`;edBox.appendChild(d)});
+  dirty=true;saveNow(false);alert('Добавлено новых фрагментов с подсветкой: '+added.length);
+}
 
-function addTab(){
-  const name=prompt('Название новой вкладки:');
-  if(!name||!name.trim())return;
-  const k='c_'+Date.now();
-  D.tabs.push({k,n:name.trim(),custom:true});
-  F=k;saveNow();rn();
+async function loadDoc(f){
+  if(!f)return;
+  try{
+    if(f.name.toLowerCase().endsWith('.docx')){
+      if(typeof mammoth==='undefined')return alert('Модуль Word не загрузился');
+      const res=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});
+      smartMergeText(res.value);
+    }else{smartMergeText(await f.text())}
+  }catch(e){alert('Ошибка чтения файла')}
+  edIn.value='';
 }
-function delTab(e,k){
-  e.stopPropagation();
-  if(!confirm('Удалить эту вкладку и её текст?'))return;
-  D.tabs=D.tabs.filter(t=>t.k!==k);delete D.pads[k];
-  if(F===k)F='chat';saveNow();rn();
-}
-function add(){
-  let t=inp.value.trim();if(!t)return;
-  let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
-  D.msgs.push({id:Date.now()+Math.random(),t,tm:now,src:cs});
-  inp.value='';cs='';st.style.display='none';saveNow();rn();
-  setTimeout(()=>chat.scrollTop=chat.scrollHeight,30);
-}
-async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.value=inp.value.trim()?inp.value.trim()+'\n'+x:x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.value=(pad.value?pad.value+'\n\n':'')+x;dirty=true;saveNow();st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
+const edAcc=()=>{edBox.querySelectorAll('.ed-new').forEach(s=>s.replaceWith(document.createTextNode(s.textContent)));dirty=true;saveNow(false)};
+const edSave=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([edBox.innerText],{type:'text/plain;charset=utf-8'}));a.download='redaktor.txt';a.click()};
+
+function addTab(){const n=prompt('Название новой вкладки:');if(!n||!n.trim())return;const k='c_'+Date.now();D.tabs.push({k,n:n.trim(),custom:true});F=k;saveNow(false);rn()}
+function delTab(e,k){e.stopPropagation();if(!confirm('Удалить вкладку?'))return;D.tabs=D.tabs.filter(t=>t.k!==k);delete D.pads[k];if(F===k)F='chat';saveNow(false);rn()}
+function add(){let t=inp.value.trim();if(!t)return;let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});D.msgs.push({id:Date.now()+Math.random(),t,tm:now,src:cs});inp.value='';cs='';st.style.display='none';saveNow(false);rn();setTimeout(()=>chat.scrollTop=chat.scrollHeight,30)}
+async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.value=inp.value.trim()?inp.value.trim()+'\n'+x:x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.value=(pad.value?pad.value+'\n\n':'')+x;dirty=true;saveNow(false);st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
 document.addEventListener('paste',e=>{const i=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(i){e.preventDefault();rI(i.getAsFile())}});
 
-const dl=id=>{D.delIds.push(id);D.msgs=D.msgs.filter(x=>x.id!=id);saveNow();rn()},clr=()=>{if(confirm('Очистить всё?')){D={msgs:[],pads:{},padTs:{},delIds:[],tabs:DEF};F='chat';saveNow();rn()}};
+const dl=id=>{D.delIds.push(id);D.msgs=D.msgs.filter(x=>x.id!=id);saveNow(false);rn()};
+async function clr(){
+  if(!confirm('Очистить все записи на этом устройстве?'))return;
+  const delCloud=TOK&&GID&&confirm('Удалить эти данные также и из облака GitHub?');
+  D={msgs:[],pads:{},padTs:{},delIds:[],tabs:DEF};F='chat';
+  if(delCloud){try{await fetch('https://api.github.com/gists/'+GID,{method:'DELETE',headers:{'Authorization':'token '+TOK}});GID='';localStorage.removeItem('gh_gid')}catch(e){}}
+  saveNow(true);rn();
+}
 function cpMsg(id){let o=D.msgs.find(x=>x.id==id);if(o){let t=document.createElement('textarea');t.value=o.t;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();svSt.textContent='Скопировано'}}
-function cpPad(){pad.select();document.execCommand('copy');svSt.textContent='Скопировано'}
-function sf(k){if(dirty)saveNow();F=k;rn()}
+function cpPad(){if(F==='ed'){navigator.clipboard?.writeText(edBox.innerText)}else{pad.select();document.execCommand('copy')}svSt.textContent='Скопировано'}
+function sf(k){if(dirty)saveNow(false);F=k;rn()}
 
 function rn(){
+  const q=document.getElementById('srch').value.trim().toLowerCase();
   const cur=D.tabs.find(c=>c.k===F)||D.tabs[0];F=cur.k;
-  document.getElementById('title').textContent=cur.n;
   document.getElementById('nav').innerHTML=D.tabs.map(c=>`<button class="tab ${F===c.k?'act':''}" data-f="${c.k}" onclick="sf('${c.k}')"><span>${c.n}</span>${c.custom?`<span class="t-del" onclick="delTab(event,'${c.k}')">×</span>`:''}</button>`).join('');
+  if(q){
+    document.getElementById('title').textContent='Поиск: '+q;
+    chat.style.display='flex';document.getElementById('foot').style.display='none';document.getElementById('padWrap').style.display='none';document.getElementById('edWrap').style.display='none';document.getElementById('cpAll').style.display='none';
+    let res=[];
+    D.msgs.forEach(m=>{if(m.t.toLowerCase().includes(q))res.push({w:'Главный чат · '+m.tm,t:m.t})});
+    D.tabs.forEach(tb=>{if(tb.k!=='chat'){let raw=(D.pads[tb.k]||'').replace(/<[^>]+>/g,' ');if(raw.toLowerCase().includes(q))res.push({w:'Вкладка: '+tb.n,t:raw.trim()})}});
+    chat.innerHTML=res.length?res.map(r=>`<div class="s-res"><div class="s-tag">${r.w}</div><div class="tx">${r.t}</div></div>`).join(''):'<div style="margin:auto;color:#9b92b0">Ничего не найдено</div>';
+    return;
+  }
+  document.getElementById('title').textContent=cur.n;
+  chat.style.display='none';document.getElementById('foot').style.display='none';document.getElementById('padWrap').style.display='none';document.getElementById('edWrap').style.display='none';document.getElementById('cpAll').style.display='none';
   if(F==='chat'){
     chat.style.display='flex';document.getElementById('foot').style.display='block';
-    document.getElementById('padWrap').style.display='none';document.getElementById('cpAll').style.display='none';
     chat.innerHTML=D.msgs.length?D.msgs.map(i=>`<div class="msg"><div class="tx">${i.t}</div><div class="meta"><span>${i.tm}</span>${i.src?`<span>· ${i.src}</span>`:''}<button class="m-act" onclick="cpMsg(${i.id})">Копировать</button><button class="m-act" onclick="dl(${i.id})">Удалить</button></div></div>`).join(''):'<div style="margin:auto;color:#9b92b0;font-size:14px">Главный чат пуст.</div>';
+  }else if(F==='ed'){
+    document.getElementById('edWrap').style.display='flex';document.getElementById('cpAll').style.display='inline-block';
+    edBox.innerHTML=D.pads.ed||'';
   }else{
-    chat.style.display='none';document.getElementById('foot').style.display='none';
     document.getElementById('padWrap').style.display='flex';document.getElementById('cpAll').style.display='inline-block';
     pad.value=D.pads[F]||'';
   }
 }
-const sF=()=>{saveNow();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='antichaos-backup.json';a.click()};
-function lF(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{mergeData(JSON.parse(e.target.result));saveNow();rn();alert('Объединено без дублей')}catch(x){alert('Ошибка файла')}};r.readAsText(f);fIn.value=''}
+const sF=()=>{saveNow(false);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='antichaos-backup.json';a.click()};
+function lF(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{mergeData(JSON.parse(e.target.result));saveNow(false);rn();alert('Объединено без дублей')}catch(x){alert('Ошибка файла')}};r.readAsText(f);fIn.value=''}
 rn();if(TOK)syncCloud(false);
 </script>
 </body>
