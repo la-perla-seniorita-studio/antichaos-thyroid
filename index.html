@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
 .tools{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
 .g{background:rgba(255,255,255,.92);color:#2b124c;border:1px solid #d5cef7;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
 .g:hover{background:#ece8fc}
-.g.on{background:#e3dcfb;border-color:#8b7ae0}
+.g.on,.g.rec{background:#e3dcfb;border-color:#8b7ae0;box-shadow:0 0 10px rgba(139,122,224,.35)}
 .nav{display:flex;flex-direction:column;gap:6px;flex:1;overflow-y:auto}
 .tab{display:flex;justify-content:space-between;align-items:center;border:1px solid transparent;padding:10px 12px;border-radius:13px;font-size:14px;font-weight:600;cursor:pointer;color:#2b124c;text-align:left;background:#f3f0fc}
 .tab[data-f="chat"]{background:#ece8fc;border-color:#d2c8f7}
@@ -48,9 +48,9 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
 .s-tag{font-size:11px;font-weight:700;color:#5c4b7d;margin-bottom:4px}
 .foot{padding:12px 16px;background:#ffffff;border-top:1px solid #e4dff5}
 #st{font-size:12px;color:#5c4b7d;margin-bottom:6px;display:none}
-.in-row{display:flex;gap:8px;align-items:flex-end}
-.cin{flex:1;height:54px;max-height:160px;background:#f8f7fc;color:#2b124c;border:1px solid #d5cef7;border-radius:14px;padding:11px 13px;font-size:15px;resize:none;outline:none;line-height:1.4}
-.send{background:#ece8fc;color:#2b124c;border:1px solid #c5bbf2;border-radius:14px;padding:0 18px;height:54px;font-size:14px;font-weight:700;cursor:pointer}
+.in-row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.cin{flex:1;min-width:180px;height:54px;max-height:160px;background:#f8f7fc;color:#2b124c;border:1px solid #d5cef7;border-radius:14px;padding:11px 13px;font-size:15px;resize:none;outline:none;line-height:1.4}
+.send{background:#ece8fc;color:#2b124c;border:1px solid #c5bbf2;border-radius:14px;padding:0 16px;height:54px;font-size:14px;font-weight:700;cursor:pointer}
 @media(max-width:720px){
   .wrap{flex-direction:column}.side{width:100%;border-right:none;border-bottom:1px solid #e4dff5;padding:10px}
   .nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.tab{padding:8px 6px;font-size:12px}
@@ -75,14 +75,16 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
   <main class="main">
     <div class="top-bar">
       <h2 id="title">Главный чат</h2>
-      <div style="display:flex;align-items:center;gap:8px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
         <span id="svSt" class="sv-st">Готово</span>
+        <button id="stPad" class="g" style="display:none" onclick="cleanStruct()">Структура</button>
+        <button id="vPad" class="g" style="display:none" onclick="toggleVoice(this)">Голос</button>
         <button id="cpAll" class="g" style="display:none" onclick="cpPad()">Копировать всё</button>
       </div>
     </div>
     <div class="chat" id="chat"></div>
     <div class="pad-wrap" id="padWrap" style="display:none">
-      <textarea id="pad" class="pad" oninput="dirty=true;svSt.textContent='Есть правки...'" placeholder="Свободное пространство: пишите, вставляйте (Ctrl+V), редактируйте..."></textarea>
+      <textarea id="pad" class="pad" oninput="dirty=true;svSt.textContent='Есть правки...'" placeholder="Свободное пространство: пишите, диктуйте голосом, вставляйте (Ctrl+V)..."></textarea>
     </div>
     <div class="pad-wrap" id="edWrap" style="display:none">
       <div class="ed-bar">
@@ -96,8 +98,10 @@ html,body{margin:0;height:100%;background:#fcfbff;color:#2b124c}
     <div class="foot" id="foot">
       <div id="st"></div>
       <div class="in-row">
-        <button class="g" style="height:54px;padding:0 12px;border-radius:14px" onclick="iIn.click()">Скриншот</button>
-        <textarea id="in" class="cin" placeholder="Пишите в главный чат (Enter — отправить)..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();add()}"></textarea>
+        <button class="g" style="height:54px;padding:0 10px;border-radius:14px" onclick="iIn.click()">Скриншот</button>
+        <button id="vChat" class="g" style="height:54px;padding:0 10px;border-radius:14px" onclick="toggleVoice(this)">Голос</button>
+        <button class="g" style="height:54px;padding:0 10px;border-radius:14px" onclick="cleanStruct()">Структура</button>
+        <textarea id="in" class="cin" placeholder="Пишите или диктуйте в главный чат..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();add()}"></textarea>
         <button class="send" onclick="add()">Отправить</button>
       </div>
     </div>
@@ -114,6 +118,39 @@ if(!D.padTs)D.padTs={};if(!D.delIds)D.delIds=[];
 let F='chat',cs='',dirty=false,TOK=localStorage.getItem('gh_tok')||'',GID=localStorage.getItem('gh_gid')||'';
 const inp=document.getElementById('in'),st=document.getElementById('st'),chat=document.getElementById('chat'),pad=document.getElementById('pad'),edBox=document.getElementById('edBox'),svSt=document.getElementById('svSt');
 
+function makeStruct(raw){
+  if(!raw||!raw.trim())return raw;
+  const trash=/(^|[\s,.;:!?-]+)(э+|м+|а+|у+|ну|короче|типа|как бы|в общем|в принципе|так сказать|на самом деле|вот|слушай|смотри|значит|собственно|по сути|блин)(?=$|[\s,.;:!?-]+)/gi;
+  let t=raw.replace(trash,' ').replace(/\b(\S+)(\s+\1\b)+/gi,'$1').replace(/\s*,\s*,+/g,',').replace(/([.!?])\s*,/g,'$1').replace(/[ \t]{2,}/g,' ').trim();
+  const parts=t.split(/\n+|(?<=[.!?])\s+|(?:\s+и\s+(?=надо|нужно|еще|ещё|потом|можно|сделать|купить|оплатить|напомнить))/).map(s=>s.replace(/^[,.\s-]+|[,.\s-]+$/g,'').trim()).filter(s=>s.length>1);
+  if(parts.length<=1)return parts[0]?parts[0][0].toUpperCase()+parts[0].slice(1):'';
+  return parts.map(p=>'• '+p[0].toUpperCase()+p.slice(1)).join('\n');
+}
+function cleanStruct(){
+  if(F==='chat'){if(!inp.value.trim())return;inp.value=makeStruct(inp.value);svSt.textContent='Текст очищен и структурирован'}
+  else if(F==='ed'){if(!edBox.innerText.trim())return;edBox.innerText=makeStruct(edBox.innerText);dirty=true;saveNow(false)}
+  else{if(!pad.value.trim())return;pad.value=makeStruct(pad.value);dirty=true;saveNow(false)}
+}
+
+let rec=null,recOn=false;
+function toggleVoice(btn){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return alert('В этом браузере голосовой ввод не поддерживается — используйте микрофон на клавиатуре телефона.');
+  if(recOn){recOn=false;try{rec.stop()}catch(e){}return}
+  rec=new SR();rec.lang='ru-RU';rec.continuous=true;rec.interimResults=false;
+  recOn=true;btn.classList.add('rec');btn.textContent='Стоп';svSt.textContent='Слушаю голос...';
+  rec.onresult=e=>{
+    let said='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)said+=e.results[i][0].transcript}
+    said=said.trim();if(!said)return;
+    if(F==='chat'){inp.value=(inp.value?inp.value+' ':'')+said;cs=cs||'Голосом'}
+    else if(F==='ed'){edBox.innerText=(edBox.innerText?edBox.innerText+' ':'')+said;dirty=true}
+    else{pad.value=(pad.value?pad.value+' ':'')+said;dirty=true}
+  };
+  rec.onerror=()=>{recOn=false;btn.classList.remove('rec');btn.textContent='Голос';svSt.textContent='Микрофон остановлен'};
+  rec.onend=()=>{if(recOn){try{rec.start()}catch(e){}}else{btn.classList.remove('rec');btn.textContent='Голос';if(dirty)saveNow(false);else svSt.textContent='Готово'}};
+  try{rec.start()}catch(e){recOn=false;btn.classList.remove('rec');btn.textContent='Голос'}
+}
+
 function mergeData(rem){
   if(!rem)return;
   const del=new Set([...(D.delIds||[]),...(rem.delIds||[])]);D.delIds=[...del].slice(-300);
@@ -123,7 +160,6 @@ function mergeData(rem){
   D.tabs=[...tMap.values()];
   Object.keys({...D.pads,...rem.pads}).forEach(k=>{const lt=D.padTs[k]||0,rt=(rem.padTs||{})[k]||0;if(rt>lt){D.pads[k]=rem.pads[k];D.padTs[k]=rt}});
 }
-
 async function syncCloud(skipPull){
   if(!TOK)return;
   document.getElementById('cldBtn').classList.add('on');
@@ -153,6 +189,7 @@ function saveNow(skipPull){
   if(TOK)syncCloud(skipPull);
 }
 setInterval(()=>{if(dirty)saveNow(false)},5000);
+
 function smartMergeText(newTxt){
   const curTxt=edBox.innerText.trim();
   if(!curTxt){edBox.innerText=newTxt.trim();dirty=true;return saveNow(false)}
@@ -201,7 +238,7 @@ function rn(){
   document.getElementById('nav').innerHTML=D.tabs.map(c=>`<button class="tab ${F===c.k?'act':''}" data-f="${c.k}" onclick="sf('${c.k}')"><span>${c.n}</span>${c.custom?`<span class="t-del" onclick="delTab(event,'${c.k}')">×</span>`:''}</button>`).join('');
   if(q){
     document.getElementById('title').textContent='Поиск: '+q;
-    chat.style.display='flex';document.getElementById('foot').style.display='none';document.getElementById('padWrap').style.display='none';document.getElementById('edWrap').style.display='none';document.getElementById('cpAll').style.display='none';
+    chat.style.display='flex';document.getElementById('foot').style.display='none';document.getElementById('padWrap').style.display='none';document.getElementById('edWrap').style.display='none';document.getElementById('cpAll').style.display='none';document.getElementById('vPad').style.display='none';document.getElementById('stPad').style.display='none';
     let res=[];
     D.msgs.forEach(m=>{if(m.t.toLowerCase().includes(q))res.push({w:'Главный чат · '+m.tm,t:m.t})});
     D.tabs.forEach(tb=>{if(tb.k!=='chat'){let raw=(D.pads[tb.k]||'').replace(/<[^>]+>/g,' ');if(raw.toLowerCase().includes(q))res.push({w:'Вкладка: '+tb.n,t:raw.trim()})}});
@@ -209,15 +246,15 @@ function rn(){
     return;
   }
   document.getElementById('title').textContent=cur.n;
-  chat.style.display='none';document.getElementById('foot').style.display='none';document.getElementById('padWrap').style.display='none';document.getElementById('edWrap').style.display='none';document.getElementById('cpAll').style.display='none';
+  chat.style.display='none';document.getElementById('foot').style.display='none';document.getElementById('padWrap').style.display='none';document.getElementById('edWrap').style.display='none';document.getElementById('cpAll').style.display='none';document.getElementById('vPad').style.display='none';document.getElementById('stPad').style.display='none';
   if(F==='chat'){
     chat.style.display='flex';document.getElementById('foot').style.display='block';
     chat.innerHTML=D.msgs.length?D.msgs.map(i=>`<div class="msg"><div class="tx">${i.t}</div><div class="meta"><span>${i.tm}</span>${i.src?`<span>· ${i.src}</span>`:''}<button class="m-act" onclick="cpMsg(${i.id})">Копировать</button><button class="m-act" onclick="dl(${i.id})">Удалить</button></div></div>`).join(''):'<div style="margin:auto;color:#9b92b0;font-size:14px">Главный чат пуст.</div>';
   }else if(F==='ed'){
-    document.getElementById('edWrap').style.display='flex';document.getElementById('cpAll').style.display='inline-block';
+    document.getElementById('edWrap').style.display='flex';document.getElementById('cpAll').style.display='inline-block';document.getElementById('vPad').style.display='inline-block';document.getElementById('stPad').style.display='inline-block';
     edBox.innerHTML=D.pads.ed||'';
   }else{
-    document.getElementById('padWrap').style.display='flex';document.getElementById('cpAll').style.display='inline-block';
+    document.getElementById('padWrap').style.display='flex';document.getElementById('cpAll').style.display='inline-block';document.getElementById('vPad').style.display='inline-block';document.getElementById('stPad').style.display='inline-block';
     pad.value=D.pads[F]||'';
   }
 }
