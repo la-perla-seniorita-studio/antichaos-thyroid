@@ -2,255 +2,97 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ежедневник-антихаос</title>
 <style>
-  :root {
-    --bg: #f4f7fb;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --accent: #0ea5e9;
-    --accent-hover: #0284c7;
-    --border: #e2e8f0;
-  }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body {
-    margin: 0;
-    background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
-    min-height: 100vh;
-    color: var(--text);
-    padding: 16px;
-    display: flex;
-    justify-content: center;
-  }
-  .app { width: 100%; max-width: 600px; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  h1 { font-size: 20px; margin: 0; color: #0369a1; font-weight: 700; }
-  .sync-btns button {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(8px);
-    color: #0369a1;
-    border: 1px solid #bae6fd;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-left: 4px;
-    transition: 0.2s;
-  }
-  .sync-btns button:hover { background: #ffffff; }
-  textarea {
-    width: 100%;
-    height: 120px;
-    background: rgba(255, 255, 255, 0.9);
-    color: var(--text);
-    border: 1px solid #cbd5e1;
-    border-radius: 14px;
-    padding: 12px;
-    font-size: 15px;
-    resize: vertical;
-    outline: none;
-    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.06);
-  }
-  textarea:focus { border-color: var(--accent); background: #ffffff; }
-  .main-btn {
-    width: 100%;
-    margin-top: 10px;
-    padding: 14px;
-    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-    color: #ffffff;
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
-    transition: 0.2s;
-  }
-  .main-btn:hover { background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); }
-  .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 16px 0 12px; padding-bottom: 4px; }
-  .tab {
-    background: rgba(255, 255, 255, 0.65);
-    backdrop-filter: blur(6px);
-    color: var(--muted);
-    border: 1px solid #cbd5e1;
-    padding: 7px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: 0.2s;
-  }
-  .tab.active {
-    background: #0ea5e9;
-    color: #ffffff;
-    font-weight: 600;
-    border-color: #0ea5e9;
-    box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25);
-  }
-  .item {
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-  }
-  .item.done { opacity: 0.5; text-decoration: line-through; }
-  .check { width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; cursor: pointer; }
-  .content { flex: 1; }
-  .tag { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 6px; margin-bottom: 5px; cursor: pointer; font-weight: 600; }
-  .t-idea { background: #f3e8ff; color: #7e22ce; }
-  .t-task { background: #dcfce7; color: #15803d; }
-  .t-buy  { background: #fef3c7; color: #b45309; }
-  .t-rem  { background: #ffe4e6; color: #be123c; }
-  .txt { font-size: 15px; line-height: 1.45; word-break: break-word; color: #1e293b; }
-  .del { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; padding: 0 4px; }
-  .del:hover { color: #ef4444; }
-  .msg {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #0284c7;
-    color: #ffffff;
-    padding: 10px 18px;
-    border-radius: 20px;
-    font-weight: 600;
-    font-size: 14px;
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
-    display: none;
-  }
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#f0f7ff;color:#1e293b;padding:16px;display:flex;justify-content:center}
+.app{width:100%;max-width:580px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:20px;margin:0;color:#0369a1}
+.sbtn{background:#fff;color:#0369a1;border:1px solid #bae6fd;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;margin-left:4px}
+textarea{width:100%;height:110px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:15px;resize:vertical;outline:none}
+.mbtn{width:100%;margin-top:8px;padding:13px;background:#0ea5e9;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 10px;padding-bottom:4px}
+.tab{background:#fff;color:#64748b;border:1px solid #cbd5e1;padding:6px 12px;border-radius:20px;font-size:13px;cursor:pointer;white-space:nowrap}
+.tab.act{background:#0ea5e9;color:#fff;border-color:#0ea5e9;font-weight:600}
+.item{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:11px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.item.done .txt{text-decoration:line-through;color:#94a3b8}
+.chk{width:19px;height:19px;accent-color:#0ea5e9;margin-top:2px;cursor:pointer}
+.cnt{flex:1}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;cursor:pointer;font-weight:600;margin-right:5px}
+.t-idea{background:#f3e8ff;color:#7e22ce}.t-task{background:#dcfce7;color:#15803d}
+.t-buy{background:#fef3c7;color:#b45309}.t-rem{background:#ffe4e6;color:#be123c}
+.dt{font-size:11px;background:#e0f2fe;color:#0369a1;padding:2px 7px;border-radius:6px;cursor:pointer;font-weight:600}
+.txt{font-size:15px;line-height:1.4;margin-top:4px;word-break:break-word}
+.del{background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:16px}
+.mod{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:350px}
+.mod h3{margin:0 0 8px;color:#0369a1;font-size:17px}
+.mod input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin:10px 0 14px;font-size:15px}
+.mbtns{display:flex;gap:8px}.mbtns button{flex:1;padding:10px;border-radius:8px;border:none;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
-    <h1>Ежедневник-антихаос</h1>
-    <div class="sync-btns">
-      <button onclick="exportData()">📤 Перенос</button>
-      <button onclick="importData()">📥 Вставить</button>
-    </div>
-  </header>
-
-  <textarea id="chaos" placeholder="Выгружайте сюда всё подряд с новой строки или через точку: идеи, купить, позвонить, напомнить завтра..."></textarea>
-  <button class="main-btn" onclick="parseChaos()">Разобрать хаос ✨</button>
-
-  <div class="tabs">
-    <button class="tab active" onclick="setFilter('all', this)">Все</button>
-    <button class="tab" onclick="setFilter('idea', this)">💡 Идеи</button>
-    <button class="tab" onclick="setFilter('task', this)">✅ Задачи</button>
-    <button class="tab" onclick="setFilter('rem', this)">⏰ Напомнить</button>
-    <button class="tab" onclick="setFilter('buy', this)">💳 Оплаты/Покупки</button>
-  </div>
-
-  <div id="list"></div>
+<header>
+  <h1>Ежедневник-антихаос</h1>
+  <div><button class="sbtn" onclick="exp()">📤 Перенос</button><button class="sbtn" onclick="imp()">📥 Вставить</button></div>
+</header>
+<textarea id="in" placeholder="Пишите всё подряд: идеи, купить, оплатить, напомнить..."></textarea>
+<button class="mbtn" onclick="go()">Разобрать хаос ✨</button>
+<div class="tabs">
+  <button class="tab act" onclick="sf('all',this)">Активные</button>
+  <button class="tab" onclick="sf('idea',this)">💡 Идеи</button>
+  <button class="tab" onclick="sf('task',this)">✅ Задачи</button>
+  <button class="tab" onclick="sf('rem',this)">⏰ Напомнить</button>
+  <button class="tab" onclick="sf('buy',this)">💳 Оплаты</button>
+  <button class="tab" onclick="sf('arc',this)">📦 Архив</button>
 </div>
-<div id="msg" class="msg"></div>
-
+<div id="list"></div>
+</div>
+<div id="dm" class="mbg"><div class="mod">
+  <h3>📅 Уточнить дату оплаты</h3><p id="mt" style="font-size:14px;margin:0"></p>
+  <input type="date" id="dp">
+  <div class="mbtns"><button style="background:#f1f5f9" onclick="rd(0)">Без даты</button><button style="background:#0ea5e9;color:#fff" onclick="rd(1)">Сохранить</button></div>
+</div></div>
 <script>
-const TAGS = {
-  idea: { name: '💡 Идея', cls: 't-idea', next: 'task' },
-  task: { name: '✅ Задача', cls: 't-task', next: 'rem' },
-  rem:  { name: '⏰ Напомнить', cls: 't-rem', next: 'buy' },
-  buy:  { name: '💳 Оплата/Покупка', cls: 't-buy', next: 'idea' }
-};
-let items = JSON.parse(localStorage.getItem('antichaos_v1') || '[]');
-let filter = 'all';
-
-function notify(t) {
-  const m = document.getElementById('msg');
-  m.textContent = t; m.style.display = 'block';
-  setTimeout(() => m.style.display = 'none', 2200);
-}
-
-function detectType(s) {
-  const l = s.toLowerCase();
-  if (/купить|оплат|заказат|продлит|карт|денег|руб|счет/.test(l)) return 'buy';
-  if (/напомн|завтра|сегодня|вечером|утром|в \d|позвон|встреч|не забыт/.test(l)) return 'rem';
-  if (/идея|сделат|создат|пост|видео|книг|канал|бот|стол|курс|можно/.test(l)) return 'idea';
-  return 'task';
-}
-
-function parseChaos() {
-  const raw = document.getElementById('chaos').value.trim();
-  if (!raw) return;
-  const parts = raw.split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
-  parts.forEach(text => {
-    items.unshift({ id: Date.now() + Math.random(), text, type: detectType(text), done: false });
+const T={idea:{n:'💡 Идея',c:'t-idea',x:'task'},task:{n:'✅ Задача',c:'t-task',x:'rem'},rem:{n:'⏰ Напомнить',c:'t-rem',x:'buy'},buy:{n:'💳 Оплата',c:'t-buy',x:'idea'}};
+let A=JSON.parse(localStorage.getItem('ac1')||'[]'),F='all',Q=[];
+const sv=()=>{localStorage.setItem('ac1',JSON.stringify(A));rn()};
+function tp(s){s=s.toLowerCase();return/купить|оплат|заказат|продлит|карт|руб|счет/.test(s)?'buy':/напомн|завтра|сегодня|вечером|утром|позвон|встреч/.test(s)?'rem':/идея|сделат|создат|пост|видео|книг|канал|бот|стол|курс/.test(s)?'idea':'task'}
+function hd(s){return/сегодня|завтра|\d{1,2}[./]\d{1,2}|раз в год|раз в месяц/i.test(s)}
+function go(){
+  let v=document.getElementById('in').value.trim();if(!v)return;
+  v.split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean).forEach(t=>{
+    let k=tp(t),o={id:Date.now()+Math.random(),t,k,d:0,dt:''};A.unshift(o);
+    if(k=='buy'&&!hd(t))Q.push(o);
   });
-  document.getElementById('chaos').value = '';
-  saveAndRender();
-  notify(`Разобрано записей: ${parts.length}`);
+  document.getElementById('in').value='';sv();if(Q.length)nq();
 }
-
-function toggleDone(id) {
-  const it = items.find(i => i.id === id);
-  if (it) { it.done = !it.done; saveAndRender(); }
+function nq(){
+  if(!Q.length){document.getElementById('dm').style.display='none';return sv()}
+  document.getElementById('mt').textContent=Q[0].t;
+  document.getElementById('dp').value=new Date().toISOString().split('T')[0];
+  document.getElementById('dm').style.display='flex';
 }
-
-function cycleTag(id) {
-  const it = items.find(i => i.id === id);
-  if (it) { it.type = TAGS[it.type].next; saveAndRender(); }
+function rd(s){let c=Q.shift();if(s&&c){let v=document.getElementById('dp').value;if(v)c.dt=v.split('-').reverse().join('.')}nq()}
+function ed(id){let o=A.find(x=>x.id==id);if(o){Q=[o];nq()}}
+function tg(id){let o=A.find(x=>x.id==id);if(o){o.d=!o.d;sv()}}
+function cy(id){let o=A.find(x=>x.id==id);if(o){o.k=T[o.k].x;sv()}}
+function dl(id){A=A.filter(x=>x.id!=id);sv()}
+function sf(f,b){F=f;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));b.classList.add('act');rn()}
+function rn(){
+  let s=F=='arc'?A.filter(x=>x.d):F=='all'?A.filter(x=>!x.d):A.filter(x=>!x.d&&x.k==F);
+  document.getElementById('list').innerHTML=s.length?s.map(i=>`<div class="item ${i.d?'done':''}">
+    <input type="checkbox" class="chk" ${i.d?'checked':''} onchange="tg(${i.id})">
+    <div class="cnt"><span class="tag ${T[i.k].c}" onclick="cy(${i.id})">${T[i.k].n}</span>
+    ${i.dt?`<span class="dt" onclick="ed(${i.id})">📅 ${i.dt}</span>`:i.k=='buy'?`<span class="dt" onclick="ed(${i.id})">+ дата</span>`:''}
+    <div class="txt">${i.t}</div></div><button class="del" onclick="dl(${i.id})">×</button></div>`).join(''):'<div style="text-align:center;color:#64748b;padding:20px">Пусто</div>';
 }
-
-function delItem(id) {
-  items = items.filter(i => i.id !== id);
-  saveAndRender();
-}
-
-function setFilter(f, btn) {
-  filter = f;
-  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  render();
-}
-
-function saveAndRender() {
-  localStorage.setItem('antichaos_v1', JSON.stringify(items));
-  render();
-}
-
-function render() {
-  const box = document.getElementById('list');
-  const shown = filter === 'all' ? items : items.filter(i => i.type === filter);
-  box.innerHTML = shown.map(i => `
-    <div class="item ${i.done ? 'done' : ''}">
-      <input type="checkbox" class="check" ${i.done ? 'checked' : ''} onchange="toggleDone(${i.id})">
-      <div class="content">
-        <span class="tag ${TAGS[i.type].cls}" onclick="cycleTag(${i.id})">${TAGS[i.type].name}</span>
-        <div class="txt">${i.text}</div>
-      </div>
-      <button class="del" onclick="delItem(${i.id})">×</button>
-    </div>
-  `).join('');
-}
-
-function exportData() {
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify(items))));
-  const ta = document.createElement('textarea');
-  ta.value = code; document.body.appendChild(ta); ta.select();
-  document.execCommand('copy'); document.body.removeChild(ta);
-  notify('Код переноса скопирован!');
-}
-
-function importData() {
-  const code = prompt('Вставьте код переноса с другого устройства:');
-  if (!code) return;
-  try {
-    items = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
-    saveAndRender();
-    notify('Записи восстановлены!');
-  } catch(e) { notify('Неверный код переноса'); }
-}
-
-render();
+function exp(){let t=document.createElement('textarea');t.value=btoa(unescape(encodeURIComponent(JSON.stringify(A))));document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();alert('Код переноса скопирован!')}
+function imp(){let c=prompt('Вставьте код:');if(c)try{A=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));sv()}catch(e){alert('Ошибка кода')}}
+rn();
 </script>
 </body>
 </html>
