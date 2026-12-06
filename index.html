@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ежедневник-антихаос</title>
+<style>
+  :root { --bg: #121216; --card: #1c1c22; --text: #f3f3f6; --muted: #8e909e; --accent: #d4af37; --border: #2c2c35; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 600px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0; color: var(--accent); }
+  .sync-btns button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; margin-left: 4px; }
+  textarea { width: 100%; height: 110px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 15px; resize: vertical; outline: none; }
+  textarea:focus { border-color: var(--accent); }
+  .main-btn { width: 100%; margin-top: 10px; padding: 14px; background: var(--accent); color: #121216; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 16px 0 12px; padding-bottom: 4px; }
+  .tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 7px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .tab.active { background: var(--accent); color: #121216; font-weight: 600; border-color: var(--accent); }
+  .item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 10px; }
+  .item.done { opacity: 0.45; text-decoration: line-through; }
+  .check { width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; cursor: pointer; }
+  .content { flex: 1; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px; margin-bottom: 4px; cursor: pointer; font-weight: 600; }
+  .t-idea { background: #2e2442; color: #c4a7ff; }
+  .t-task { background: #1d352e; color: #6ee7b7; }
+  .t-buy  { background: #3b2a1a; color: #fcd34d; }
+  .t-rem  { background: #3f1d24; color: #fda4af; }
+  .txt { font-size: 15px; line-height: 1.4; word-break: break-word; }
+  .del { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 0 4px; }
+  .msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #121216; padding: 10px 18px; border-radius: 20px; font-weight: 600; font-size: 14px; display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Ежедневник-антихаос</h1>
+    <div class="sync-btns">
+      <button onclick="exportData()">📤 Перенос</button>
+      <button onclick="importData()">📥 Вставить</button>
+    </div>
+  </header>
+
+  <textarea id="chaos" placeholder="Выгружайте сюда всё подряд с новой строки или через точку: идеи, купить, позвонить, напомнить завтра..."></textarea>
+  <button class="main-btn" onclick="parseChaos()">Разобрать хаос ✨</button>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setFilter('all', this)">Все</button>
+    <button class="tab" onclick="setFilter('idea', this)">💡 Идеи</button>
+    <button class="tab" onclick="setFilter('task', this)">✅ Задачи</button>
+    <button class="tab" onclick="setFilter('rem', this)">⏰ Напомнить</button>
+    <button class="tab" onclick="setFilter('buy', this)">💳 Оплаты/Покупки</button>
+  </div>
+
+  <div id="list"></div>
+</div>
+<div id="msg" class="msg"></div>
+
+<script>
+const TAGS = {
+  idea: { name: '💡 Идея', cls: 't-idea', next: 'task' },
+  task: { name: '✅ Задача', cls: 't-task', next: 'rem' },
+  rem:  { name: '⏰ Напомнить', cls: 't-rem', next: 'buy' },
+  buy:  { name: '💳 Оплата/Покупка', cls: 't-buy', next: 'idea' }
+};
+let items = JSON.parse(localStorage.getItem('antichaos_v1') || '[]');
+let filter = 'all';
+
+function notify(t) {
+  const m = document.getElementById('msg');
+  m.textContent = t; m.style.display = 'block';
+  setTimeout(() => m.style.display = 'none', 2200);
+}
+
+function detectType(s) {
+  const l = s.toLowerCase();
+  if (/купить|оплат|заказат|продлит|карт|денег|руб|счет/.test(l)) return 'buy';
+  if (/напомн|завтра|сегодня|вечером|утром|в \d|позвон|встреч|не забыт/.test(l)) return 'rem';
+  if (/идея|сделат|создат|пост|видео|книг|канал|бот|стол|курс|можно/.test(l)) return 'idea';
+  return 'task';
+}
+
+function parseChaos() {
+  const raw = document.getElementById('chaos').value.trim();
+  if (!raw) return;
+  const parts = raw.split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+  parts.forEach(text => {
+    items.unshift({ id: Date.now() + Math.random(), text, type: detectType(text), done: false });
+  });
+  document.getElementById('chaos').value = '';
+  saveAndRender();
+  notify(`Разобрано записей: ${parts.length}`);
+}
+
+function toggleDone(id) {
+  const it = items.find(i => i.id === id);
+  if (it) { it.done = !it.done; saveAndRender(); }
+}
+
+function cycleTag(id) {
+  const it = items.find(i => i.id === id);
+  if (it) { it.type = TAGS[it.type].next; saveAndRender(); }
+}
+
+function delItem(id) {
+  items = items.filter(i => i.id !== id);
+  saveAndRender();
+}
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function saveAndRender() {
+  localStorage.setItem('antichaos_v1', JSON.stringify(items));
+  render();
+}
+
+function render() {
+  const box = document.getElementById('list');
+  const shown = filter === 'all' ? items : items.filter(i => i.type === filter);
+  box.innerHTML = shown.map(i => `
+    <div class="item ${i.done ? 'done' : ''}">
+      <input type="checkbox" class="check" ${i.done ? 'checked' : ''} onchange="toggleDone(${i.id})">
+      <div class="content">
+        <span class="tag ${TAGS[i.type].cls}" onclick="cycleTag(${i.id})">${TAGS[i.type].name}</span>
+        <div class="txt">${i.text}</div>
+      </div>
+      <button class="del" onclick="delItem(${i.id})">×</button>
+    </div>
+  `).join('');
+}
+
+function exportData() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(items))));
+  const ta = document.createElement('textarea');
+  ta.value = code; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
+  notify('Код переноса скопирован!');
+}
+
+function importData() {
+  const code = prompt('Вставьте код переноса с другого устройства:');
+  if (!code) return;
+  try {
+    items = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+    saveAndRender();
+    notify('Записи восстановлены!');
+  } catch(e) { notify('Неверный код переноса'); }
+}
+
+render();
+</script>
+</body>
+</html>
