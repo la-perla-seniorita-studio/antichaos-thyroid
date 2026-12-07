@@ -12,10 +12,10 @@ body{display:flex;justify-content:center;padding:12px}
 .shell{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px}
 @media(min-width:768px){
   body{padding:20px}
-  .shell{max-width:1360px;display:grid;grid-template-columns:250px 1fr;align-items:start;gap:16px}
-  .shell.with-canvas{grid-template-columns:250px 1fr 400px}
+  .shell{max-width:1360px;display:grid;grid-template-columns:250px minmax(0,1fr);align-items:start;gap:16px}
+  .shell.with-canvas{grid-template-columns:250px minmax(0,1fr) 380px}
 }
-.card{background:rgba(255,255,255,.96);border:1px solid #e2dcf8;border-radius:18px;padding:14px;box-shadow:0 4px 18px rgba(43,18,76,.06)}
+.card{background:rgba(255,255,255,.96);border:1px solid #e2dcf8;border-radius:18px;padding:14px;box-shadow:0 4px 18px rgba(43,18,76,.06);min-width:0}
 .gbtn{background:rgba(241,239,253,.92);color:#2b124c;border:1px solid #d5cef7;box-shadow:0 2px 8px rgba(43,18,76,.06);cursor:pointer;transition:.18s;font-weight:600;border-radius:12px;padding:7px 12px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .gbtn:hover{background:#e7e3fc;box-shadow:0 4px 12px rgba(43,18,76,.11)}
 .gbtn:active{transform:scale(.98)}
@@ -60,7 +60,7 @@ h1{font-size:19px;margin:0;color:#2b124c;font-weight:800;letter-spacing:-.2px}
 .add-tab-btn{width:100%;margin-top:8px;padding:9px;border-radius:12px;border:1px dashed #b8acee;background:rgba(241,239,253,.45);color:#4c2a85;font-size:12px;font-weight:700;cursor:pointer;transition:.16s}
 .add-tab-btn:hover{background:#ece8fc}
 
-.main-pane{display:flex;flex-direction:column;min-height:78vh}
+.main-pane{display:flex;flex-direction:column;min-height:78vh;min-width:0;overflow:hidden}
 .pane-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #ede9fa;margin-bottom:10px}
 .pane-title{font-size:16px;font-weight:800;color:#2b124c;margin:0}
 .pane-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -73,13 +73,12 @@ h1{font-size:19px;margin:0;color:#2b124c;font-weight:800;letter-spacing:-.2px}
 .msg{background:#ffffff;border:1px solid #e6e2f8;border-radius:15px;padding:10px 12px;box-shadow:0 2px 8px rgba(43,18,76,.04);transition:.15s}
 .msg-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;font-size:11px;color:#7a6c99}
 .msg-left{display:flex;align-items:center;gap:6px}
-.drag-grip{cursor:grab;padding:2px 5px;border-radius:6px;background:#f4f2fe;color:#5c4b7d;font-weight:800;user-select:none}
+.drag-grip{cursor:grab;padding:2px 6px;border-radius:6px;background:#f4f2fe;color:#5c4b7d;font-weight:800;user-select:none}
 .drag-grip:active{cursor:grabbing}
-.msg-badge{background:#f1effd;color:#4c2a85;padding:2px 7px;border-radius:7px;font-weight:600}
 .msg-btns{display:flex;gap:4px;flex-wrap:wrap}
 .mact{background:none;border:1px solid transparent;color:#6c5c8c;font-size:11px;font-weight:600;padding:2px 6px;border-radius:7px;cursor:pointer}
 .mact:hover{background:#f1effd;color:#2b124c;border-color:#dcd6f7}
-.msg-body{font-size:14px;line-height:1.48;color:#2b124c;word-break:break-word;outline:none;min-height:20px;padding:2px 4px;border-radius:8px}
+.msg-body{font-size:14px;line-height:1.48;color:#2b124c;word-break:break-word;outline:none;min-height:20px;padding:2px 4px;border-radius:8px;user-select:text}
 .msg-body:focus{background:#faf9fe;box-shadow:inset 0 0 0 1px #c8bef5}
 .msg-body mark{background:#fef08a;color:#2b124c;padding:0 3px;border-radius:4px}
 
@@ -89,7 +88,7 @@ h1{font-size:19px;margin:0;color:#2b124c;font-weight:800;letter-spacing:-.2px}
 .comp-left{display:flex;gap:6px;align-items:center}
 #ocrSt{font-size:12px;color:#4c2a85;display:none;padding:4px 8px;background:#ece8fc;border-radius:8px}
 
-.board-wrap{position:relative;width:100%;height:66vh;overflow:auto;border:1px solid #dcd6f7;border-radius:16px;background:#faf9fe;background-image:radial-gradient(#d8d2f2 1px,transparent 1px);background-size:20px 20px}
+.board-wrap{position:relative;width:100%;max-width:100%;height:66vh;overflow:auto;border:1px solid #dcd6f7;border-radius:16px;background:#faf9fe;background-image:radial-gradient(#d8d2f2 1px,transparent 1px);background-size:20px 20px}
 .board-space{position:relative;width:2400px;height:2400px}
 .fcard{position:absolute;width:270px;min-width:210px;min-height:170px;background:#ffffff;border:1px solid #d5cef7;border-radius:16px;box-shadow:0 6px 20px rgba(43,18,76,.09);display:flex;flex-direction:column;overflow:hidden}
 .fcard-head{background:#f1effd;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;cursor:move;user-select:none;border-bottom:1px solid #e2dcf8}
@@ -120,7 +119,7 @@ h1{font-size:19px;margin:0;color:#2b124c;font-weight:800;letter-spacing:-.2px}
 .editor-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .editor-area{width:100%;min-height:46vh;padding:12px;border:1px solid #d5cef7;border-radius:14px;font-size:14px;line-height:1.5;color:#2b124c;outline:none;resize:vertical}
 
-.canvas-pane{display:none;flex-direction:column;min-height:78vh}
+.canvas-pane{display:none;flex-direction:column;min-height:78vh;min-width:0}
 .canvas-pane.open{display:flex}
 @media(max-width:767px){
   .canvas-pane.open{position:fixed;inset:10px;z-index:60;min-height:auto;box-shadow:0 12px 40px rgba(43,18,76,.22)}
@@ -173,7 +172,7 @@ h1{font-size:19px;margin:0;color:#2b124c;font-weight:800;letter-spacing:-.2px}
       <button class="fbtn" onmousedown="event.preventDefault()" onclick="fmt('removeFormat')">Сброс</button>
       <button class="fbtn" onmousedown="event.preventDefault()" onclick="fmtHeading()">#</button>
     </div>
-    <div id="workspace" style="flex:1;display:flex;flex-direction:column"></div>
+    <div id="workspace" style="flex:1;display:flex;flex-direction:column;min-width:0"></div>
   </main>
 
   <!-- Правый Холст -->
@@ -371,14 +370,16 @@ function renderTabs() {
 
     btn.ondragover = e => {
       if (t.id === 'map' || t.id === 'files' || t.id === 'save' || t.id === 'editor') return;
+      if (!e.dataTransfer.types.includes('text/x-msg-id')) return;
       e.preventDefault();
       btn.classList.add('drag-over');
     };
     btn.ondragleave = () => btn.classList.remove('drag-over');
     btn.ondrop = e => {
       btn.classList.remove('drag-over');
-      const msgId = e.dataTransfer.getData('text/plain');
+      const msgId = e.dataTransfer.getData('text/x-msg-id');
       if (msgId && t.id !== 'map' && t.id !== 'files' && t.id !== 'save' && t.id !== 'editor') {
+        e.preventDefault();
         moveMessageToTab(msgId, t.id);
       }
     };
@@ -594,10 +595,6 @@ function renderChatTab(ws) {
     list.forEach(m => {
       const card = document.createElement('div');
       card.className = 'msg';
-      card.draggable = true;
-      card.ondragstart = e => {
-        e.dataTransfer.setData('text/plain', m.id);
-      };
 
       const top = document.createElement('div');
       top.className = 'msg-top';
@@ -608,6 +605,15 @@ function renderChatTab(ws) {
       grip.className = 'drag-grip';
       grip.textContent = '⋮⋮';
       grip.title = 'Перетащите на любую вкладку';
+      grip.draggable = true;
+      grip.ondragstart = e => {
+        e.stopPropagation();
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/x-msg-id', m.id);
+        if (e.dataTransfer.setDragImage) {
+          e.dataTransfer.setDragImage(card, 20, 20);
+        }
+      };
       left.appendChild(grip);
 
       const time = document.createElement('span');
@@ -649,6 +655,12 @@ function renderChatTab(ws) {
       body.className = 'msg-body';
       body.contentEditable = 'true';
       body.innerHTML = m.html || escapeHtml(m.text || '').replace(/\n/g, '<br>');
+      body.ondrop = e => {
+        if (e.dataTransfer && e.dataTransfer.types && e.dataTransfer.types.includes('text/x-msg-id')) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      };
       body.onblur = () => {
         m.html = body.innerHTML;
         m.text = body.innerText;
@@ -1137,12 +1149,17 @@ function renderFilesTab(ws) {
     pill.className = 'fld-pill' + (activeFolder === f.id ? ' act' : '');
     pill.onclick = () => { activeFolder = f.id; renderMain(); };
 
-    pill.ondragover = e => { e.preventDefault(); pill.classList.add('drag-over'); };
+    pill.ondragover = e => {
+      if (!e.dataTransfer.types.includes('text/x-file-id')) return;
+      e.preventDefault();
+      pill.classList.add('drag-over');
+    };
     pill.ondragleave = () => pill.classList.remove('drag-over');
     pill.ondrop = e => {
       pill.classList.remove('drag-over');
-      const fid = e.dataTransfer.getData('text/file-id');
+      const fid = e.dataTransfer.getData('text/x-file-id');
       if (fid) {
+        e.preventDefault();
         const fileObj = state.files.find(x => x.id === fid);
         if (fileObj) {
           fileObj.folderId = f.id;
@@ -1202,13 +1219,20 @@ function renderFilesTab(ws) {
     el.style.top = (f.y || 20) + 'px';
     el.style.width = (f.w || 250) + 'px';
     el.style.height = (f.h || 185) + 'px';
-    el.draggable = true;
-    el.ondragstart = e => {
-      e.dataTransfer.setData('text/file-id', f.id);
-    };
 
     const head = document.createElement('div');
     head.className = 'fcard-head';
+
+    const grip = document.createElement('span');
+    grip.className = 'drag-grip';
+    grip.textContent = '⋮⋮';
+    grip.title = 'Перетащите на папку сверху';
+    grip.draggable = true;
+    grip.onmousedown = e => e.stopPropagation();
+    grip.ondragstart = e => {
+      e.stopPropagation();
+      e.dataTransfer.setData('text/x-file-id', f.id);
+    };
 
     const tIn = document.createElement('input');
     tIn.className = 'fcard-title';
@@ -1231,6 +1255,7 @@ function renderFilesTab(ws) {
       renderMain();
     };
 
+    head.appendChild(grip);
     head.appendChild(tIn);
     head.appendChild(delBtn);
 
