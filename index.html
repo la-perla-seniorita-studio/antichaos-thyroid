@@ -399,7 +399,6 @@
     display: flex;
   }
 
-  /* Бесконечное поле для вкладки Карта */
   .map-board-wrap {
     display: none;
     flex-direction: column;
@@ -797,7 +796,6 @@
     text-align: center;
   }
 
-  /* Встроенный Холст (убраны название проекта и панель форматирования) */
   .canvas-pane {
     display: flex;
     flex-direction: column;
@@ -1019,7 +1017,7 @@
       <div class="chat-feed" id="chatFeed"></div>
 
       <div class="composer-wrap" id="composerWrap">
-        <div id="composer" class="composer-input" contenteditable="true" data-placeholder="Напишите сообщение или вставьте скриншот (Ctrl+V)..." onkeydown="handleComposerKey(event)"></div>
+        <div id="composer" class="composer-input" contenteditable="true" enterkeyhint="enter" data-placeholder="Напишите сообщение или вставьте скриншот (Ctrl+V)..." onkeydown="handleComposerKey(event)"></div>
         <div id="ocrSt">Распознавание текста со скриншота...</div>
         <div class="composer-footer">
           <div class="composer-left">
@@ -1032,7 +1030,6 @@
       </div>
     </main>
 
-    <!-- Холст: без названия проекта и без лишней панели форматирования -->
     <section class="canvas-pane" id="canvasPane">
       <div class="canvas-head">
         <strong style="font-size:16px">Холст</strong>
@@ -1186,7 +1183,6 @@ function showToast(text) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-/* Автосохранение каждые 5 секунд с умным слиянием облака */
 function persist(immediateCloud = false) {
   const now = Date.now();
   state.updatedAt = now;
@@ -1283,7 +1279,6 @@ function selectTab(id) {
   }
 }
 
-/* Бесконечное поле и карточки с отдельными полями и изменением размера в разделе Карта */
 let activeDragNode = null;
 let dragStartMouseX = 0;
 let dragStartMouseY = 0;
@@ -1470,7 +1465,6 @@ function onNodeResizeEnd() {
   persist(false);
 }
 
-/* Перетаскивание сообщений на вкладки */
 function onMsgDragStart(e, id) {
   draggedMsgId = id;
   e.dataTransfer.setData('text/plain', id);
@@ -1557,7 +1551,6 @@ function confirmMoveModal() {
   }
 }
 
-/* Вкладки с уникальными ID, чтобы не перезаписывались между устройствами */
 function openTabModal(editId = null) {
   editingTabId = editId;
   const modal = document.getElementById('tabModal');
@@ -1616,11 +1609,19 @@ function deleteTab(id) {
   showToast('Вкладка удалена');
 }
 
-/* Отправка сообщений */
+function isTouchMobile() {
+  return window.matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
 function handleComposerKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
+  if (e.key === 'Enter') {
+    if (isTouchMobile()) {
+      return;
+    }
+    if (!e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
   }
 }
 
@@ -1763,7 +1764,6 @@ function toggleStructure() {
   showToast(groupByCat ? 'Группировка по категориям' : 'Хронологический порядок');
 }
 
-/* Форматирование текста */
 function applyFmt(cmd) {
   document.execCommand(cmd, false, null);
 }
@@ -1807,7 +1807,6 @@ function confirmLink() {
   document.execCommand('createLink', false, url);
 }
 
-/* Дата оплаты */
 function openDateModal(id) {
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
@@ -1829,7 +1828,6 @@ function saveDate(apply) {
   renderFeed();
 }
 
-/* Распознавание скриншотов (OCR) */
 async function readImg(file) {
   if (!file) return;
   const st = document.getElementById('ocrSt');
@@ -1864,7 +1862,6 @@ document.addEventListener('paste', e => {
   }
 });
 
-/* Голосовой ввод */
 let recognition = null;
 let isRecording = false;
 
@@ -1902,7 +1899,6 @@ function toggleVoice() {
   recognition.start();
 }
 
-/* Холст */
 function toggleCanvas() {
   const shell = document.getElementById('appShell');
   if (window.innerWidth >= 768) {
@@ -1944,7 +1940,6 @@ function copyCanvas() {
   copyToClipboard(body, 'Текст Холста скопирован');
 }
 
-/* Вкладка Редактор: загрузка Блокнота и Word, поиск/удаление дублей, скачивание в Word */
 function importNotepadOrWordFiles(fileList) {
   if (!fileList || !fileList.length) return;
   Array.from(fileList).forEach(file => {
@@ -2115,7 +2110,6 @@ function copyToClipboard(text, successMsg) {
   showToast(successMsg);
 }
 
-/* Облако через GitHub Token (единый файл в Gist + слияние вкладок и записей без затирания) */
 function getGhToken() {
   return localStorage.getItem(GH_TOKEN_KEY) || '';
 }
