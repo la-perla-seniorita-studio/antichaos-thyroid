@@ -383,7 +383,6 @@
     background: var(--lav);
   }
 
-  /* Панель файлов для вкладки Редактор (только Блокнот и Word) */
   .editor-file-bar {
     display: none;
     flex-wrap: wrap;
@@ -437,14 +436,14 @@
 
   .map-space {
     position: relative;
-    width: 2400px;
-    height: 2400px;
+    width: 2600px;
+    height: 2600px;
   }
 
   .map-node {
     position: absolute;
-    width: 245px;
-    min-height: 115px;
+    min-width: 210px;
+    min-height: 150px;
     background: #ffffff;
     border: 1.5px solid #9ae6b4;
     border-radius: 14px;
@@ -482,11 +481,6 @@
     min-width: 40px;
   }
 
-  .map-node-btns {
-    display: flex;
-    gap: 3px;
-  }
-
   .map-node-btn {
     background: rgba(255, 255, 255, 0.85);
     border: 1px solid #c6eed5;
@@ -494,29 +488,85 @@
     font-size: 11px;
     color: var(--green-ink);
     cursor: pointer;
-    padding: 1px 5px;
+    padding: 1px 6px;
   }
 
   .map-node-btn:hover {
     background: #ffffff;
   }
 
-  .map-node-body {
+  .map-node-fields {
     flex: 1;
-    padding: 9px 10px;
-    font-size: 13px;
-    line-height: 1.42;
-    color: var(--ink);
-    outline: none;
-    word-break: break-word;
-    user-select: text;
-    -webkit-user-select: text;
-    min-height: 75px;
+    padding: 8px 9px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
   }
 
-  .map-node-body:empty:before {
-    content: attr(data-placeholder);
-    color: #9b92b0;
+  .map-field-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .map-field-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .map-field-in {
+    width: 100%;
+    border: 1px solid #e2f5e9;
+    border-radius: 8px;
+    padding: 5px 7px;
+    font-size: 12px;
+    color: var(--ink);
+    background: #fafdfb;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .map-field-in:focus {
+    border-color: #68d391;
+    background: #ffffff;
+  }
+
+  .map-field-area {
+    width: 100%;
+    flex: 1;
+    min-height: 44px;
+    border: 1px solid #e2f5e9;
+    border-radius: 8px;
+    padding: 5px 7px;
+    font-size: 12px;
+    color: var(--ink);
+    background: #fafdfb;
+    outline: none;
+    resize: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .map-field-area:focus {
+    border-color: #68d391;
+    background: #ffffff;
+  }
+
+  .map-resize-grip {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 18px;
+    height: 18px;
+    cursor: nwse-resize;
+    touch-action: none;
+    background: linear-gradient(135deg, transparent 50%, #86efac 50%, #4ade80 100%);
+    border-bottom-right-radius: 12px;
   }
 
   .chat-feed {
@@ -747,7 +797,7 @@
     text-align: center;
   }
 
-  /* Встроенный Холст (только редактирование, выделение и кнопка Копировать) */
+  /* Встроенный Холст (убраны название проекта и панель форматирования) */
   .canvas-pane {
     display: flex;
     flex-direction: column;
@@ -781,23 +831,10 @@
     margin-bottom: 10px;
   }
 
-  .canvas-title-in {
-    width: 100%;
-    border: none;
-    border-bottom: 1px solid #ece8f8;
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--ink);
-    padding: 5px 2px 7px;
-    margin-bottom: 10px;
-    outline: none;
-    background: transparent;
-  }
-
   .canvas-editor {
     flex: 1;
     width: 100%;
-    min-height: 280px;
+    min-height: 320px;
     border: 1px solid #e6e2f8;
     border-radius: 16px;
     padding: 14px;
@@ -961,7 +998,6 @@
         <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()" title="Тег / заголовок">#</button>
       </div>
 
-      <!-- Панель вкладки «Редактор»: только загрузка Блокнота и Word, поиск/удаление дублей и скачивание в Word -->
       <div class="editor-file-bar" id="editorFileBar">
         <button class="pill-btn" onclick="document.getElementById('docFileIn').click()">Загрузить Блокнот / Word</button>
         <button class="pill-btn" onclick="checkDuplicates()">Найти дубли</button>
@@ -970,11 +1006,10 @@
         <input type="file" id="docFileIn" accept=".txt,.doc,.docx" multiple style="display:none" onchange="importNotepadOrWordFiles(this.files)">
       </div>
 
-      <!-- Бесконечное поле для вкладки «Карта» -->
       <div class="map-board-wrap" id="mapBoardWrap">
         <div class="map-toolbar">
           <button class="pill-btn green-btn" onclick="createMapNode()">+ Создать поле</button>
-          <span style="font-size:12px;color:var(--ink-muted)">Тяните за верхнюю шапку карточки, чтобы расставлять поля как угодно</span>
+          <span style="font-size:12px;color:var(--ink-muted)">Тяните за верхнюю шапку карточки и меняйте размер за правый нижний угол</span>
         </div>
         <div class="map-viewport" id="mapViewport">
           <div class="map-space" id="mapSpace"></div>
@@ -997,7 +1032,7 @@
       </div>
     </main>
 
-    <!-- Холст: только свободное редактирование, выделение и кнопка Копировать -->
+    <!-- Холст: без названия проекта и без лишней панели форматирования -->
     <section class="canvas-pane" id="canvasPane">
       <div class="canvas-head">
         <strong style="font-size:16px">Холст</strong>
@@ -1007,22 +1042,10 @@
         </div>
       </div>
 
-      <input type="text" class="canvas-title-in" id="canvasTitle" placeholder="Название документа или проекта..." oninput="saveCanvas()">
-
-      <div class="fmt-bar">
-        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('bold')">Ж</button>
-        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('underline')"><u>Ч</u></button>
-        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('strikeThrough')"><s>З</s></button>
-        <button class="fmt-btn" onmousedown="event.preventDefault(); applyHighlight()">Маркер</button>
-        <button class="fmt-btn" onmousedown="event.preventDefault(); openLinkModal()">Ссылка</button>
-        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('removeFormat')">Сброс</button>
-        <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()">#</button>
-      </div>
-
       <div id="canvasEditor" class="canvas-editor" contenteditable="true" data-placeholder="Свободное пространство для работы с текстом: печатайте, выделяйте, редактируйте и копируйте..." oninput="saveCanvas()"></div>
 
       <div class="canvas-foot">
-        <span id="canvasStatus">Сохранено</span>
+        <span id="canvasStatus">Автосохранение: 5 сек</span>
         <span id="canvasChars">0 симв.</span>
       </div>
     </section>
@@ -1092,14 +1115,17 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = 'antichaos_v6_data';
+const STORAGE_KEY = 'antichaos_v7_data';
 const GH_TOKEN_KEY = 'antichaos_gh_token';
 const GH_GIST_ID_KEY = 'antichaos_gh_gist_id';
+const GIST_FILENAME = 'antichaos_diary_sync_v7.json';
 let memoryFallback = null;
 
 function readStorage() {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('antichaos_v5_data');
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+             || window.localStorage.getItem('antichaos_v6_data')
+             || window.localStorage.getItem('antichaos_v5_data');
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return memoryFallback;
@@ -1123,14 +1149,19 @@ const BASE_TABS = [
 
 let state = readStorage() || {
   customTabs: [],
+  deletedTabIds: [],
+  deletedMsgIds: [],
+  deletedNodeIds: [],
   messages: [],
   mapNodes: [],
-  canvasTitle: '',
   canvasHtml: '',
   updatedAt: Date.now()
 };
 
 if (!Array.isArray(state.customTabs)) state.customTabs = [];
+if (!Array.isArray(state.deletedTabIds)) state.deletedTabIds = [];
+if (!Array.isArray(state.deletedMsgIds)) state.deletedMsgIds = [];
+if (!Array.isArray(state.deletedNodeIds)) state.deletedNodeIds = [];
 if (!Array.isArray(state.messages)) state.messages = [];
 if (!Array.isArray(state.mapNodes)) state.mapNodes = [];
 
@@ -1143,6 +1174,10 @@ let savedRange = null;
 let groupByCat = false;
 let toastTimer = null;
 
+let autoSaveTimer = null;
+let isSyncing = false;
+let hasUnsavedCloudChanges = false;
+
 function showToast(text) {
   const el = document.getElementById('toast');
   el.textContent = text;
@@ -1151,11 +1186,24 @@ function showToast(text) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-function persist(pushToCloud = true) {
-  state.updatedAt = Date.now();
+/* Автосохранение каждые 5 секунд с умным слиянием облака */
+function persist(immediateCloud = false) {
+  const now = Date.now();
+  state.updatedAt = now;
   writeStorage(state);
-  if (pushToCloud && getGhToken() && navigator.onLine) {
-    syncGithubPush();
+
+  if (!getGhToken() || !navigator.onLine) return;
+
+  hasUnsavedCloudChanges = true;
+  updateCloudBadge('Ожидание автосохранения (5 сек)...');
+
+  clearTimeout(autoSaveTimer);
+  if (immediateCloud) {
+    runCloudSync();
+  } else {
+    autoSaveTimer = setTimeout(() => {
+      runCloudSync();
+    }, 5000);
   }
 }
 
@@ -1235,29 +1283,41 @@ function selectTab(id) {
   }
 }
 
-/* Бесконечное поле и карточки в разделе Карта */
+/* Бесконечное поле и карточки с отдельными полями и изменением размера в разделе Карта */
 let activeDragNode = null;
 let dragStartMouseX = 0;
 let dragStartMouseY = 0;
 let dragStartNodeX = 0;
 let dragStartNodeY = 0;
 
+let activeResizeNode = null;
+let resizeStartMouseX = 0;
+let resizeStartMouseY = 0;
+let resizeStartW = 0;
+let resizeStartH = 0;
+
 function createMapNode() {
   const vp = document.getElementById('mapViewport');
   const offset = (state.mapNodes.length % 8) * 24;
-  const x = (vp ? vp.scrollLeft : 0) + 28 + offset;
-  const y = (vp ? vp.scrollTop : 0) + 28 + offset;
+  const x = (vp ? vp.scrollLeft : 0) + 24 + offset;
+  const y = (vp ? vp.scrollTop : 0) + 24 + offset;
 
   const node = {
-    id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     title: 'Поле ' + (state.mapNodes.length + 1),
-    html: '',
+    mail: '',
+    login: '',
+    browser: '',
+    note: '',
     x: x,
-    y: y
+    y: y,
+    w: 265,
+    h: 270,
+    updatedAt: Date.now()
   };
 
   state.mapNodes.push(node);
-  persist();
+  persist(true);
   renderMapBoard();
   showToast('Новое поле создано');
 }
@@ -1270,57 +1330,63 @@ function renderMapBoard() {
   if (q) {
     nodes = nodes.filter(n =>
       (n.title || '').toLowerCase().includes(q) ||
-      (n.html || '').replace(/<[^>]+>/g, ' ').toLowerCase().includes(q)
+      (n.mail || '').toLowerCase().includes(q) ||
+      (n.login || '').toLowerCase().includes(q) ||
+      (n.browser || '').toLowerCase().includes(q) ||
+      (n.note || '').toLowerCase().includes(q)
     );
   }
 
-  space.innerHTML = nodes.map(n => `
-    <div class="map-node" id="mnode_${n.id}" style="left:${n.x}px; top:${n.y}px;">
-      <div class="map-node-head" onpointerdown="startNodeDrag(event, '${n.id}')">
-        <input class="map-node-title"
-               value="${escapeHtml(n.title || '')}"
-               placeholder="Заголовок..."
-               onpointerdown="event.stopPropagation()"
-               oninput="updateMapNodeTitle('${n.id}', this.value)">
-        <div class="map-node-btns" onpointerdown="event.stopPropagation()">
-          <button class="map-node-btn" title="Копировать" onclick="copyMapNode('${n.id}')">Копи</button>
-          <button class="map-node-btn" title="Удалить поле" onclick="deleteMapNode('${n.id}')">×</button>
+  space.innerHTML = nodes.map(n => {
+    const w = n.w || 265;
+    const h = n.h || 270;
+    const legacyNote = (!n.note && n.html) ? n.html.replace(/<[^>]+>/g, ' ').trim() : (n.note || '');
+    return `
+      <div class="map-node" id="mnode_${n.id}" style="left:${n.x}px; top:${n.y}px; width:${w}px; height:${h}px;">
+        <div class="map-node-head" onpointerdown="startNodeDrag(event, '${n.id}')">
+          <input class="map-node-title"
+                 value="${escapeHtml(n.title || '')}"
+                 placeholder="Название..."
+                 onpointerdown="event.stopPropagation()"
+                 oninput="updateMapField('${n.id}', 'title', this.value)">
+          <button class="map-node-btn" title="Удалить поле" onpointerdown="event.stopPropagation()" onclick="deleteMapNode('${n.id}')">×</button>
         </div>
+        <div class="map-node-fields" onpointerdown="event.stopPropagation()">
+          <div class="map-field-row">
+            <span class="map-field-lbl">Почта</span>
+            <input class="map-field-in" value="${escapeHtml(n.mail || '')}" placeholder="example@mail.ru" oninput="updateMapField('${n.id}', 'mail', this.value)">
+          </div>
+          <div class="map-field-row">
+            <span class="map-field-lbl">Логин</span>
+            <input class="map-field-in" value="${escapeHtml(n.login || '')}" placeholder="Логин или ник" oninput="updateMapField('${n.id}', 'login', this.value)">
+          </div>
+          <div class="map-field-row">
+            <span class="map-field-lbl">Браузер</span>
+            <input class="map-field-in" value="${escapeHtml(n.browser || '')}" placeholder="Chrome / профиль..." oninput="updateMapField('${n.id}', 'browser', this.value)">
+          </div>
+          <div class="map-field-row" style="flex:1;display:flex;flex-direction:column;">
+            <span class="map-field-lbl">Пароль-подсказка / заметка</span>
+            <textarea class="map-field-area" placeholder="Подсказка или заметка..." oninput="updateMapField('${n.id}', 'note', this.value)">${escapeHtml(legacyNote)}</textarea>
+          </div>
+        </div>
+        <div class="map-resize-grip" title="Потяните, чтобы изменить размер" onpointerdown="startNodeResize(event, '${n.id}')"></div>
       </div>
-      <div class="map-node-body"
-           contenteditable="true"
-           data-placeholder="Почта, логин, браузер, пароль-подсказка или заметка..."
-           onblur="updateMapNodeBody('${n.id}', this)">${n.html || ''}</div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
-function updateMapNodeTitle(id, val) {
+function updateMapField(id, field, val) {
   const n = state.mapNodes.find(x => x.id === id);
   if (!n) return;
-  n.title = val;
-  persist();
-}
-
-function updateMapNodeBody(id, el) {
-  const n = state.mapNodes.find(x => x.id === id);
-  if (!n) return;
-  n.html = el.innerHTML;
-  persist();
-}
-
-function copyMapNode(id) {
-  const n = state.mapNodes.find(x => x.id === id);
-  if (!n) return;
-  const div = document.createElement('div');
-  div.innerHTML = n.html || '';
-  const txt = (n.title ? n.title + ':\n' : '') + div.innerText.trim();
-  copyToClipboard(txt, 'Поле скопировано');
+  n[field] = val;
+  n.updatedAt = Date.now();
+  persist(false);
 }
 
 function deleteMapNode(id) {
   state.mapNodes = state.mapNodes.filter(x => x.id !== id);
-  persist();
+  if (!state.deletedNodeIds.includes(id)) state.deletedNodeIds.push(id);
+  persist(true);
   renderMapBoard();
   showToast('Поле удалено');
 }
@@ -1345,8 +1411,8 @@ function onNodeDragMove(e) {
   if (!activeDragNode) return;
   const dx = e.clientX - dragStartMouseX;
   const dy = e.clientY - dragStartMouseY;
-  const nx = Math.max(0, Math.min(2140, dragStartNodeX + dx));
-  const ny = Math.max(0, Math.min(2260, dragStartNodeY + dy));
+  const nx = Math.max(0, Math.min(2350, dragStartNodeX + dx));
+  const ny = Math.max(0, Math.min(2400, dragStartNodeY + dy));
 
   activeDragNode.n.x = nx;
   activeDragNode.n.y = ny;
@@ -1356,11 +1422,52 @@ function onNodeDragMove(e) {
 
 function onNodeDragEnd() {
   if (!activeDragNode) return;
+  activeDragNode.n.updatedAt = Date.now();
   activeDragNode.el.style.zIndex = 1;
   activeDragNode = null;
   window.removeEventListener('pointermove', onNodeDragMove);
   window.removeEventListener('pointerup', onNodeDragEnd);
-  persist();
+  persist(false);
+}
+
+function startNodeResize(e, id) {
+  e.stopPropagation();
+  const n = state.mapNodes.find(x => x.id === id);
+  const el = document.getElementById('mnode_' + id);
+  if (!n || !el) return;
+
+  activeResizeNode = { n, el };
+  resizeStartMouseX = e.clientX;
+  resizeStartMouseY = e.clientY;
+  resizeStartW = n.w || el.offsetWidth || 265;
+  resizeStartH = n.h || el.offsetHeight || 270;
+  el.style.zIndex = 50;
+
+  window.addEventListener('pointermove', onNodeResizeMove);
+  window.addEventListener('pointerup', onNodeResizeEnd);
+}
+
+function onNodeResizeMove(e) {
+  if (!activeResizeNode) return;
+  const dw = e.clientX - resizeStartMouseX;
+  const dh = e.clientY - resizeStartMouseY;
+  const nw = Math.max(210, Math.min(720, resizeStartW + dw));
+  const nh = Math.max(150, Math.min(720, resizeStartH + dh));
+
+  activeResizeNode.n.w = nw;
+  activeResizeNode.n.h = nh;
+  activeResizeNode.el.style.width = nw + 'px';
+  activeResizeNode.el.style.height = nh + 'px';
+}
+
+function onNodeResizeEnd() {
+  if (!activeResizeNode) return;
+  activeResizeNode.n.updatedAt = Date.now();
+  activeResizeNode.el.style.zIndex = 1;
+  activeResizeNode = null;
+  window.removeEventListener('pointermove', onNodeResizeMove);
+  window.removeEventListener('pointerup', onNodeResizeEnd);
+  persist(false);
 }
 
 /* Перетаскивание сообщений на вкладки */
@@ -1404,14 +1511,21 @@ function moveMessageToTab(msgId, targetTabId) {
     const vp = document.getElementById('mapViewport');
     const offset = (state.mapNodes.length % 8) * 24;
     state.mapNodes.push({
-      id: 'n_' + Date.now(),
+      id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       title: 'Из чата',
-      html: m.html,
-      x: (vp ? vp.scrollLeft : 0) + 30 + offset,
-      y: (vp ? vp.scrollTop : 0) + 30 + offset
+      mail: '',
+      login: '',
+      browser: '',
+      note: m.plain || '',
+      x: (vp ? vp.scrollLeft : 0) + 24 + offset,
+      y: (vp ? vp.scrollTop : 0) + 24 + offset,
+      w: 265,
+      h: 270,
+      updatedAt: Date.now()
     });
     state.messages = state.messages.filter(x => x.id !== msgId);
-    persist();
+    if (!state.deletedMsgIds.includes(msgId)) state.deletedMsgIds.push(msgId);
+    persist(true);
     renderFeed();
     showToast('Перенесено как поле в Карту');
     return;
@@ -1421,8 +1535,9 @@ function moveMessageToTab(msgId, targetTabId) {
   if (['chat', 'idea', 'pay', 'edit', 'arc'].includes(targetTabId)) {
     m.cat = targetTabId;
   }
+  m.updatedAt = Date.now();
   const tabObj = getAllTabs().find(t => t.id === targetTabId);
-  persist();
+  persist(true);
   renderFeed();
   showToast('Перенесено во вкладку «' + (tabObj ? tabObj.name : '') + '»');
 }
@@ -1442,7 +1557,7 @@ function confirmMoveModal() {
   }
 }
 
-/* Вкладки */
+/* Вкладки с уникальными ID, чтобы не перезаписывались между устройствами */
 function openTabModal(editId = null) {
   editingTabId = editId;
   const modal = document.getElementById('tabModal');
@@ -1467,25 +1582,35 @@ function saveTabModal() {
 
   if (editingTabId) {
     const found = state.customTabs.find(t => t.id === editingTabId);
-    if (found) found.name = name;
+    if (found) {
+      found.name = name;
+      found.updatedAt = Date.now();
+    }
     showToast('Вкладка переименована');
   } else {
-    const newId = 'proj_' + Date.now();
-    state.customTabs.push({ id: newId, name });
+    const uniqueSuffix = Math.random().toString(36).slice(2, 8);
+    const newId = 'proj_' + Date.now() + '_' + uniqueSuffix;
+    state.customTabs.push({ id: newId, name: name, updatedAt: Date.now() });
     activeTabId = newId;
     showToast('Вкладка создана');
   }
   closeModal('tabModal');
-  persist();
+  persist(true);
   renderTabs();
   renderFeed();
 }
 
 function deleteTab(id) {
   state.customTabs = state.customTabs.filter(t => t.id !== id);
+  if (!state.deletedTabIds.includes(id)) state.deletedTabIds.push(id);
+  state.messages.forEach(m => {
+    if (m.tabId === id && !state.deletedMsgIds.includes(m.id)) {
+      state.deletedMsgIds.push(m.id);
+    }
+  });
   state.messages = state.messages.filter(m => m.tabId !== id);
   if (activeTabId === id) activeTabId = 'chat';
-  persist();
+  persist(true);
   renderTabs();
   renderFeed();
   showToast('Вкладка удалена');
@@ -1510,19 +1635,20 @@ function sendMessage(forcedPlain = null) {
   const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
   const msg = {
-    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
     tabId: activeTabId,
     cat: cat,
     html: html,
     plain: plain,
     date: '',
     dup: false,
-    time: timeStr
+    time: timeStr,
+    updatedAt: Date.now()
   };
 
   state.messages.push(msg);
   if (forcedPlain === null) comp.innerHTML = '';
-  persist();
+  persist(true);
   renderFeed();
 
   if (cat === 'pay' && !hasDateMention(plain)) {
@@ -1603,7 +1729,8 @@ function updateMsgBody(id, el) {
   m.html = el.innerHTML;
   m.plain = el.innerText.trim();
   m.dup = false;
-  persist();
+  m.updatedAt = Date.now();
+  persist(false);
 }
 
 function copySingleMsg(id) {
@@ -1618,13 +1745,15 @@ function cycleCat(id) {
   if (!m) return;
   const idx = order.indexOf(m.cat);
   m.cat = order[(idx + 1) % order.length];
-  persist();
+  m.updatedAt = Date.now();
+  persist(true);
   renderFeed();
 }
 
 function deleteMsg(id) {
   state.messages = state.messages.filter(x => x.id !== id);
-  persist();
+  if (!state.deletedMsgIds.includes(id)) state.deletedMsgIds.push(id);
+  persist(true);
   renderFeed();
 }
 
@@ -1693,9 +1822,10 @@ function saveDate(apply) {
   if (m && apply) {
     const val = document.getElementById('datePicker').value;
     if (val) m.date = val.split('-').reverse().join('.');
+    m.updatedAt = Date.now();
   }
   closeModal('dateModal');
-  persist();
+  persist(true);
   renderFeed();
 }
 
@@ -1798,10 +1928,10 @@ function sendToCanvas(id) {
 }
 
 function saveCanvas() {
-  state.canvasTitle = document.getElementById('canvasTitle').value;
   state.canvasHtml = document.getElementById('canvasEditor').innerHTML;
+  state.canvasUpdatedAt = Date.now();
   updateCanvasStats();
-  persist();
+  persist(false);
 }
 
 function updateCanvasStats() {
@@ -1810,9 +1940,8 @@ function updateCanvasStats() {
 }
 
 function copyCanvas() {
-  const title = document.getElementById('canvasTitle').value.trim();
   const body = document.getElementById('canvasEditor').innerText.trim();
-  copyToClipboard((title ? title + '\n\n' : '') + body, 'Текст Холста скопирован');
+  copyToClipboard(body, 'Текст Холста скопирован');
 }
 
 /* Вкладка Редактор: загрузка Блокнота и Word, поиск/удаление дублей, скачивание в Word */
@@ -1837,18 +1966,19 @@ function importNotepadOrWordFiles(fileList) {
       const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       cleanText.forEach(line => {
         state.messages.push({
-          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
           tabId: 'edit',
           cat: 'edit',
           html: escapeHtml(line),
           plain: line,
           date: '',
           dup: false,
-          time: now
+          time: now,
+          updatedAt: Date.now()
         });
       });
 
-      persist();
+      persist(true);
       renderFeed();
       showToast('Загружено строк: ' + cleanText.length);
     };
@@ -1874,7 +2004,7 @@ function checkDuplicates() {
     }
   });
 
-  persist();
+  persist(false);
   renderFeed();
   showToast(dupCount ? 'Найдено дублей: ' + dupCount : 'Дубликатов не найдено');
 }
@@ -1889,6 +2019,7 @@ function removeDuplicates() {
     if (!norm) return false;
     if (seen.has(norm)) {
       removed++;
+      if (!state.deletedMsgIds.includes(m.id)) state.deletedMsgIds.push(m.id);
       return false;
     }
     seen.add(norm);
@@ -1896,7 +2027,7 @@ function removeDuplicates() {
     return true;
   });
 
-  persist();
+  persist(true);
   renderFeed();
   showToast(removed ? 'Удалено дублей: ' + removed : 'Дубликатов для удаления нет');
 }
@@ -1929,9 +2060,8 @@ function copyTabText() {
       return;
     }
     const text = state.mapNodes.map(n => {
-      const d = document.createElement('div');
-      d.innerHTML = n.html || '';
-      return (n.title ? n.title + ':\n' : '') + d.innerText.trim();
+      const parts = [n.title, n.mail, n.login, n.browser, n.note].filter(Boolean);
+      return parts.join('\n');
     }).join('\n\n');
     copyToClipboard(text, 'Все поля Карты скопированы');
     return;
@@ -1948,18 +2078,29 @@ function copyTabText() {
 
 function clearCurrentTab() {
   if (activeTabId === 'map') {
+    state.mapNodes.forEach(n => {
+      if (!state.deletedNodeIds.includes(n.id)) state.deletedNodeIds.push(n.id);
+    });
     state.mapNodes = [];
-    persist();
+    persist(true);
     renderMapBoard();
     showToast('Поле Карты очищено');
     return;
   }
+  state.messages.forEach(m => {
+    const match = activeTabId === 'chat'
+      ? m.tabId === 'chat'
+      : (m.tabId === activeTabId || (m.tabId === 'chat' && m.cat === activeTabId));
+    if (match && !state.deletedMsgIds.includes(m.id)) {
+      state.deletedMsgIds.push(m.id);
+    }
+  });
   if (activeTabId === 'chat') {
     state.messages = state.messages.filter(m => m.tabId !== 'chat');
   } else {
     state.messages = state.messages.filter(m => m.tabId !== activeTabId && !(m.tabId === 'chat' && m.cat === activeTabId));
   }
-  persist();
+  persist(true);
   renderFeed();
   showToast('Текущая вкладка очищена');
 }
@@ -1974,7 +2115,7 @@ function copyToClipboard(text, successMsg) {
   showToast(successMsg);
 }
 
-/* Облако через GitHub Token (Gist) */
+/* Облако через GitHub Token (единый файл в Gist + слияние вкладок и записей без затирания) */
 function getGhToken() {
   return localStorage.getItem(GH_TOKEN_KEY) || '';
 }
@@ -1997,8 +2138,10 @@ function saveGithubToken() {
   }
 
   localStorage.setItem(GH_TOKEN_KEY, val);
-  updateCloudBadge('Синхронизация...');
-  syncGithubPull().then(() => syncGithubPush());
+  localStorage.removeItem(GH_GIST_ID_KEY);
+  hasUnsavedCloudChanges = true;
+  updateCloudBadge('Подключение...');
+  runCloudSync();
 }
 
 function updateCloudBadge(txt) {
@@ -2008,36 +2151,92 @@ function updateCloudBadge(txt) {
   else btn.classList.remove('active-lav');
 }
 
-async function findOrCreateGist(token) {
-  let gistId = localStorage.getItem(GH_GIST_ID_KEY);
-  if (gistId) return gistId;
+function mergeStates(localSt, remoteSt) {
+  if (!remoteSt || typeof remoteSt !== 'object') return localSt;
 
-  const res = await fetch('https://api.github.com/gists', {
-    headers: {
-      'Authorization': 'Bearer ' + token,
-      'Accept': 'application/vnd.github+json'
+  const delTabs = new Set([...(localSt.deletedTabIds || []), ...(remoteSt.deletedTabIds || [])]);
+  const delMsgs = new Set([...(localSt.deletedMsgIds || []), ...(remoteSt.deletedMsgIds || [])]);
+  const delNodes = new Set([...(localSt.deletedNodeIds || []), ...(remoteSt.deletedNodeIds || [])]);
+
+  function mergeById(arrA, arrB, deletedSet) {
+    const map = new Map();
+    [...(arrB || []), ...(arrA || [])].forEach(item => {
+      if (!item || !item.id || deletedSet.has(item.id)) return;
+      const existing = map.get(item.id);
+      if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+        map.set(item.id, item);
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  const mergedTabs = mergeById(localSt.customTabs, remoteSt.customTabs, delTabs);
+  const mergedMsgs = mergeById(localSt.messages, remoteSt.messages, delMsgs);
+  const mergedNodes = mergeById(localSt.mapNodes, remoteSt.mapNodes, delNodes);
+
+  const useLocalCanvas = (localSt.canvasUpdatedAt || 0) >= (remoteSt.canvasUpdatedAt || 0);
+  const mergedCanvasHtml = useLocalCanvas ? (localSt.canvasHtml || '') : (remoteSt.canvasHtml || '');
+  const mergedCanvasTime = Math.max(localSt.canvasUpdatedAt || 0, remoteSt.canvasUpdatedAt || 0);
+
+  return {
+    customTabs: mergedTabs,
+    deletedTabIds: Array.from(delTabs),
+    deletedMsgIds: Array.from(delMsgs),
+    deletedNodeIds: Array.from(delNodes),
+    messages: mergedMsgs,
+    mapNodes: mergedNodes,
+    canvasHtml: mergedCanvasHtml,
+    canvasUpdatedAt: mergedCanvasTime,
+    updatedAt: Math.max(localSt.updatedAt || 0, remoteSt.updatedAt || 0, Date.now())
+  };
+}
+
+async function resolveGist(token) {
+  let cachedId = localStorage.getItem(GH_GIST_ID_KEY);
+  const headers = {
+    'Authorization': 'Bearer ' + token,
+    'Accept': 'application/vnd.github+json'
+  };
+
+  if (cachedId) {
+    const checkRes = await fetch('https://api.github.com/gists/' + cachedId + '?t=' + Date.now(), {
+      headers: headers,
+      cache: 'no-store'
+    });
+    if (checkRes.ok) {
+      return await checkRes.json();
     }
+    localStorage.removeItem(GH_GIST_ID_KEY);
+  }
+
+  const listRes = await fetch('https://api.github.com/gists?per_page=100&t=' + Date.now(), {
+    headers: headers,
+    cache: 'no-store'
   });
-  if (!res.ok) throw new Error('Auth error');
-  const list = await res.json();
-  const found = list.find(g => g.files && g.files['antichaos_diary.json']);
+  if (!listRes.ok) throw new Error('Auth error');
+  const list = await listRes.json();
+
+  const found = list.find(g => g.files && g.files[GIST_FILENAME]);
   if (found) {
     localStorage.setItem(GH_GIST_ID_KEY, found.id);
-    return found.id;
+    const fullRes = await fetch('https://api.github.com/gists/' + found.id + '?t=' + Date.now(), {
+      headers: headers,
+      cache: 'no-store'
+    });
+    if (fullRes.ok) return await fullRes.json();
   }
 
   const createRes = await fetch('https://api.github.com/gists', {
     method: 'POST',
     headers: {
-      'Authorization': 'Bearer ' + token,
-      'Accept': 'application/vnd.github+json',
+      ...headers,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      description: 'Antichaos Diary Sync',
+      description: 'Antichaos Diary Sync v7',
       public: false,
       files: {
-        'antichaos_diary.json': {
+        [GIST_FILENAME]: {
           content: JSON.stringify(state)
         }
       }
@@ -2046,78 +2245,94 @@ async function findOrCreateGist(token) {
   if (!createRes.ok) throw new Error('Create error');
   const created = await createRes.json();
   localStorage.setItem(GH_GIST_ID_KEY, created.id);
-  return created.id;
+  return created;
 }
 
-async function syncGithubPush() {
+async function runCloudSync() {
   const token = getGhToken();
-  if (!token || !navigator.onLine) return;
+  if (!token || !navigator.onLine || isSyncing) return;
+
+  isSyncing = true;
   try {
-    const gistId = await findOrCreateGist(token);
-    const res = await fetch('https://api.github.com/gists/' + gistId, {
-      method: 'PATCH',
-      headers: {
-        'Authorization': 'Bearer ' + token,
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        files: {
-          'antichaos_diary.json': {
-            content: JSON.stringify(state)
+    const gistData = await resolveGist(token);
+    const rawContent = gistData.files && gistData.files[GIST_FILENAME] && gistData.files[GIST_FILENAME].content;
+    let remoteState = null;
+    if (rawContent) {
+      try {
+        remoteState = JSON.parse(rawContent);
+      } catch (e) {}
+    }
+
+    const beforeSig = JSON.stringify({
+      t: state.customTabs,
+      m: state.messages,
+      n: state.mapNodes,
+      c: state.canvasHtml
+    });
+
+    state = mergeStates(state, remoteState);
+    writeStorage(state);
+
+    const afterSig = JSON.stringify({
+      t: state.customTabs,
+      m: state.messages,
+      n: state.mapNodes,
+      c: state.canvasHtml
+    });
+
+    if (beforeSig !== afterSig) {
+      refreshViewOnly();
+    }
+
+    const remoteSig = remoteState ? JSON.stringify({
+      t: remoteState.customTabs || [],
+      m: remoteState.messages || [],
+      n: remoteState.mapNodes || [],
+      c: remoteState.canvasHtml || ''
+    }) : '';
+
+    if (hasUnsavedCloudChanges || afterSig !== remoteSig) {
+      const patchRes = await fetch('https://api.github.com/gists/' + gistData.id, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(state)
+            }
           }
-        }
-      })
-    });
-    if (res.ok) {
-      const t = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      updateCloudBadge('Облако: ' + t);
-    } else {
-      updateCloudBadge('Ошибка токена');
+        })
+      });
+      if (!patchRes.ok) throw new Error('Patch error');
+      hasUnsavedCloudChanges = false;
     }
-  } catch (e) {
-    updateCloudBadge('Ошибка облака');
-  }
-}
 
-async function syncGithubPull() {
-  const token = getGhToken();
-  if (!token || !navigator.onLine) return;
-  try {
-    const gistId = await findOrCreateGist(token);
-    const res = await fetch('https://api.github.com/gists/' + gistId, {
-      headers: {
-        'Authorization': 'Bearer ' + token,
-        'Accept': 'application/vnd.github+json'
-      }
-    });
-    if (!res.ok) {
-      updateCloudBadge('Ошибка токена');
-      return;
-    }
-    const data = await res.json();
-    const raw = data.files && data.files['antichaos_diary.json'] && data.files['antichaos_diary.json'].content;
-    if (raw) {
-      const remote = JSON.parse(raw);
-      if (remote && remote.updatedAt && remote.updatedAt > (state.updatedAt || 0)) {
-        state = remote;
-        if (!Array.isArray(state.customTabs)) state.customTabs = [];
-        if (!Array.isArray(state.messages)) state.messages = [];
-        if (!Array.isArray(state.mapNodes)) state.mapNodes = [];
-        writeStorage(state);
-        initUI();
-      }
-    }
     const t = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     updateCloudBadge('Облако: ' + t);
   } catch (e) {
     updateCloudBadge('Ошибка облака');
+  } finally {
+    isSyncing = false;
   }
 }
 
+setInterval(() => {
+  if (getGhToken() && navigator.onLine && !document.hidden) {
+    runCloudSync();
+  }
+}, 5000);
+
 window.addEventListener('online', () => {
-  if (getGhToken()) {
-    syncGithubPull().then(() => syncGithubPush());
+  if (getGhToken()) runCloudSync();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && getGhToken() && navigator.onLine) {
+    runCloudSync();
   }
 });
 
@@ -2131,15 +2346,26 @@ function escapeHtml(s) {
   })[m]);
 }
 
+function refreshViewOnly() {
+  const ed = document.getElementById('canvasEditor');
+  if (document.activeElement !== ed) {
+    ed.innerHTML = state.canvasHtml || '';
+    updateCanvasStats();
+  }
+  renderTabs();
+  if (activeTabId !== 'map') {
+    renderFeed();
+  }
+}
+
 function initUI() {
-  document.getElementById('canvasTitle').value = state.canvasTitle || '';
   document.getElementById('canvasEditor').innerHTML = state.canvasHtml || '';
   updateCanvasStats();
   renderTabs();
   renderFeed();
   if (getGhToken()) {
-    updateCloudBadge('Облако подключено');
-    syncGithubPull();
+    updateCloudBadge('Синхронизация...');
+    runCloudSync();
   } else {
     updateCloudBadge('Локально');
   }
