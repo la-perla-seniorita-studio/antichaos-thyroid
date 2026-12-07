@@ -144,16 +144,16 @@ html,body{margin:0;height:100%;height:100dvh;background:#fcfbff;color:#2b124c;ov
     <div id="tagBar" class="tag-bar"></div>
     <div class="chat" id="chat"></div>
     <div class="pad-wrap" id="padWrap" style="display:none">
-      <div id="pad" class="rich-ed" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="dirty=true;svSt.textContent='Есть правки...';svSt.classList.remove('warn')" data-ph="Свободное пространство: пишите, выделяйте жирным, вставляйте ссылки, диктуйте голосом..."></div>
+      <div id="pad" class="rich-ed" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="markDirty()" data-ph="Свободное пространство: пишите, выделяйте жирным, вставляйте ссылки, диктуйте голосом..."></div>
     </div>
     <div class="pad-wrap" id="edWrap" style="display:none">
       <div class="ed-bar">
         <button class="g" onclick="edIn.click()">Загрузить (.txt / .docx)</button>
         <button class="g" onclick="edAcc()">Убрать подсветку</button>
         <button class="g" onclick="edSave()">Скачать Word</button>
-        <button class="g" onclick="edBox.innerHTML='';dirty=true;saveNow(false)">Очистить лист</button>
+        <button class="g" onclick="edBox.innerHTML='';saveNow(false)">Очистить лист</button>
       </div>
-      <div id="edBox" class="rich-ed" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="dirty=true;svSt.textContent='Есть правки...';svSt.classList.remove('warn')" data-ph="Загрузите файл Word или Блокнот, либо печатайте здесь..."></div>
+      <div id="edBox" class="rich-ed" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="markDirty()" data-ph="Загрузите файл Word или Блокнот, либо печатайте здесь..."></div>
     </div>
     <div class="map-wrap" id="mapWrap" style="display:none">
       <div><button class="g" onclick="addCard()">+ Добавить карточку (браузер / аккаунт)</button></div>
@@ -187,7 +187,7 @@ html,body{margin:0;height:100%;height:100dvh;background:#fcfbff;color:#2b124c;ov
       <button class="fb" onmousedown="event.preventDefault();addLink()">Ссылка</button>
       <button class="fb" onmousedown="event.preventDefault();fmt('removeFormat')">Сброс</button>
     </div>
-    <div id="cvsTa" class="cvs-ed" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="dirty=true;svSt.textContent='Правки на холсте...';svSt.classList.remove('warn')" data-ph="Закреплённый лист справа: ваш главный план и заметки..."></div>
+    <div id="cvsTa" class="cvs-ed" contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="markDirty()" data-ph="Закреплённый лист справа: ваш главный план и заметки..."></div>
   </section>
 </div>
 <input type="file" id="fIn" accept=".json,.txt" hidden onchange="lF(this.files[0])">
@@ -228,14 +228,14 @@ if(!D.cards) D.cards = [];
 let F='chat',cs='',dirty=false,splitId=null,tagFilt='',TOK=localStorage.getItem('gh_tok')||'',GID=localStorage.getItem('gh_gid')||'';
 const inp=document.getElementById('in'),st=document.getElementById('st'),chat=document.getElementById('chat'),pad=document.getElementById('pad'),edBox=document.getElementById('edBox'),cvs=document.getElementById('cvs'),cvsTa=document.getElementById('cvsTa'),svSt=document.getElementById('svSt'),tagPop=document.getElementById('tagPop');
 
-function fmt(cmd,val){document.execCommand(cmd,false,val||null);dirty=true}
+function fmt(cmd,val){document.execCommand(cmd,false,val||null);markDirty()}
 function addLink(){
   const sel=window.getSelection();
   const u=prompt('Вставьте адрес ссылки:',PR);
   if(!u||!u.trim())return;
   if(sel&&sel.toString().trim()){document.execCommand('createLink',false,u.trim())}
   else{const t=prompt('Текст ссылки:',u.trim())||u.trim();document.execCommand('insertHTML',false,`<a href="${u.trim()}" target="_blank">${t}</a>`)}
-  dirty=true;
+  markDirty();
 }
 function toHtml(s){if(!s)return'';return/<[a-z][\s\S]*>/i.test(s)?s:s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')}
 
@@ -264,7 +264,7 @@ function insertExactText(txt){
   sel.removeAllRanges();
   sel.addRange(range);
   activeBox.dispatchEvent(new Event('input',{bubbles:true}));
-  dirty = true;
+  markDirty();
 }
 
 function getAllTags(){
@@ -306,7 +306,6 @@ function pickTag(tg){
   insertExactText(word);
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#fmtMain'))tagPop.classList.remove('open')});
-
 function toggleCvs(){
   const on=cvs.classList.toggle('open');
   document.getElementById('cvsBtn').classList.toggle('on',on);
@@ -352,8 +351,8 @@ function makeStruct(raw){
 }
 function cleanStruct(){
   if(F==='chat'){if(!inp.innerText.trim())return;inp.innerText=makeStruct(inp.innerText);svSt.textContent='Текст очищен'}
-  else if(F==='ed'){if(!edBox.innerText.trim())return;edBox.innerText=makeStruct(edBox.innerText);dirty=true;saveNow(false)}
-  else{if(!pad.innerText.trim())return;pad.innerText=makeStruct(pad.innerText);dirty=true;saveNow(false)}
+  else if(F==='ed'){if(!edBox.innerText.trim())return;edBox.innerText=makeStruct(edBox.innerText);saveNow(false)}
+  else{if(!pad.innerText.trim())return;pad.innerText=makeStruct(pad.innerText);saveNow(false)}
 }
 
 let rec=null,recOn=false;
@@ -367,22 +366,22 @@ function toggleVoice(btn){
     let said='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)said+=e.results[i][0].transcript}
     said=said.trim();if(!said)return;
     if(F==='chat'){inp.innerText=(inp.innerText?inp.innerText+' ':'')+said;cs=cs||'Голосом'}
-    else if(F==='ed'){edBox.innerText=(edBox.innerText?edBox.innerText+' ':'')+said;dirty=true}
-    else{pad.innerText=(pad.innerText?pad.innerText+' ':'')+said;dirty=true}
+    else if(F==='ed'){edBox.innerText=(edBox.innerText?edBox.innerText+' ':'')+said;markDirty()}
+    else{pad.innerText=(pad.innerText?pad.innerText+' ':'')+said;markDirty()}
   };
   rec.onerror=()=>{recOn=false;btn.classList.remove('rec');btn.textContent='Голос';svSt.textContent='Остановлено'};
   rec.onend=()=>{if(recOn){try{rec.start()}catch(e){}}else{btn.classList.remove('rec');btn.textContent='Голос';if(dirty)saveNow(false);else svSt.textContent='Готово'}};
   try{rec.start()}catch(e){recOn=false;btn.classList.remove('rec');btn.textContent='Голос'}
 }
+
 const ST_LBL=['Живой','Висит','Удалить'];
 function addCard(){D.cards.push({id:Date.now()+Math.random(),ts:Date.now(),title:'Новый браузер / аккаунт',rows:[{name:'',note:'',st:0}]});saveNow(false);rn()}
 function delCard(id){if(!confirm('Удалить эту карточку?'))return;D.delIds.push(id);D.cards=D.cards.filter(c=>c.id!=id);saveNow(true);rn()}
-function updCardTitle(id,el){const c=D.cards.find(x=>x.id==id);if(!c)return;c.title=el.innerText.trim()||'Без названия';c.ts=Date.now();dirty=true}
+function updCardTitle(id,el){const c=D.cards.find(x=>x.id==id);if(!c)return;c.title=el.innerText.trim()||'Без названия';c.ts=Date.now();markDirty()}
 function addCardRow(id){const c=D.cards.find(x=>x.id==id);if(!c)return;c.rows.push({name:'',note:'',st:0});c.ts=Date.now();saveNow(false);rn()}
 function delCardRow(id,idx){const c=D.cards.find(x=>x.id==id);if(!c)return;c.rows.splice(idx,1);c.ts=Date.now();saveNow(false);rn()}
-function updCardRow(id,idx,field,el){const c=D.cards.find(x=>x.id==id);if(!c||!c.rows[idx])return;c.rows[idx][field]=el.innerText.trim();c.ts=Date.now();dirty=true}
+function updCardRow(id,idx,field,el){const c=D.cards.find(x=>x.id==id);if(!c||!c.rows[idx])return;c.rows[idx][field]=el.innerText.trim();c.ts=Date.now();markDirty()}
 function cycleCardSt(id,idx){const c=D.cards.find(x=>x.id==id);if(!c||!c.rows[idx])return;c.rows[idx].st=((c.rows[idx].st||0)+1)%3;c.ts=Date.now();saveNow(false);rn()}
-
 function mergeData(rem){
   let changed=false;
   if(!rem)return false;
@@ -432,28 +431,42 @@ function cfgCloud(){
   TOK=t.trim();GID='';localStorage.setItem('gh_tok',TOK);localStorage.removeItem('gh_gid');syncCloud(false);
 }
 
-function saveNow(skipPull){
+function flushLocal(){
   if(cvs.classList.contains('open')&&cvsTa.innerHTML!==(D.pads.canvas||'')){D.pads.canvas=cvsTa.innerHTML;D.padTs.canvas=Date.now()}
   if(F==='ed'){D.pads.ed=edBox.innerHTML;D.padTs.ed=Date.now()}
   else if(F!=='chat'&&F!=='map'){D.pads[F]=pad.innerHTML;D.padTs[F]=Date.now()}
   const rawStr=JSON.stringify(D);
-  try{localStorage.setItem('ac_v4',rawStr)}catch(e){svSt.textContent='Память заполнена! Нажмите «Файл» и «Очистить»';svSt.classList.add('warn');return}
-  dirty=false;
+  try{localStorage.setItem('ac_v4',rawStr)}catch(e){svSt.textContent='Память заполнена! Нажмите «Файл» и «Очистить»';svSt.classList.add('warn');return false}
   const pct=Math.round((rawStr.length*2)/(5*1024*1024)*100);
   if(pct>=80){svSt.textContent='Память '+pct+'% — скачайте «Файл»!';svSt.classList.add('warn')}
-  else{svSt.classList.remove('warn');svSt.textContent='Сохранено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+  else{svSt.classList.remove('warn')}
+  return true;
+}
+
+function markDirty(){
+  dirty=true;
+  flushLocal();
+  if(!svSt.classList.contains('warn'))svSt.textContent='Есть правки...';
+}
+
+function saveNow(skipPull){
+  if(!flushLocal())return;
+  dirty=false;
+  if(!svSt.classList.contains('warn'))svSt.textContent='Сохранено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   if(TOK)syncCloud(skipPull);
 }
-setInterval(()=>{if(dirty)saveNow(false)},5000);
+setInterval(()=>{if(dirty)saveNow(false);else if(TOK)syncCloud(false)},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)saveNow(false);else if(document.visibilityState==='visible'&&TOK)syncCloud(false)});
+window.addEventListener('pagehide',()=>{if(dirty)saveNow(false)});
 
 function smartMergeText(newTxt){
   const curTxt=edBox.innerText.trim();
-  if(!curTxt){edBox.innerText=newTxt.trim();dirty=true;return saveNow(false)}
+  if(!curTxt){edBox.innerText=newTxt.trim();return saveNow(false)}
   const exist=new Set(curTxt.split(/\n+/).map(s=>s.trim()).filter(Boolean));
   const added=newTxt.split(/\n+/).map(s=>s.trim()).filter(s=>s&&!exist.has(s));
   if(!added.length)return alert('Новых строк не найдено.');
   added.forEach(line=>{const d=document.createElement('div');d.innerHTML=`<span class="ed-new">${line.replace(/</g,'&lt;')}</span>`;edBox.appendChild(d)});
-  dirty=true;saveNow(false);alert('Добавлено новых фрагментов: '+added.length);
+  saveNow(false);alert('Добавлено новых фрагментов: '+added.length);
 }
 
 async function loadDoc(f){
@@ -467,15 +480,15 @@ async function loadDoc(f){
   }catch(e){alert('Ошибка чтения файла')}
   edIn.value='';
 }
-const edAcc=()=>{edBox.querySelectorAll('.ed-new').forEach(s=>s.replaceWith(document.createTextNode(s.textContent)));dirty=true;saveNow(false)};
+const edAcc=()=>{edBox.querySelectorAll('.ed-new').forEach(s=>s.replaceWith(document.createTextNode(s.textContent)));saveNow(false)};
 const edSave=()=>{const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>'+edBox.innerHTML+'</body></html>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download='redaktor.doc';a.click()};
 
 function addTab(){const n=prompt('Название новой вкладки:');if(!n||!n.trim())return;const k='c_'+Date.now();D.tabs.push({k,n:n.trim(),custom:true});F=k;saveNow(false);rn()}
 function renTab(e,k){e.stopPropagation();const t=D.tabs.find(x=>x.k===k);if(!t)return;const n=prompt('Новое название вкладки:',t.n);if(!n||!n.trim())return;t.n=n.trim();saveNow(true);rn()}
 function delTab(e,k){e.stopPropagation();if(!confirm('Удалить вкладку?'))return;D.delIds.push(k);D.tabs=D.tabs.filter(t=>t.k!==k);delete D.pads[k];if(F===k)F='chat';saveNow(true);rn()}
 function add(){let t=inp.innerText.trim();if(!t)return;let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});D.msgs.push({id:Date.now()+Math.random(),ts:Date.now(),t:inp.innerHTML,tm:now,src:cs});inp.innerHTML='';cs='';st.style.display='none';saveNow(false);rn();setTimeout(()=>chat.scrollTop=chat.scrollHeight,30)}
-function updMsg(id,el){const m=D.msgs.find(x=>x.id==id);if(!m)return;if(m.t!==el.innerHTML){m.t=el.innerHTML;m.ts=Date.now();dirty=true;svSt.textContent='Есть правки...';svSt.classList.remove('warn')}}
-async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.innerText=(inp.innerText.trim()?inp.innerText.trim()+'\n':'')+x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.innerHTML=(pad.innerHTML?pad.innerHTML+'<br><br>':'')+x.replace(/</g,'&lt;').replace(/\n/g,'<br>');dirty=true;saveNow(false);st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
+function updMsg(id,el){const m=D.msgs.find(x=>x.id==id);if(!m)return;if(m.t!==el.innerHTML){m.t=el.innerHTML;m.ts=Date.now();markDirty()}}
+async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.innerText=(inp.innerText.trim()?inp.innerText.trim()+'\n':'')+x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.innerHTML=(pad.innerHTML?pad.innerHTML+'<br><br>':'')+x.replace(/</g,'&lt;').replace(/\n/g,'<br>');saveNow(false);st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
 document.addEventListener('paste',e=>{const i=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(i){e.preventDefault();rI(i.getAsFile())}});
 
 const dl=id=>{D.delIds.push(id);D.msgs=D.msgs.filter(x=>x.id!=id);saveNow(true);rn()};
