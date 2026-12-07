@@ -41,7 +41,6 @@
     overflow-x: hidden;
   }
 
-  /* Адаптивный каркас: на телефоне (<768px) 1 колонка, на ПК (>=768px) слева столбик вкладок + центр чат + справа Холст */
   .app-shell {
     display: flex;
     flex-direction: column;
@@ -59,7 +58,7 @@
     gap: 12px;
   }
 
-  /* Десктопная раскладка (начинается уже с 768px, чтобы на любом ноутбуке и ПК вкладки стояли столбиком слева) */
+  /* Десктопная раскладка: слева столбик вкладок, по центру чат, справа Холст */
   @media (min-width: 768px) {
     .app-shell {
       max-width: 1420px;
@@ -129,7 +128,7 @@
     }
   }
 
-  /* Верхняя общая шапка: слева заголовок + Облако/Очистить, справа поиск */
+  /* Верхняя шапка: слева заголовок + Облако/Очистить, справа поиск */
   .top-header {
     display: flex;
     flex-wrap: wrap;
@@ -232,7 +231,6 @@
   .tab-card.t-edit { background: var(--blue-soft); border-color: var(--blue-border); }
   .tab-card.t-arc  { background: var(--gray-soft); border-color: var(--gray-border); color: var(--ink-muted); }
 
-  /* Пользовательские вкладки проектов — нежно-зелёные */
   .tab-card.t-custom {
     background: var(--green-soft);
     border-color: var(--green-border);
@@ -246,7 +244,6 @@
     font-weight: 700;
   }
 
-  /* Подсветка вкладки при перетаскивании сообщения */
   .tab-card.drag-over {
     box-shadow: 0 0 0 2.5px #1b5e36 !important;
     transform: scale(1.02);
@@ -334,7 +331,6 @@
     align-items: center;
   }
 
-  /* Панель форматирования текста: Ж Ч З Маркер Ссылка Сброс # */
   .fmt-bar {
     display: flex;
     flex-wrap: wrap;
@@ -355,7 +351,7 @@
   }
   .fmt-btn:hover { background: var(--lav); }
 
-  /* Панель работы с файлами — ТОЛЬКО во вкладке «Редактор» */
+  /* Панель файлов — ТОЛЬКО во вкладке «Редактор» */
   .editor-file-bar {
     display: none;
     flex-wrap: wrap;
@@ -401,7 +397,7 @@
   }
   .vault-in:focus { border-color: #1b5e36; }
 
-  /* Лента сообщений (Telegram-стиль) */
+  /* Лента сообщений */
   .chat-feed {
     flex: 1;
     display: flex;
@@ -497,7 +493,6 @@
   }
   .msg-act:hover { background: var(--lav); color: var(--ink); }
 
-  /* Редактируемый прямо на месте текст сообщения */
   .msg-body {
     font-size: 15px;
     line-height: 1.48;
@@ -522,7 +517,6 @@
   }
   .msg-body a { color: #5b3cc4; text-decoration: underline; }
 
-  /* Карточка аккаунта внутри вкладки «Карта» */
   .vault-card {
     background: #f9fefb;
     border: 1px solid var(--green-border);
@@ -564,7 +558,7 @@
     margin-top: 4px;
   }
 
-  /* Нижнее окно ввода (растёт по мере ввода, не перекрывается клавиатурой) */
+  /* Нижнее окно ввода */
   .composer-wrap {
     position: sticky;
     bottom: 6px;
@@ -633,7 +627,7 @@
     text-align: center;
   }
 
-  /* Встроенный Холст (сбоку на ПК, поверх на телефоне при нажатии «Холст») */
+  /* Встроенный Холст */
   .canvas-pane {
     display: flex;
     flex-direction: column;
@@ -711,7 +705,6 @@
     margin-top: 8px;
   }
 
-  /* Модальные окна и уведомления */
   .mbg {
     position: fixed;
     inset: 0;
@@ -782,7 +775,6 @@
 <body>
 
 <div class="app-shell" id="appShell">
-  <!-- ОБЩАЯ ВЕРХНЯЯ ШАПКА: слева название + Облако и Очистить; справа поиск -->
   <div class="top-header">
     <div class="header-left">
       <h1>Ежедневник-антихаос</h1>
@@ -793,16 +785,13 @@
     <input type="text" class="search-box" id="searchIn" placeholder="Поиск по слову..." oninput="renderFeed()">
   </div>
 
-  <!-- РАБОЧАЯ СЕТКА: на ПК [Слева столбик вкладок] + [Центр чат] + [Справа Холст] -->
   <div class="work-grid">
-    <!-- ЛЕВАЯ КОЛОНКА ВКЛАДОК (столбиком на ПК, сверху сеткой на телефоне) -->
     <aside class="sidebar-col">
       <div class="tabs-grid" id="tabsGrid"></div>
       <button class="add-tab-btn" onclick="openTabModal()">+ Добавить вкладку</button>
       <div class="drag-hint">Схватите сообщение за ⋮⋮ и перетащите на нужную вкладку</div>
     </aside>
 
-    <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА: ЛЕНТА СООБЩЕНИЙ И ВВОД -->
     <main class="center-col">
       <div class="section-bar">
         <h2 class="section-title" id="secTitle">Главный чат</h2>
@@ -814,7 +803,6 @@
         </div>
       </div>
 
-      <!-- Панель форматирования текста -->
       <div class="fmt-bar">
         <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('bold')" title="Жирный">Ж</button>
         <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('underline')" title="Подчёркнутый"><u>Ч</u></button>
@@ -825,7 +813,6 @@
         <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()" title="Тег / заголовок">#</button>
       </div>
 
-      <!-- Панель работы с файлами — отображается ТОЛЬКО во вкладке «Редактор» -->
       <div class="editor-file-bar" id="editorFileBar">
         <span style="font-size:12px;font-weight:700;color:#1e40af;margin-right:4px">Файлы и Word:</span>
         <button class="pill-btn" onclick="document.getElementById('docFileIn').click()">Загрузить текст (.txt/.html/.md)</button>
@@ -836,7 +823,6 @@
         <input type="file" id="backupFileIn" accept=".json" style="display:none" onchange="importBackupJson(this.files[0])">
       </div>
 
-      <!-- Конструктор карточек аккаунтов/почт/браузеров — отображается ТОЛЬКО во вкладке «Карта» -->
       <div class="vault-bar" id="vaultBar">
         <div style="font-size:12px;font-weight:700;color:var(--green-ink)">Добавить запись: сервис, почта, браузер, логин или заметка</div>
         <div class="vault-grid">
@@ -850,10 +836,8 @@
         </div>
       </div>
 
-      <!-- Лента сообщений (Telegram-стиль) -->
       <div class="chat-feed" id="chatFeed"></div>
 
-      <!-- Окно ввода сообщений снизу с кнопками Голос и Картинка -->
       <div class="composer-wrap">
         <div id="composer" class="composer-input" contenteditable="true" data-placeholder="Напишите сообщение или вставьте скриншот (Ctrl+V)..." onkeydown="handleComposerKey(event)"></div>
         <div id="ocrSt">Распознавание текста со скриншота...</div>
@@ -868,7 +852,6 @@
       </div>
     </main>
 
-    <!-- ПРАВАЯ КОЛОНКА: ХОЛСТ (сбоку на ПК, полноэкранно на телефоне) -->
     <section class="canvas-pane" id="canvasPane">
       <div class="canvas-head">
         <strong style="font-size:16px">Холст</strong>
@@ -902,7 +885,6 @@
   </div>
 </div>
 
-<!-- Модальное окно: Добавить / Переименовать вкладку -->
 <div class="mbg" id="tabModal">
   <div class="mod">
     <h3 id="tabModalTitle">Новая вкладка</h3>
@@ -915,7 +897,6 @@
   </div>
 </div>
 
-<!-- Модальное окно: Перенести сообщение (для мобильных устройств и быстрого выбора) -->
 <div class="mbg" id="moveModal">
   <div class="mod">
     <h3>Перенести сообщение во вкладку</h3>
@@ -928,7 +909,6 @@
   </div>
 </div>
 
-<!-- Модальное окно: Дата оплаты -->
 <div class="mbg" id="dateModal">
   <div class="mod">
     <h3>Уточнить дату оплаты</h3>
@@ -941,7 +921,6 @@
   </div>
 </div>
 
-<!-- Модальное окно: Вставить ссылку -->
 <div class="mbg" id="linkModal">
   <div class="mod">
     <h3>Добавить ссылку</h3>
@@ -954,7 +933,6 @@
   </div>
 </div>
 
-<!-- Модальное окно: Облако (Firebase Realtime Database) -->
 <div class="mbg" id="cloudModal">
   <div class="mod">
     <h3>Облачная синхронизация</h3>
@@ -1057,7 +1035,6 @@ function hasDateMention(plain) {
   return /сегодня|завтра|\d{1,2}[./]\d{1,2}|раз в год|раз в месяц/i.test(plain);
 }
 
-// Отрисовка вкладок с поддержкой Drag-and-Drop
 function renderTabs() {
   const grid = document.getElementById('tabsGrid');
   const allTabs = getAllTabs();
@@ -1083,12 +1060,10 @@ function renderTabs() {
   const cur = allTabs.find(t => t.id === activeTabId) || BASE_TABS[0];
   document.getElementById('secTitle').textContent = cur.name;
 
-  // Панель загрузки файлов — ТОЛЬКО во вкладке «Редактор»
   const fileBar = document.getElementById('editorFileBar');
   if (activeTabId === 'edit') fileBar.classList.add('visible');
   else fileBar.classList.remove('visible');
 
-  // Конструктор почт, аккаунтов и браузеров — ТОЛЬКО во вкладке «Карта»
   const vaultBar = document.getElementById('vaultBar');
   if (activeTabId === 'map') vaultBar.classList.add('visible');
   else vaultBar.classList.remove('visible');
@@ -1100,7 +1075,6 @@ function selectTab(id) {
   renderFeed();
 }
 
-// Перетаскивание сообщений на вкладки (Drag & Drop)
 function onMsgDragStart(e, id) {
   draggedMsgId = id;
   e.dataTransfer.setData('text/plain', id);
@@ -1161,7 +1135,6 @@ function confirmMoveModal() {
   }
 }
 
-// Добавление / переименование вкладок
 function openTabModal(editId = null) {
   editingTabId = editId;
   const modal = document.getElementById('tabModal');
@@ -1210,7 +1183,6 @@ function deleteTab(id) {
   showToast('Вкладка удалена');
 }
 
-// Отправка сообщений в чат
 function handleComposerKey(e) {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
@@ -1248,7 +1220,6 @@ function sendMessage(forcedPlain = null) {
   }
 }
 
-// Добавление карточки во вкладку «Карта» (почты, аккаунты, браузеры)
 function addVaultItem() {
   const service = document.getElementById('vService').value.trim();
   const browser = document.getElementById('vBrowser').value.trim();
@@ -1285,7 +1256,6 @@ function addVaultItem() {
   showToast('Запись добавлена в Карту');
 }
 
-// Отрисовка ленты сообщений (без белой точки/чекбокса архивации)
 function renderFeed() {
   const feed = document.getElementById('chatFeed');
   const q = document.getElementById('searchIn').value.trim().toLowerCase();
@@ -1398,7 +1368,6 @@ function toggleStructure() {
   showToast(groupByCat ? 'Группировка по категориям' : 'Хронологический порядок');
 }
 
-// Форматирование выделенного текста
 function applyFmt(cmd) {
   document.execCommand(cmd, false, null);
 }
@@ -1442,7 +1411,6 @@ function confirmLink() {
   document.execCommand('createLink', false, url);
 }
 
-// Дата оплаты
 function openDateModal(id) {
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
@@ -1463,7 +1431,6 @@ function saveDate(apply) {
   renderFeed();
 }
 
-// Распознавание текста со скриншота и автоматическая отправка в чат
 async function readImg(file) {
   if (!file) return;
   const st = document.getElementById('ocrSt');
@@ -1498,7 +1465,6 @@ document.addEventListener('paste', e => {
   }
 });
 
-// Голосовой ввод
 let recognition = null;
 let isRecording = false;
 
@@ -1536,7 +1502,6 @@ function toggleVoice() {
   recognition.start();
 }
 
-// Управление Холстом
 function toggleCanvas() {
   const shell = document.getElementById('appShell');
   if (window.innerWidth >= 768) {
@@ -1587,7 +1552,6 @@ function clearCanvas() {
   showToast('Холст очищен');
 }
 
-// Экспорт в Word (.doc) — для текущей вкладки и для Холста
 function downloadWordDoc(filename, title, htmlBody) {
   const fullHtml = `
     <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -1631,7 +1595,6 @@ function exportCanvasToWord() {
   downloadWordDoc(title.replace(/\s+/g, '_'), title, body);
 }
 
-// Загрузка текстовых документов и резервных копий (ТОЛЬКО во вкладке «Редактор»)
 function importTextDocument(file) {
   if (!file) return;
   const reader = new FileReader();
@@ -1693,7 +1656,6 @@ function importBackupJson(file) {
   document.getElementById('backupFileIn').value = '';
 }
 
-// Копирование и очистка вкладки
 function copyTabText() {
   const bubbles = Array.from(document.querySelectorAll('#chatFeed .msg-bubble'));
   if (!bubbles.length) {
@@ -1729,7 +1691,6 @@ function copyToClipboard(text, successMsg) {
   showToast(successMsg);
 }
 
-// Облачная синхронизация (Firebase Realtime Database)
 function openCloudModal() {
   document.getElementById('fbUrlIn').value = cloudCfg?.url || '';
   document.getElementById('fbKeyIn').value = cloudCfg?.key || 'antichaos-main';
