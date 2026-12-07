@@ -1,142 +1,544 @@
-Готово! Холст с планом я не трогаю — там остаётся ваш документ без изменений.
-В компактный код ежедневника ниже я встроил распознавание текста со скриншотов и картинок (OCR) на русском и английском языках (через бесплатную библиотеку Tesseract.js).
-
-Как это работает:
-
-• Нажмите новую стеклянную кнопку «Загрузить скриншот» (или просто сделайте скриншот экрана и нажмите в ежедневнике Ctrl+V — вставка картинки из буфера обмена тоже работает!).
-• Приложение само считает весь текст со скриншота, подставит его в окно ввода и автоматически рассортирует по категориям (Идеи, Задачи, Напомнить, Оплаты).
-• Никаких эмодзи нет, стиль кнопок сохранён точно по вашему лавандово-стеклянному референсу.
-Скопируйте код ниже и замените им файл index.html на GitHub:
-html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ежедневник-антихаос</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-body{margin:0;background:#ffffff;background-image:radial-gradient(#e2e0f0 1px,transparent 1px);background-size:18px 18px;color:#2b124c;padding:16px;display:flex;justify-content:center}
-.app{width:100%;max-width:580px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-h1{font-size:20px;margin:0;color:#2b124c;font-weight:700}
-.gbtn{background:rgba(241,239,253,.9);color:#2b124c;border:1px solid #d5cef7;box-shadow:0 4px 12px rgba(43,18,76,.07);backdrop-filter:blur(8px);cursor:pointer;transition:.2s;font-weight:600}
-.gbtn:hover{background:#e7e3fc;box-shadow:0 6px 16px rgba(43,18,76,.12)}
-.sbtn{padding:7px 12px;border-radius:12px;font-size:12px;margin-left:5px}
-textarea{width:100%;height:115px;background:rgba(255,255,255,.95);color:#2b124c;border:1px solid #d5cef7;border-radius:16px;padding:13px;font-size:15px;resize:vertical;outline:none;box-shadow:0 2px 10px rgba(43,18,76,.04)}
-textarea:focus{border-color:#9b8ce8}
-.act-row{display:flex;gap:8px;margin-top:10px}
-.mbtn{flex:2;padding:14px;border-radius:16px;font-size:15px}
-.obtn{flex:1;padding:14px 10px;border-radius:16px;font-size:14px}
-#ocrSt{font-size:12px;color:#5c4b7d;margin-top:6px;display:none;text-align:center}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0 12px;padding-bottom:4px}
-.tab{background:rgba(241,239,253,.65);color:#5c4b7d;border:1px solid #e2dcf8;padding:7px 14px;border-radius:14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.2s}
-.tab.act{background:#ece8fc;color:#2b124c;border-color:#b8acee;box-shadow:0 3px 10px rgba(43,18,76,.08)}
-.item{background:#ffffff;border:1px solid #e6e2f8;border-radius:14px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 8px rgba(43,18,76,.04)}
-.item.done .txt{text-decoration:line-through;color:#9b92b0}
-.chk{width:19px;height:19px;accent-color:#4c2a85;margin-top:2px;cursor:pointer}
-.cnt{flex:1}
-.tag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:8px;cursor:pointer;font-weight:600;margin-right:5px;border:1px solid #dcd6f7;background:#f4f2fe;color:#2b124c}
-.t-task{background:#eefbf3;border-color:#c6eed5;color:#1b5e36}
-.t-buy{background:#fef9ec;border-color:#f5e4b8;color:#7a4f08}
-.t-rem{background:#fdf0f3;border-color:#f5cdd6;color:#821d38}
-.dt{font-size:11px;background:#f1effd;color:#2b124c;border:1px solid #d5cef7;padding:3px 8px;border-radius:8px;cursor:pointer;font-weight:600}
-.txt{font-size:15px;line-height:1.45;margin-top:5px;word-break:break-word}
-.del{background:none;border:none;color:#9b92b0;font-size:18px;cursor:pointer;padding:0 4px}
-.del:hover{color:#2b124c}
-.mbg{position:fixed;inset:0;background:rgba(43,18,76,.28);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px}
-.mod{background:#ffffff;border:1px solid #d5cef7;border-radius:18px;padding:20px;width:100%;max-width:350px;box-shadow:0 10px 28px rgba(43,18,76,.14)}
-.mod h3{margin:0 0 8px;color:#2b124c;font-size:17px}
-.mod input{width:100%;padding:10px;border:1px solid #d5cef7;border-radius:12px;margin:10px 0 14px;font-size:15px;color:#2b124c}
-.mbtns{display:flex;gap:8px}.mbtns button{flex:1;padding:11px;border-radius:12px;font-size:14px}
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  body {
+    margin: 0;
+    background: #ffffff;
+    background-image: radial-gradient(#e2e0f0 1px, transparent 1px);
+    background-size: 18px 18px;
+    color: #2b124c;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 580px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0;
+    color: #2b124c;
+    font-weight: 700;
+  }
+  .gbtn {
+    background: rgba(241, 239, 253, 0.9);
+    color: #2b124c;
+    border: 1px solid #d5cef7;
+    box-shadow: 0 4px 12px rgba(43, 18, 76, 0.07);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: 0.2s;
+    font-weight: 600;
+  }
+  .gbtn:hover {
+    background: #e7e3fc;
+    box-shadow: 0 6px 16px rgba(43, 18, 76, 0.12);
+  }
+  .sbtn {
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-left: 5px;
+  }
+  textarea {
+    width: 100%;
+    height: 115px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #2b124c;
+    border: 1px solid #d5cef7;
+    border-radius: 16px;
+    padding: 13px;
+    font-size: 15px;
+    resize: vertical;
+    outline: none;
+    box-shadow: 0 2px 10px rgba(43, 18, 76, 0.04);
+  }
+  textarea:focus {
+    border-color: #9b8ce8;
+  }
+  .act-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .mbtn {
+    flex: 2;
+    padding: 14px;
+    border-radius: 16px;
+    font-size: 15px;
+  }
+  .obtn {
+    flex: 1;
+    padding: 14px 10px;
+    border-radius: 16px;
+    font-size: 14px;
+  }
+  #ocrSt {
+    font-size: 12px;
+    color: #5c4b7d;
+    margin-top: 6px;
+    display: none;
+    text-align: center;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 16px 0 12px;
+    padding-bottom: 4px;
+  }
+  .tab {
+    background: rgba(241, 239, 253, 0.65);
+    color: #5c4b7d;
+    border: 1px solid #e2dcf8;
+    padding: 7px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s;
+  }
+  .tab.act {
+    background: #ece8fc;
+    color: #2b124c;
+    border-color: #b8acee;
+    box-shadow: 0 3px 10px rgba(43, 18, 76, 0.08);
+  }
+  .item {
+    background: #ffffff;
+    border: 1px solid #e6e2f8;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    box-shadow: 0 2px 8px rgba(43, 18, 76, 0.04);
+  }
+  .item.done .txt {
+    text-decoration: line-through;
+    color: #9b92b0;
+  }
+  .chk {
+    width: 19px;
+    height: 19px;
+    accent-color: #4c2a85;
+    margin-top: 2px;
+    cursor: pointer;
+  }
+  .cnt {
+    flex: 1;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-right: 5px;
+    border: 1px solid #dcd6f7;
+    background: #f4f2fe;
+    color: #2b124c;
+  }
+  .t-task {
+    background: #eefbf3;
+    border-color: #c6eed5;
+    color: #1b5e36;
+  }
+  .t-buy {
+    background: #fef9ec;
+    border-color: #f5e4b8;
+    color: #7a4f08;
+  }
+  .t-rem {
+    background: #fdf0f3;
+    border-color: #f5cdd6;
+    color: #821d38;
+  }
+  .dt {
+    font-size: 11px;
+    background: #f1effd;
+    color: #2b124c;
+    border: 1px solid #d5cef7;
+    padding: 3px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .txt {
+    font-size: 15px;
+    line-height: 1.45;
+    margin-top: 5px;
+    word-break: break-word;
+  }
+  .del {
+    background: none;
+    border: none;
+    color: #9b92b0;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .del:hover {
+    color: #2b124c;
+  }
+  .mbg {
+    position: fixed;
+    inset: 0;
+    background: rgba(43, 18, 76, 0.28);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .mod {
+    background: #ffffff;
+    border: 1px solid #d5cef7;
+    border-radius: 18px;
+    padding: 20px;
+    width: 100%;
+    max-width: 350px;
+    box-shadow: 0 10px 28px rgba(43, 18, 76, 0.14);
+  }
+  .mod h3 {
+    margin: 0 0 8px;
+    color: #2b124c;
+    font-size: 17px;
+  }
+  .mod input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d5cef7;
+    border-radius: 12px;
+    margin: 10px 0 14px;
+    font-size: 15px;
+    color: #2b124c;
+    outline: none;
+  }
+  .mbtns {
+    display: flex;
+    gap: 8px;
+  }
+  .mbtns button {
+    flex: 1;
+    padding: 11px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2b124c;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 6px 20px rgba(43, 18, 76, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.25s;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+  }
 </style>
 </head>
 <body>
 <div class="app">
-<header>
-  <h1>Ежедневник-антихаос</h1>
-  <div><button class="gbtn sbtn" onclick="exp()">Перенос</button><button class="gbtn sbtn" onclick="imp()">Вставить</button></div>
-</header>
-<textarea id="in" placeholder="Пишите всё подряд или вставьте скриншот (Ctrl+V): идеи, купить, оплатить, напомнить..."></textarea>
-<input type="file" id="imgIn" accept="image/*" style="display:none" onchange="readImg(this.files[0])">
-<div class="act-row">
-  <button class="gbtn mbtn" onclick="go()">Разобрать хаос</button>
-  <button class="gbtn obtn" onclick="document.getElementById('imgIn').click()">Скриншот</button>
+  <header>
+    <h1>Ежедневник-антихаос</h1>
+    <div>
+      <button class="gbtn sbtn" onclick="exp()">Перенос</button>
+      <button class="gbtn sbtn" onclick="openImp()">Вставить</button>
+    </div>
+  </header>
+
+  <textarea id="in" placeholder="Пишите всё подряд или вставьте скриншот (Ctrl+V): идеи, купить, оплатить, напомнить..."></textarea>
+  <input type="file" id="imgIn" accept="image/*" style="display:none" onchange="readImg(this.files[0])">
+
+  <div class="act-row">
+    <button class="gbtn mbtn" onclick="go()">Разобрать хаос</button>
+    <button class="gbtn obtn" onclick="document.getElementById('imgIn').click()">Скриншот</button>
+  </div>
+
+  <div id="ocrSt">Распознавание текста со скриншота...</div>
+
+  <div class="tabs">
+    <button class="tab act" onclick="sf('all', this)">Активные</button>
+    <button class="tab" onclick="sf('idea', this)">Идеи</button>
+    <button class="tab" onclick="sf('task', this)">Задачи</button>
+    <button class="tab" onclick="sf('rem', this)">Напомнить</button>
+    <button class="tab" onclick="sf('buy', this)">Оплаты</button>
+    <button class="tab" onclick="sf('arc', this)">Архив</button>
+  </div>
+
+  <div id="list"></div>
 </div>
-<div id="ocrSt">Распознавание текста со скриншота...</div>
-<div class="tabs">
-  <button class="tab act" onclick="sf('all',this)">Активные</button>
-  <button class="tab" onclick="sf('idea',this)">Идеи</button>
-  <button class="tab" onclick="sf('task',this)">Задачи</button>
-  <button class="tab" onclick="sf('rem',this)">Напомнить</button>
-  <button class="tab" onclick="sf('buy',this)">Оплаты</button>
-  <button class="tab" onclick="sf('arc',this)">Архив</button>
+
+<!-- Модальное окно уточнения даты -->
+<div id="dm" class="mbg">
+  <div class="mod">
+    <h3>Уточнить дату оплаты</h3>
+    <p id="mt" style="font-size:14px;margin:0;color:#5c4b7d"></p>
+    <input type="date" id="dp">
+    <div class="mbtns">
+      <button class="gbtn" style="background:#f8f7fc;box-shadow:none" onclick="rd(0)">Без даты</button>
+      <button class="gbtn" onclick="rd(1)">Сохранить</button>
+    </div>
+  </div>
 </div>
-<div id="list"></div>
+
+<!-- Модальное окно импорта кода -->
+<div id="im" class="mbg">
+  <div class="mod">
+    <h3>Вставить код переноса</h3>
+    <p style="font-size:13px;margin:0;color:#5c4b7d">Вставьте ранее скопированный код для восстановления записей</p>
+    <input type="text" id="impIn" placeholder="Вставьте код сюда...">
+    <div class="mbtns">
+      <button class="gbtn" style="background:#f8f7fc;box-shadow:none" onclick="closeImp()">Отмена</button>
+      <button class="gbtn" onclick="doImp()">Загрузить</button>
+    </div>
+  </div>
 </div>
-<div id="dm" class="mbg"><div class="mod">
-  <h3>Уточнить дату оплаты</h3><p id="mt" style="font-size:14px;margin:0;color:#5c4b7d"></p>
-  <input type="date" id="dp">
-  <div class="mbtns"><button class="gbtn" style="background:#f8f7fc;box-shadow:none" onclick="rd(0)">Без даты</button><button class="gbtn" onclick="rd(1)">Сохранить</button></div>
-</div></div>
+
+<div id="toast" class="toast"></div>
+
 <script>
-const T={idea:{n:'Идея',c:'t-idea',x:'task'},task:{n:'Задача',c:'t-task',x:'rem'},rem:{n:'Напомнить',c:'t-rem',x:'buy'},buy:{n:'Оплата',c:'t-buy',x:'idea'}};
-let A=JSON.parse(localStorage.getItem('ac1')||'[]'),F='all',Q=[];
-const sv=()=>{localStorage.setItem('ac1',JSON.stringify(A));rn()};
-function tp(s){s=s.toLowerCase();return/купить|оплат|заказат|продлит|карт|руб|счет/.test(s)?'buy':/напомн|завтра|сегодня|вечером|утром|позвон|встреч/.test(s)?'rem':/идея|сделат|создат|пост|видео|книг|канал|бот|стол|курс/.test(s)?'idea':'task'}
-function hd(s){return/сегодня|завтра|\d{1,2}[./]\d{1,2}|раз в год|раз в месяц/i.test(s)}
-function go(){
-  let v=document.getElementById('in').value.trim();if(!v)return;
-  v.split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean).forEach(t=>{
-    let k=tp(t),o={id:Date.now()+Math.random(),t,k,d:0,dt:''};A.unshift(o);
-    if(k=='buy'&&!hd(t))Q.push(o);
-  });
-  document.getElementById('in').value='';sv();if(Q.length)nq();
+const T = {
+  idea: { n: 'Идея', c: 't-idea', x: 'task' },
+  task: { n: 'Задача', c: 't-task', x: 'rem' },
+  rem:  { n: 'Напомнить', c: 't-rem', x: 'buy' },
+  buy:  { n: 'Оплата', c: 't-buy', x: 'idea' }
+};
+
+let A = JSON.parse(localStorage.getItem('ac1') || '[]');
+let F = 'all';
+let Q = [];
+let tt;
+
+function msg(s) {
+  const el = document.getElementById('toast');
+  el.textContent = s;
+  el.classList.add('show');
+  clearTimeout(tt);
+  tt = setTimeout(() => el.classList.remove('show'), 2600);
 }
-async function readImg(file){
-  if(!file)return;
-  const st=document.getElementById('ocrSt');
-  if(typeof Tesseract==='undefined'){alert('Модуль распознавания не загрузился');return}
-  st.style.display='block';st.textContent='Распознавание текста со скриншота (подождите 5-10 сек)...';
-  try{
-    const res=await Tesseract.recognize(file,'rus+eng');
-    const txt=res.data.text.trim();
-    if(txt){document.getElementById('in').value=txt;st.textContent='Текст распознан, разбираю...';go()}
-    else{alert('Текст на картинке не найден')}
-  }catch(e){alert('Ошибка при чтении скриншота')}
-  st.style.display='none';document.getElementById('imgIn').value='';
+
+const sv = () => {
+  localStorage.setItem('ac1', JSON.stringify(A));
+  rn();
+};
+
+function tp(s) {
+  s = s.toLowerCase();
+  if (/купить|оплат|заказат|продлит|карт|руб|счет/.test(s)) return 'buy';
+  if (/напомн|завтра|сегодня|вечером|утром|позвон|встреч/.test(s)) return 'rem';
+  if (/идея|сделат|создат|пост|видео|книг|канал|бот|стол|курс/.test(s)) return 'idea';
+  return 'task';
 }
-document.addEventListener('paste',e=>{
-  const item=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
-  if(item){e.preventDefault();readImg(item.getAsFile())}
+
+function hd(s) {
+  return /сегодня|завтра|\d{1,2}[./]\d{1,2}|раз в год|раз в месяц/i.test(s);
+}
+
+function go() {
+  let v = document.getElementById('in').value.trim();
+  if (!v) return;
+  v.split(/\n+|(?<=[.!?])\s+/)
+    .map(x => x.trim())
+    .filter(Boolean)
+    .forEach(t => {
+      let k = tp(t);
+      let o = { id: Date.now() + Math.random(), t, k, d: 0, dt: '' };
+      A.unshift(o);
+      if (k === 'buy' && !hd(t)) Q.push(o);
+    });
+  document.getElementById('in').value = '';
+  sv();
+  if (Q.length) nq();
+}
+
+async function readImg(file) {
+  if (!file) return;
+  const st = document.getElementById('ocrSt');
+  if (typeof Tesseract === 'undefined') {
+    msg('Модуль распознавания не загрузился');
+    return;
+  }
+  st.style.display = 'block';
+  st.textContent = 'Распознавание текста со скриншота (подождите 5-10 сек)...';
+  try {
+    const res = await Tesseract.recognize(file, 'rus+eng');
+    const txt = res.data.text.trim();
+    if (txt) {
+      document.getElementById('in').value = txt;
+      st.textContent = 'Текст распознан, разбираю...';
+      go();
+    } else {
+      msg('Текст на картинке не найден');
+    }
+  } catch (e) {
+    msg('Ошибка при чтении скриншота');
+  }
+  st.style.display = 'none';
+  document.getElementById('imgIn').value = '';
+}
+
+document.addEventListener('paste', e => {
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (item) {
+    e.preventDefault();
+    readImg(item.getAsFile());
+  }
 });
-function nq(){
-  if(!Q.length){document.getElementById('dm').style.display='none';return sv()}
-  document.getElementById('mt').textContent=Q[0].t;
-  document.getElementById('dp').value=new Date().toISOString().split('T')[0];
-  document.getElementById('dm').style.display='flex';
+
+function nq() {
+  if (!Q.length) {
+    document.getElementById('dm').style.display = 'none';
+    return sv();
+  }
+  document.getElementById('mt').textContent = Q[0].t;
+  document.getElementById('dp').value = new Date().toISOString().split('T')[0];
+  document.getElementById('dm').style.display = 'flex';
 }
-function rd(s){let c=Q.shift();if(s&&c){let v=document.getElementById('dp').value;if(v)c.dt=v.split('-').reverse().join('.')}nq()}
-function ed(id){let o=A.find(x=>x.id==id);if(o){Q=[o];nq()}}
-function tg(id){let o=A.find(x=>x.id==id);if(o){o.d=!o.d;sv()}}
-function cy(id){let o=A.find(x=>x.id==id);if(o){o.k=T[o.k].x;sv()}}
-function dl(id){A=A.filter(x=>x.id!=id);sv()}
-function sf(f,b){F=f;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));b.classList.add('act');rn()}
-function rn(){
-  let s=F=='arc'?A.filter(x=>x.d):F=='all'?A.filter(x=>!x.d):A.filter(x=>!x.d&&x.k==F);
-  document.getElementById('list').innerHTML=s.length?s.map(i=>`<div class="item ${i.d?'done':''}">
-    <input type="checkbox" class="chk" ${i.d?'checked':''} onchange="tg(${i.id})">
-    <div class="cnt"><span class="tag ${T[i.k].c}" onclick="cy(${i.id})">${T[i.k].n}</span>
-    ${i.dt?`<span class="dt" onclick="ed(${i.id})">${i.dt}</span>`:i.k=='buy'?`<span class="dt" onclick="ed(${i.id})">+ дата</span>`:''}
-    <div class="txt">${i.t}</div></div><button class="del" onclick="dl(${i.id})">×</button></div>`).join(''):'<div style="text-align:center;color:#9b92b0;padding:24px">Пусто</div>';
+
+function rd(s) {
+  let c = Q.shift();
+  if (s && c) {
+    let v = document.getElementById('dp').value;
+    if (v) c.dt = v.split('-').reverse().join('.');
+  }
+  nq();
 }
-function exp(){let t=document.createElement('textarea');t.value=btoa(unescape(encodeURIComponent(JSON.stringify(A))));document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();alert('Код переноса скопирован')}
-function imp(){let c=prompt('Вставьте код:');if(c)try{A=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));sv()}catch(e){alert('Ошибка кода')}}
+
+function ed(id) {
+  let o = A.find(x => x.id === id);
+  if (o) {
+    Q = [o];
+    nq();
+  }
+}
+
+function tg(id) {
+  let o = A.find(x => x.id === id);
+  if (o) {
+    o.d = !o.d;
+    sv();
+  }
+}
+
+function cy(id) {
+  let o = A.find(x => x.id === id);
+  if (o) {
+    o.k = T[o.k].x;
+    sv();
+  }
+}
+
+function dl(id) {
+  A = A.filter(x => x.id !== id);
+  sv();
+}
+
+function sf(f, b) {
+  F = f;
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
+  b.classList.add('act');
+  rn();
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[m]);
+}
+
+function rn() {
+  let s = F === 'arc'
+    ? A.filter(x => x.d)
+    : F === 'all'
+      ? A.filter(x => !x.d)
+      : A.filter(x => !x.d && x.k === F);
+
+  document.getElementById('list').innerHTML = s.length
+    ? s.map(i => `
+      <div class="item ${i.d ? 'done' : ''}">
+        <input type="checkbox" class="chk" ${i.d ? 'checked' : ''} onchange="tg(${i.id})">
+        <div class="cnt">
+          <span class="tag ${T[i.k].c}" onclick="cy(${i.id})">${T[i.k].n}</span>
+          ${i.dt
+            ? `<span class="dt" onclick="ed(${i.id})">${i.dt}</span>`
+            : i.k === 'buy'
+              ? `<span class="dt" onclick="ed(${i.id})">+ дата</span>`
+              : ''}
+          <div class="txt">${esc(i.t)}</div>
+        </div>
+        <button class="del" onclick="dl(${i.id})">×</button>
+      </div>`).join('')
+    : '<div style="text-align:center;color:#9b92b0;padding:24px">Пусто</div>';
+}
+
+function exp() {
+  let t = document.createElement('textarea');
+  t.value = btoa(unescape(encodeURIComponent(JSON.stringify(A))));
+  document.body.appendChild(t);
+  t.select();
+  document.execCommand('copy');
+  t.remove();
+  msg('Код переноса скопирован в буфер обмена');
+}
+
+function openImp() {
+  document.getElementById('impIn').value = '';
+  document.getElementById('im').style.display = 'flex';
+}
+
+function closeImp() {
+  document.getElementById('im').style.display = 'none';
+}
+
+function doImp() {
+  let c = document.getElementById('impIn').value.trim();
+  if (!c) return;
+  try {
+    A = JSON.parse(decodeURIComponent(escape(atob(c))));
+    sv();
+    closeImp();
+    msg('Записи успешно восстановлены');
+  } catch (e) {
+    msg('Ошибка: неверный код переноса');
+  }
+}
+
 rn();
 </script>
 </body>
 </html>
-Используйте код с осторожностью.
-(Важный нюанс про работу распознавания скриншотов офлайн в РФ: в этой версии движок распознавания загружается с разрешённого CDN cdnjs.cloudflare.com при первом открытии. Если понадобится, чтобы распознавание скриншотов работало даже при полном отключении интернета в самолёте, мы просто скачаем 2 файла словаря в папку репозитория рядом с index.html).
-Загрузите обновлённый index.html в репозиторий и протестируйте кнопку «Скриншот» или вставку картинки через Ctrl+V!
