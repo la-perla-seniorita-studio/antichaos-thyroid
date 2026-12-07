@@ -58,10 +58,9 @@
     gap: 12px;
   }
 
-  /* Десктопная раскладка: слева столбик вкладок, по центру чат, справа Холст */
   @media (min-width: 768px) {
     .app-shell {
-      max-width: 1420px;
+      max-width: 1440px;
       height: 100dvh;
       padding: 14px 18px;
       overflow: hidden;
@@ -80,7 +79,7 @@
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
       border: 1px solid #e6e2f8;
       border-radius: 20px;
@@ -96,10 +95,10 @@
     }
 
     .center-col {
-      flex: 1.15;
+      flex: 1.2;
       display: flex;
       flex-direction: column;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
       border: 1px solid #e6e2f8;
       border-radius: 20px;
@@ -128,7 +127,6 @@
     }
   }
 
-  /* Верхняя шапка: слева заголовок + Облако/Очистить, справа поиск */
   .top-header {
     display: flex;
     flex-wrap: wrap;
@@ -174,10 +172,16 @@
     outline: none;
     box-shadow: 0 2px 8px rgba(43, 18, 76, 0.03);
   }
+
   @media (max-width: 767px) {
-    .search-box { max-width: 100%; }
+    .search-box {
+      max-width: 100%;
+    }
   }
-  .search-box:focus { border-color: #9b8ce8; }
+
+  .search-box:focus {
+    border-color: #9b8ce8;
+  }
 
   .pill-btn {
     background: #ffffff;
@@ -192,10 +196,26 @@
     box-shadow: 0 2px 6px rgba(43, 18, 76, 0.04);
     white-space: nowrap;
   }
-  .pill-btn:hover { background: var(--lav); }
-  .pill-btn.active-lav { background: var(--lav-act); border-color: #9b8ce8; }
 
-  /* Сетка вкладок: на телефоне 3 в ряд сверху, на ПК столбиком слева */
+  .pill-btn:hover {
+    background: var(--lav);
+  }
+
+  .pill-btn.active-lav {
+    background: var(--lav-act);
+    border-color: #9b8ce8;
+  }
+
+  .pill-btn.green-btn {
+    background: var(--green-soft);
+    border-color: #86efac;
+    color: var(--green-ink);
+  }
+
+  .pill-btn.green-btn:hover {
+    background: #dcfce7;
+  }
+
   .tabs-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -273,7 +293,11 @@
     justify-content: center;
     padding: 0;
   }
-  .tab-mini-btn:hover { background: #ffffff; color: var(--ink); }
+
+  .tab-mini-btn:hover {
+    background: #ffffff;
+    color: var(--ink);
+  }
 
   .add-tab-btn {
     width: 100%;
@@ -287,6 +311,7 @@
     cursor: pointer;
     transition: 0.15s;
   }
+
   .add-tab-btn:hover {
     background: var(--lav);
     color: var(--ink);
@@ -300,9 +325,13 @@
     margin-top: 8px;
     line-height: 1.35;
   }
-  @media (max-width: 767px) { .drag-hint { display: none; } }
 
-  /* Центральная панель */
+  @media (max-width: 767px) {
+    .drag-hint {
+      display: none;
+    }
+  }
+
   .center-col {
     display: flex;
     flex-direction: column;
@@ -349,55 +378,147 @@
     cursor: pointer;
     box-shadow: 0 1px 4px rgba(43, 18, 76, 0.04);
   }
-  .fmt-btn:hover { background: var(--lav); }
 
-  /* Панель файлов — ТОЛЬКО во вкладке «Редактор» */
+  .fmt-btn:hover {
+    background: var(--lav);
+  }
+
+  /* Панель файлов для вкладки Редактор (только Блокнот и Word) */
   .editor-file-bar {
     display: none;
     flex-wrap: wrap;
     gap: 6px;
-    padding: 8px 10px;
+    padding: 9px 11px;
     background: var(--blue-soft);
     border: 1px solid var(--blue-border);
     border-radius: 14px;
     margin-bottom: 10px;
     align-items: center;
   }
-  .editor-file-bar.visible { display: flex; }
 
-  /* Конструктор аккаунтов, почт и браузеров — ТОЛЬКО во вкладке «Карта» */
-  .vault-bar {
+  .editor-file-bar.visible {
+    display: flex;
+  }
+
+  /* Бесконечное поле для вкладки Карта */
+  .map-board-wrap {
     display: none;
     flex-direction: column;
+    flex: 1;
+    min-height: 440px;
+    margin-bottom: 8px;
+  }
+
+  .map-board-wrap.visible {
+    display: flex;
+  }
+
+  .map-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
-    padding: 11px;
-    background: var(--green-soft);
+    margin-bottom: 8px;
+  }
+
+  .map-viewport {
+    flex: 1;
+    width: 100%;
+    min-height: 400px;
+    overflow: auto;
     border: 1px solid var(--green-border);
     border-radius: 16px;
-    margin-bottom: 12px;
+    background-color: #fbfefc;
+    background-image: radial-gradient(#bfe6ce 1px, transparent 1px);
+    background-size: 20px 20px;
+    position: relative;
   }
-  .vault-bar.visible { display: flex; }
 
-  .vault-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
+  .map-space {
+    position: relative;
+    width: 2400px;
+    height: 2400px;
   }
-  @media (max-width: 520px) { .vault-grid { grid-template-columns: 1fr; } }
 
-  .vault-in {
-    width: 100%;
-    padding: 7px 10px;
-    border-radius: 10px;
-    border: 1px solid #bfe6ce;
+  .map-node {
+    position: absolute;
+    width: 245px;
+    min-height: 115px;
     background: #ffffff;
+    border: 1.5px solid #9ae6b4;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(27, 94, 54, 0.09);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .map-node-head {
+    background: var(--green-soft);
+    border-bottom: 1px solid var(--green-border);
+    padding: 6px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .map-node-head:active {
+    cursor: grabbing;
+  }
+
+  .map-node-title {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green-ink);
+    outline: none;
+    background: transparent;
+    border: none;
+    min-width: 40px;
+  }
+
+  .map-node-btns {
+    display: flex;
+    gap: 3px;
+  }
+
+  .map-node-btn {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #c6eed5;
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--green-ink);
+    cursor: pointer;
+    padding: 1px 5px;
+  }
+
+  .map-node-btn:hover {
+    background: #ffffff;
+  }
+
+  .map-node-body {
+    flex: 1;
+    padding: 9px 10px;
     font-size: 13px;
+    line-height: 1.42;
     color: var(--ink);
     outline: none;
+    word-break: break-word;
+    user-select: text;
+    -webkit-user-select: text;
+    min-height: 75px;
   }
-  .vault-in:focus { border-color: #1b5e36; }
 
-  /* Лента сообщений */
+  .map-node-body:empty:before {
+    content: attr(data-placeholder);
+    color: #9b92b0;
+  }
+
   .chat-feed {
     flex: 1;
     display: flex;
@@ -405,6 +526,10 @@
     gap: 9px;
     min-height: 200px;
     margin-bottom: 10px;
+  }
+
+  .chat-feed.hidden {
+    display: none;
   }
 
   .empty-state {
@@ -423,9 +548,15 @@
     position: relative;
     transition: 0.15s;
   }
+
   .msg-bubble.dragging {
     opacity: 0.45;
     border: 1.5px dashed #6b4ce6;
+  }
+
+  .msg-bubble.dup-highlight {
+    border: 1.5px solid #f59e0b;
+    background: #fffbeb;
   }
 
   .msg-top {
@@ -453,11 +584,15 @@
     background: #f6f4fe;
     user-select: none;
   }
+
   .drag-handle:hover {
     background: var(--lav-act);
     color: var(--ink);
   }
-  .drag-handle:active { cursor: grabbing; }
+
+  .drag-handle:active {
+    cursor: grabbing;
+  }
 
   .badge {
     font-size: 11px;
@@ -469,10 +604,12 @@
     background: #f4f2fe;
     color: var(--ink);
   }
+
   .badge.b-idea { background: #f8f2fe; border-color: #e6d6f7; }
   .badge.b-pay  { background: var(--yellow-soft); border-color: var(--yellow-border); color: #7a4f08; }
   .badge.b-map  { background: var(--green-soft); border-color: var(--green-border); color: var(--green-ink); }
   .badge.b-dt   { background: var(--lav); border-color: var(--lav-border); }
+  .badge.b-dup  { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
 
   .msg-controls {
     display: flex;
@@ -491,7 +628,11 @@
     padding: 3px 6px;
     border-radius: 6px;
   }
-  .msg-act:hover { background: var(--lav); color: var(--ink); }
+
+  .msg-act:hover {
+    background: var(--lav);
+    color: var(--ink);
+  }
 
   .msg-body {
     font-size: 15px;
@@ -505,50 +646,22 @@
     user-select: text;
     -webkit-user-select: text;
   }
+
   .msg-body:focus {
     background: #fcfbff;
     box-shadow: inset 0 0 0 1px #d5cef7;
   }
+
   .msg-body mark {
     background: #fef08a;
     color: var(--ink);
     padding: 0 3px;
     border-radius: 4px;
   }
-  .msg-body a { color: #5b3cc4; text-decoration: underline; }
 
-  .vault-card {
-    background: #f9fefb;
-    border: 1px solid var(--green-border);
-    border-radius: 12px;
-    padding: 8px 10px;
-    margin-bottom: 6px;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 5px;
-    font-size: 13px;
-  }
-  @media (max-width: 520px) { .vault-card { grid-template-columns: 1fr; } }
-  .vault-field {
-    background: #ffffff;
-    border: 1px solid #e2f3e8;
-    border-radius: 8px;
-    padding: 4px 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-  .vault-field span {
-    color: var(--ink-muted);
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .vault-field b {
-    font-weight: 600;
-    color: var(--ink);
-    word-break: break-all;
-    user-select: all;
+  .msg-body a {
+    color: #5b3cc4;
+    text-decoration: underline;
   }
 
   .msg-time {
@@ -558,7 +671,6 @@
     margin-top: 4px;
   }
 
-  /* Нижнее окно ввода */
   .composer-wrap {
     position: sticky;
     bottom: 6px;
@@ -569,6 +681,10 @@
     padding: 9px 10px;
     box-shadow: 0 6px 24px rgba(43, 18, 76, 0.08);
     z-index: 20;
+  }
+
+  .composer-wrap.hidden {
+    display: none;
   }
 
   .composer-input {
@@ -584,6 +700,7 @@
     padding: 2px 4px 7px;
     word-break: break-word;
   }
+
   .composer-input:empty:before {
     content: attr(data-placeholder);
     color: #9b92b0;
@@ -617,7 +734,10 @@
     box-shadow: 0 3px 10px rgba(43, 18, 76, 0.08);
     transition: 0.15s;
   }
-  .send-btn:hover { background: #dfd8fb; }
+
+  .send-btn:hover {
+    background: #dfd8fb;
+  }
 
   #ocrSt {
     font-size: 12px;
@@ -627,7 +747,7 @@
     text-align: center;
   }
 
-  /* Встроенный Холст */
+  /* Встроенный Холст (только редактирование, выделение и кнопка Копировать) */
   .canvas-pane {
     display: flex;
     flex-direction: column;
@@ -636,7 +756,9 @@
   }
 
   @media (max-width: 767px) {
-    .canvas-pane { display: none; }
+    .canvas-pane {
+      display: none;
+    }
     .app-shell.mobile-canvas-open .work-grid > .sidebar-col,
     .app-shell.mobile-canvas-open .work-grid > .center-col {
       display: none;
@@ -686,11 +808,15 @@
     overflow-y: auto;
     background: #fcfbff;
     word-break: break-word;
+    user-select: text;
+    -webkit-user-select: text;
   }
+
   .canvas-editor:empty:before {
     content: attr(data-placeholder);
     color: #9b92b0;
   }
+
   .canvas-editor mark {
     background: #fef08a;
     padding: 0 3px;
@@ -716,6 +842,7 @@
     padding: 16px;
     z-index: 100;
   }
+
   .mod {
     background: #ffffff;
     border: 1px solid #d5cef7;
@@ -725,8 +852,19 @@
     max-width: 380px;
     box-shadow: 0 12px 32px rgba(43, 18, 76, 0.16);
   }
-  .mod h3 { margin: 0 0 8px; font-size: 17px; }
-  .mod p { margin: 0 0 10px; font-size: 13px; color: var(--ink-muted); line-height: 1.4; }
+
+  .mod h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+  }
+
+  .mod p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
   .mod input, .mod select {
     width: 100%;
     padding: 10px 12px;
@@ -738,7 +876,12 @@
     outline: none;
     background: #ffffff;
   }
-  .mbtns { display: flex; gap: 8px; }
+
+  .mbtns {
+    display: flex;
+    gap: 8px;
+  }
+
   .mbtns button {
     flex: 1;
     padding: 10px;
@@ -750,7 +893,10 @@
     background: var(--lav);
     color: var(--ink);
   }
-  .mbtns button.sec { background: #f8f7fc; }
+
+  .mbtns button.sec {
+    background: #f8f7fc;
+  }
 
   .toast {
     position: fixed;
@@ -769,7 +915,10 @@
     transition: 0.2s;
     z-index: 200;
   }
-  .toast.show { opacity: 1; }
+
+  .toast.show {
+    opacity: 1;
+  }
 </style>
 </head>
 <body>
@@ -798,7 +947,6 @@
         <div class="section-tools">
           <button class="pill-btn" onclick="toggleStructure()">Структура</button>
           <button class="pill-btn" onclick="copyTabText()">Копировать</button>
-          <button class="pill-btn" onclick="exportTabToWord()" title="Скачать записи вкладки в Word">В Word</button>
           <button class="pill-btn active-lav" onclick="toggleCanvas()">Холст</button>
         </div>
       </div>
@@ -813,32 +961,29 @@
         <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()" title="Тег / заголовок">#</button>
       </div>
 
+      <!-- Панель вкладки «Редактор»: только загрузка Блокнота и Word, поиск/удаление дублей и скачивание в Word -->
       <div class="editor-file-bar" id="editorFileBar">
-        <span style="font-size:12px;font-weight:700;color:#1e40af;margin-right:4px">Файлы и Word:</span>
-        <button class="pill-btn" onclick="document.getElementById('docFileIn').click()">Загрузить текст (.txt/.html/.md)</button>
-        <button class="pill-btn" onclick="exportBackupJson()">Скачать резервную копию (.json)</button>
-        <button class="pill-btn" onclick="document.getElementById('backupFileIn').click()">Восстановить копию</button>
-        <button class="pill-btn" onclick="exportTabToWord()">Скачать в Word (.doc)</button>
-        <input type="file" id="docFileIn" accept=".txt,.md,.html,.csv,.json" style="display:none" onchange="importTextDocument(this.files[0])">
-        <input type="file" id="backupFileIn" accept=".json" style="display:none" onchange="importBackupJson(this.files[0])">
+        <button class="pill-btn" onclick="document.getElementById('docFileIn').click()">Загрузить Блокнот / Word</button>
+        <button class="pill-btn" onclick="checkDuplicates()">Найти дубли</button>
+        <button class="pill-btn" onclick="removeDuplicates()">Удалить дубли</button>
+        <button class="pill-btn" onclick="exportEditorToWord()">Скачать в Word (.doc)</button>
+        <input type="file" id="docFileIn" accept=".txt,.doc,.docx" multiple style="display:none" onchange="importNotepadOrWordFiles(this.files)">
       </div>
 
-      <div class="vault-bar" id="vaultBar">
-        <div style="font-size:12px;font-weight:700;color:var(--green-ink)">Добавить запись: сервис, почта, браузер, логин или заметка</div>
-        <div class="vault-grid">
-          <input type="text" class="vault-in" id="vService" placeholder="Сервис / Сайт (напр. Google, GitHub)">
-          <input type="text" class="vault-in" id="vBrowser" placeholder="Браузер / Профиль (напр. Brave, Chrome 2)">
-          <input type="text" class="vault-in" id="vEmail" placeholder="Почта / Логин">
-          <input type="text" class="vault-in" id="vNote" placeholder="Пароль-подсказка / Привязка / Заметка">
+      <!-- Бесконечное поле для вкладки «Карта» -->
+      <div class="map-board-wrap" id="mapBoardWrap">
+        <div class="map-toolbar">
+          <button class="pill-btn green-btn" onclick="createMapNode()">+ Создать поле</button>
+          <span style="font-size:12px;color:var(--ink-muted)">Тяните за верхнюю шапку карточки, чтобы расставлять поля как угодно</span>
         </div>
-        <div style="display:flex;justify-content:flex-end">
-          <button class="send-btn" style="background:#dcfce7;border-color:#86efac;color:var(--green-ink)" onclick="addVaultItem()">Сохранить в Карту</button>
+        <div class="map-viewport" id="mapViewport">
+          <div class="map-space" id="mapSpace"></div>
         </div>
       </div>
 
       <div class="chat-feed" id="chatFeed"></div>
 
-      <div class="composer-wrap">
+      <div class="composer-wrap" id="composerWrap">
         <div id="composer" class="composer-input" contenteditable="true" data-placeholder="Напишите сообщение или вставьте скриншот (Ctrl+V)..." onkeydown="handleComposerKey(event)"></div>
         <div id="ocrSt">Распознавание текста со скриншота...</div>
         <div class="composer-footer">
@@ -852,13 +997,12 @@
       </div>
     </main>
 
+    <!-- Холст: только свободное редактирование, выделение и кнопка Копировать -->
     <section class="canvas-pane" id="canvasPane">
       <div class="canvas-head">
         <strong style="font-size:16px">Холст</strong>
         <div style="display:flex;gap:5px;flex-wrap:wrap">
           <button class="pill-btn" onclick="copyCanvas()">Копировать</button>
-          <button class="pill-btn" onclick="exportCanvasToWord()">Скачать в Word</button>
-          <button class="pill-btn" onclick="clearCanvas()">Очистить</button>
           <button class="pill-btn active-lav" onclick="toggleCanvas()">Закрыть</button>
         </div>
       </div>
@@ -875,7 +1019,7 @@
         <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()">#</button>
       </div>
 
-      <div id="canvasEditor" class="canvas-editor" contenteditable="true" data-placeholder="Свободное пространство для больших планов, текстов и собранных идей..." oninput="saveCanvas()"></div>
+      <div id="canvasEditor" class="canvas-editor" contenteditable="true" data-placeholder="Свободное пространство для работы с текстом: печатайте, выделяйте, редактируйте и копируйте..." oninput="saveCanvas()"></div>
 
       <div class="canvas-foot">
         <span id="canvasStatus">Сохранено</span>
@@ -935,13 +1079,12 @@
 
 <div class="mbg" id="cloudModal">
   <div class="mod">
-    <h3>Облачная синхронизация</h3>
-    <p>Укажите URL вашей базы Firebase Realtime Database (заканчивается на <b>.firebaseio.com</b>) и ключ комнаты, чтобы записи и вкладки синхронизировались между телефоном и ПК.</p>
-    <input type="url" id="fbUrlIn" placeholder="https://your-project-default-rtdb.firebaseio.com">
-    <input type="text" id="fbKeyIn" placeholder="Секретное имя (например: my-diary-1)">
+    <h3>Облако (GitHub Token)</h3>
+    <p>Вставьте токен из GitHub Secrets (с правом <b>gist</b>). Чтобы удалить токен и отключить облако, введите <b>0</b>.</p>
+    <input type="text" id="ghTokenIn" placeholder="ghp_... или 0 для удаления">
     <div class="mbtns">
-      <button class="sec" onclick="disconnectCloud()">Отключить</button>
-      <button onclick="saveCloudSettings()">Подключить</button>
+      <button class="sec" onclick="closeModal('cloudModal')">Отмена</button>
+      <button onclick="saveGithubToken()">Сохранить</button>
     </div>
   </div>
 </div>
@@ -949,12 +1092,14 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = 'antichaos_v5_data';
+const STORAGE_KEY = 'antichaos_v6_data';
+const GH_TOKEN_KEY = 'antichaos_gh_token';
+const GH_GIST_ID_KEY = 'antichaos_gh_gist_id';
 let memoryFallback = null;
 
 function readStorage() {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('antichaos_v4_data');
+    const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('antichaos_v5_data');
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return memoryFallback;
@@ -979,6 +1124,7 @@ const BASE_TABS = [
 let state = readStorage() || {
   customTabs: [],
   messages: [],
+  mapNodes: [],
   canvasTitle: '',
   canvasHtml: '',
   updatedAt: Date.now()
@@ -986,6 +1132,7 @@ let state = readStorage() || {
 
 if (!Array.isArray(state.customTabs)) state.customTabs = [];
 if (!Array.isArray(state.messages)) state.messages = [];
+if (!Array.isArray(state.mapNodes)) state.mapNodes = [];
 
 let activeTabId = 'chat';
 let editingTabId = null;
@@ -995,8 +1142,6 @@ let dateTargetId = null;
 let savedRange = null;
 let groupByCat = false;
 let toastTimer = null;
-
-let cloudCfg = JSON.parse(localStorage.getItem('antichaos_cloud_cfg') || 'null');
 
 function showToast(text) {
   const el = document.getElementById('toast');
@@ -1009,8 +1154,8 @@ function showToast(text) {
 function persist(pushToCloud = true) {
   state.updatedAt = Date.now();
   writeStorage(state);
-  if (pushToCloud && cloudCfg && cloudCfg.url && navigator.onLine) {
-    syncPush();
+  if (pushToCloud && getGhToken() && navigator.onLine) {
+    syncGithubPush();
   }
 }
 
@@ -1027,7 +1172,6 @@ function detectCategory(plain) {
   const s = plain.toLowerCase();
   if (/купить|оплат|заказат|продлит|карт|руб|счет|хостинг|домен/.test(s)) return 'pay';
   if (/идея|сделат|создат|пост|видео|книг|канал|бот|стол|курс|реклам/.test(s)) return 'idea';
-  if (/почт|парол|логин|аккаунт|браузер|гугл|google|яндекс/.test(s)) return 'map';
   return 'chat';
 }
 
@@ -1061,20 +1205,165 @@ function renderTabs() {
   document.getElementById('secTitle').textContent = cur.name;
 
   const fileBar = document.getElementById('editorFileBar');
-  if (activeTabId === 'edit') fileBar.classList.add('visible');
-  else fileBar.classList.remove('visible');
+  const mapWrap = document.getElementById('mapBoardWrap');
+  const feed = document.getElementById('chatFeed');
+  const compWrap = document.getElementById('composerWrap');
 
-  const vaultBar = document.getElementById('vaultBar');
-  if (activeTabId === 'map') vaultBar.classList.add('visible');
-  else vaultBar.classList.remove('visible');
+  if (activeTabId === 'edit') {
+    fileBar.classList.add('visible');
+  } else {
+    fileBar.classList.remove('visible');
+  }
+
+  if (activeTabId === 'map') {
+    mapWrap.classList.add('visible');
+    feed.classList.add('hidden');
+    compWrap.classList.add('hidden');
+    renderMapBoard();
+  } else {
+    mapWrap.classList.remove('visible');
+    feed.classList.remove('hidden');
+    compWrap.classList.remove('hidden');
+  }
 }
 
 function selectTab(id) {
   activeTabId = id;
   renderTabs();
-  renderFeed();
+  if (id !== 'map') {
+    renderFeed();
+  }
 }
 
+/* Бесконечное поле и карточки в разделе Карта */
+let activeDragNode = null;
+let dragStartMouseX = 0;
+let dragStartMouseY = 0;
+let dragStartNodeX = 0;
+let dragStartNodeY = 0;
+
+function createMapNode() {
+  const vp = document.getElementById('mapViewport');
+  const offset = (state.mapNodes.length % 8) * 24;
+  const x = (vp ? vp.scrollLeft : 0) + 28 + offset;
+  const y = (vp ? vp.scrollTop : 0) + 28 + offset;
+
+  const node = {
+    id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    title: 'Поле ' + (state.mapNodes.length + 1),
+    html: '',
+    x: x,
+    y: y
+  };
+
+  state.mapNodes.push(node);
+  persist();
+  renderMapBoard();
+  showToast('Новое поле создано');
+}
+
+function renderMapBoard() {
+  const space = document.getElementById('mapSpace');
+  const q = document.getElementById('searchIn').value.trim().toLowerCase();
+
+  let nodes = state.mapNodes;
+  if (q) {
+    nodes = nodes.filter(n =>
+      (n.title || '').toLowerCase().includes(q) ||
+      (n.html || '').replace(/<[^>]+>/g, ' ').toLowerCase().includes(q)
+    );
+  }
+
+  space.innerHTML = nodes.map(n => `
+    <div class="map-node" id="mnode_${n.id}" style="left:${n.x}px; top:${n.y}px;">
+      <div class="map-node-head" onpointerdown="startNodeDrag(event, '${n.id}')">
+        <input class="map-node-title"
+               value="${escapeHtml(n.title || '')}"
+               placeholder="Заголовок..."
+               onpointerdown="event.stopPropagation()"
+               oninput="updateMapNodeTitle('${n.id}', this.value)">
+        <div class="map-node-btns" onpointerdown="event.stopPropagation()">
+          <button class="map-node-btn" title="Копировать" onclick="copyMapNode('${n.id}')">Копи</button>
+          <button class="map-node-btn" title="Удалить поле" onclick="deleteMapNode('${n.id}')">×</button>
+        </div>
+      </div>
+      <div class="map-node-body"
+           contenteditable="true"
+           data-placeholder="Почта, логин, браузер, пароль-подсказка или заметка..."
+           onblur="updateMapNodeBody('${n.id}', this)">${n.html || ''}</div>
+    </div>
+  `).join('');
+}
+
+function updateMapNodeTitle(id, val) {
+  const n = state.mapNodes.find(x => x.id === id);
+  if (!n) return;
+  n.title = val;
+  persist();
+}
+
+function updateMapNodeBody(id, el) {
+  const n = state.mapNodes.find(x => x.id === id);
+  if (!n) return;
+  n.html = el.innerHTML;
+  persist();
+}
+
+function copyMapNode(id) {
+  const n = state.mapNodes.find(x => x.id === id);
+  if (!n) return;
+  const div = document.createElement('div');
+  div.innerHTML = n.html || '';
+  const txt = (n.title ? n.title + ':\n' : '') + div.innerText.trim();
+  copyToClipboard(txt, 'Поле скопировано');
+}
+
+function deleteMapNode(id) {
+  state.mapNodes = state.mapNodes.filter(x => x.id !== id);
+  persist();
+  renderMapBoard();
+  showToast('Поле удалено');
+}
+
+function startNodeDrag(e, id) {
+  const n = state.mapNodes.find(x => x.id === id);
+  const el = document.getElementById('mnode_' + id);
+  if (!n || !el) return;
+
+  activeDragNode = { n, el };
+  dragStartMouseX = e.clientX;
+  dragStartMouseY = e.clientY;
+  dragStartNodeX = n.x;
+  dragStartNodeY = n.y;
+  el.style.zIndex = 50;
+
+  window.addEventListener('pointermove', onNodeDragMove);
+  window.addEventListener('pointerup', onNodeDragEnd);
+}
+
+function onNodeDragMove(e) {
+  if (!activeDragNode) return;
+  const dx = e.clientX - dragStartMouseX;
+  const dy = e.clientY - dragStartMouseY;
+  const nx = Math.max(0, Math.min(2140, dragStartNodeX + dx));
+  const ny = Math.max(0, Math.min(2260, dragStartNodeY + dy));
+
+  activeDragNode.n.x = nx;
+  activeDragNode.n.y = ny;
+  activeDragNode.el.style.left = nx + 'px';
+  activeDragNode.el.style.top = ny + 'px';
+}
+
+function onNodeDragEnd() {
+  if (!activeDragNode) return;
+  activeDragNode.el.style.zIndex = 1;
+  activeDragNode = null;
+  window.removeEventListener('pointermove', onNodeDragMove);
+  window.removeEventListener('pointerup', onNodeDragEnd);
+  persist();
+}
+
+/* Перетаскивание сообщений на вкладки */
 function onMsgDragStart(e, id) {
   draggedMsgId = id;
   e.dataTransfer.setData('text/plain', id);
@@ -1110,8 +1399,26 @@ function handleTabDrop(e, el, targetTabId) {
 function moveMessageToTab(msgId, targetTabId) {
   const m = state.messages.find(x => x.id === msgId);
   if (!m) return;
+
+  if (targetTabId === 'map') {
+    const vp = document.getElementById('mapViewport');
+    const offset = (state.mapNodes.length % 8) * 24;
+    state.mapNodes.push({
+      id: 'n_' + Date.now(),
+      title: 'Из чата',
+      html: m.html,
+      x: (vp ? vp.scrollLeft : 0) + 30 + offset,
+      y: (vp ? vp.scrollTop : 0) + 30 + offset
+    });
+    state.messages = state.messages.filter(x => x.id !== msgId);
+    persist();
+    renderFeed();
+    showToast('Перенесено как поле в Карту');
+    return;
+  }
+
   m.tabId = targetTabId;
-  if (['chat', 'idea', 'pay', 'map', 'edit', 'arc'].includes(targetTabId)) {
+  if (['chat', 'idea', 'pay', 'edit', 'arc'].includes(targetTabId)) {
     m.cat = targetTabId;
   }
   const tabObj = getAllTabs().find(t => t.id === targetTabId);
@@ -1135,6 +1442,7 @@ function confirmMoveModal() {
   }
 }
 
+/* Вкладки */
 function openTabModal(editId = null) {
   editingTabId = editId;
   const modal = document.getElementById('tabModal');
@@ -1183,6 +1491,7 @@ function deleteTab(id) {
   showToast('Вкладка удалена');
 }
 
+/* Отправка сообщений */
 function handleComposerKey(e) {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
@@ -1207,6 +1516,7 @@ function sendMessage(forcedPlain = null) {
     html: html,
     plain: plain,
     date: '',
+    dup: false,
     time: timeStr
   };
 
@@ -1220,50 +1530,19 @@ function sendMessage(forcedPlain = null) {
   }
 }
 
-function addVaultItem() {
-  const service = document.getElementById('vService').value.trim();
-  const browser = document.getElementById('vBrowser').value.trim();
-  const email = document.getElementById('vEmail').value.trim();
-  const note = document.getElementById('vNote').value.trim();
-
-  if (!service && !browser && !email && !note) {
-    showToast('Заполните хотя бы одно поле');
+function renderFeed() {
+  if (activeTabId === 'map') {
+    renderMapBoard();
     return;
   }
 
-  const now = new Date();
-  const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  const plain = [service, browser, email, note].filter(Boolean).join(' | ');
-
-  const msg = {
-    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    tabId: 'map',
-    cat: 'map',
-    vault: { service, browser, email, note },
-    html: escapeHtml(plain),
-    plain: plain,
-    date: '',
-    time: timeStr
-  };
-
-  state.messages.push(msg);
-  document.getElementById('vService').value = '';
-  document.getElementById('vBrowser').value = '';
-  document.getElementById('vEmail').value = '';
-  document.getElementById('vNote').value = '';
-  persist();
-  renderFeed();
-  showToast('Запись добавлена в Карту');
-}
-
-function renderFeed() {
   const feed = document.getElementById('chatFeed');
   const q = document.getElementById('searchIn').value.trim().toLowerCase();
 
   let list = state.messages.filter(m => {
     if (q && !(m.plain || '').toLowerCase().includes(q)) return false;
     if (activeTabId === 'chat') return m.tabId === 'chat';
-    if (['idea', 'pay', 'map', 'edit', 'arc'].includes(activeTabId)) {
+    if (['idea', 'pay', 'edit', 'arc'].includes(activeTabId)) {
       return m.tabId === activeTabId || (m.tabId === 'chat' && m.cat === activeTabId);
     }
     return m.tabId === activeTabId;
@@ -1276,7 +1555,7 @@ function renderFeed() {
   }
 
   if (groupByCat) {
-    const order = ['pay', 'idea', 'map', 'chat'];
+    const order = ['pay', 'idea', 'chat'];
     list = [...list].sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat));
   }
 
@@ -1284,7 +1563,6 @@ function renderFeed() {
     chat: { name: 'Чат', cls: '' },
     idea: { name: 'Идея', cls: 'b-idea' },
     pay:  { name: 'Оплата', cls: 'b-pay' },
-    map:  { name: 'Карта', cls: 'b-map' },
     edit: { name: 'Редактор', cls: '' },
     arc:  { name: 'Архив', cls: '' }
   };
@@ -1294,23 +1572,16 @@ function renderFeed() {
     const dateBadge = m.date
       ? `<span class="badge b-dt" onclick="openDateModal('${m.id}')">${escapeHtml(m.date)}</span>`
       : (m.cat === 'pay' ? `<span class="badge b-dt" onclick="openDateModal('${m.id}')">+ дата</span>` : '');
-
-    const vaultBlock = m.vault
-      ? `<div class="vault-card">
-           ${m.vault.service ? `<div class="vault-field"><span>Сервис:</span><b>${escapeHtml(m.vault.service)}</b></div>` : ''}
-           ${m.vault.browser ? `<div class="vault-field"><span>Браузер:</span><b>${escapeHtml(m.vault.browser)}</b></div>` : ''}
-           ${m.vault.email   ? `<div class="vault-field"><span>Почта/Логин:</span><b>${escapeHtml(m.vault.email)}</b></div>` : ''}
-           ${m.vault.note    ? `<div class="vault-field"><span>Заметка:</span><b>${escapeHtml(m.vault.note)}</b></div>` : ''}
-         </div>`
-      : '';
+    const dupBadge = m.dup ? `<span class="badge b-dup">Дубль</span>` : '';
 
     return `
-      <div class="msg-bubble">
+      <div class="msg-bubble ${m.dup ? 'dup-highlight' : ''}">
         <div class="msg-top">
           <div class="msg-badges">
             <span class="drag-handle" draggable="true" ondragstart="onMsgDragStart(event, '${m.id}')" ondragend="onMsgDragEnd()" title="Перетащите на любую вкладку">⋮⋮</span>
             <span class="badge ${cInfo.cls}" onclick="cycleCat('${m.id}')" title="Сменить метку">${cInfo.name}</span>
             ${dateBadge}
+            ${dupBadge}
           </div>
           <div class="msg-controls">
             <button class="msg-act" onclick="openMoveModal('${m.id}')" title="Перенести в другую вкладку">Перенести</button>
@@ -1319,8 +1590,7 @@ function renderFeed() {
             <button class="msg-act" onclick="deleteMsg('${m.id}')" title="Удалить">×</button>
           </div>
         </div>
-        ${vaultBlock}
-        <div class="msg-body" contenteditable="true" onblur="updateMsgBody('${m.id}', this)">${m.vault ? (m.vault.extraHtml || '') : m.html}</div>
+        <div class="msg-body" contenteditable="true" onblur="updateMsgBody('${m.id}', this)">${m.html}</div>
         <div class="msg-time">${escapeHtml(m.time || '')}</div>
       </div>
     `;
@@ -1330,13 +1600,9 @@ function renderFeed() {
 function updateMsgBody(id, el) {
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
-  if (m.vault) {
-    m.vault.extraHtml = el.innerHTML;
-    m.plain = [m.vault.service, m.vault.browser, m.vault.email, m.vault.note, el.innerText.trim()].filter(Boolean).join(' | ');
-  } else {
-    m.html = el.innerHTML;
-    m.plain = el.innerText.trim();
-  }
+  m.html = el.innerHTML;
+  m.plain = el.innerText.trim();
+  m.dup = false;
   persist();
 }
 
@@ -1347,7 +1613,7 @@ function copySingleMsg(id) {
 }
 
 function cycleCat(id) {
-  const order = ['chat', 'idea', 'pay', 'map'];
+  const order = ['chat', 'idea', 'pay'];
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
   const idx = order.indexOf(m.cat);
@@ -1368,6 +1634,7 @@ function toggleStructure() {
   showToast(groupByCat ? 'Группировка по категориям' : 'Хронологический порядок');
 }
 
+/* Форматирование текста */
 function applyFmt(cmd) {
   document.execCommand(cmd, false, null);
 }
@@ -1411,6 +1678,7 @@ function confirmLink() {
   document.execCommand('createLink', false, url);
 }
 
+/* Дата оплаты */
 function openDateModal(id) {
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
@@ -1431,6 +1699,7 @@ function saveDate(apply) {
   renderFeed();
 }
 
+/* Распознавание скриншотов (OCR) */
 async function readImg(file) {
   if (!file) return;
   const st = document.getElementById('ocrSt');
@@ -1465,6 +1734,7 @@ document.addEventListener('paste', e => {
   }
 });
 
+/* Голосовой ввод */
 let recognition = null;
 let isRecording = false;
 
@@ -1502,6 +1772,7 @@ function toggleVoice() {
   recognition.start();
 }
 
+/* Холст */
 function toggleCanvas() {
   const shell = document.getElementById('appShell');
   if (window.innerWidth >= 768) {
@@ -1516,8 +1787,7 @@ function sendToCanvas(id) {
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
   const ed = document.getElementById('canvasEditor');
-  const content = m.vault ? escapeHtml(m.plain) : m.html;
-  ed.innerHTML += (ed.innerHTML ? '<br><br>' : '') + content;
+  ed.innerHTML += (ed.innerHTML ? '<br><br>' : '') + m.html;
   saveCanvas();
 
   const shell = document.getElementById('appShell');
@@ -1545,132 +1815,145 @@ function copyCanvas() {
   copyToClipboard((title ? title + '\n\n' : '') + body, 'Текст Холста скопирован');
 }
 
-function clearCanvas() {
-  document.getElementById('canvasTitle').value = '';
-  document.getElementById('canvasEditor').innerHTML = '';
-  saveCanvas();
-  showToast('Холст очищен');
+/* Вкладка Редактор: загрузка Блокнота и Word, поиск/удаление дублей, скачивание в Word */
+function importNotepadOrWordFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  Array.from(fileList).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const raw = e.target.result || '';
+      const cleanText = raw.replace(/<style[\s\S]*?<\/style>/gi, '')
+                           .replace(/<[^>]+>/g, '\n')
+                           .replace(/\r/g, '')
+                           .split('\n')
+                           .map(line => line.trim())
+                           .filter(Boolean);
+
+      if (!cleanText.length) {
+        showToast('Файл пуст или не содержит читаемого текста');
+        return;
+      }
+
+      const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      cleanText.forEach(line => {
+        state.messages.push({
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          tabId: 'edit',
+          cat: 'edit',
+          html: escapeHtml(line),
+          plain: line,
+          date: '',
+          dup: false,
+          time: now
+        });
+      });
+
+      persist();
+      renderFeed();
+      showToast('Загружено строк: ' + cleanText.length);
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById('docFileIn').value = '';
 }
 
-function downloadWordDoc(filename, title, htmlBody) {
+function checkDuplicates() {
+  const edItems = state.messages.filter(m => m.tabId === 'edit');
+  const seen = new Set();
+  let dupCount = 0;
+
+  edItems.forEach(m => {
+    const norm = (m.plain || '').trim().toLowerCase();
+    if (!norm) return;
+    if (seen.has(norm)) {
+      m.dup = true;
+      dupCount++;
+    } else {
+      m.dup = false;
+      seen.add(norm);
+    }
+  });
+
+  persist();
+  renderFeed();
+  showToast(dupCount ? 'Найдено дублей: ' + dupCount : 'Дубликатов не найдено');
+}
+
+function removeDuplicates() {
+  const seen = new Set();
+  let removed = 0;
+
+  state.messages = state.messages.filter(m => {
+    if (m.tabId !== 'edit') return true;
+    const norm = (m.plain || '').trim().toLowerCase();
+    if (!norm) return false;
+    if (seen.has(norm)) {
+      removed++;
+      return false;
+    }
+    seen.add(norm);
+    m.dup = false;
+    return true;
+  });
+
+  persist();
+  renderFeed();
+  showToast(removed ? 'Удалено дублей: ' + removed : 'Дубликатов для удаления нет');
+}
+
+function exportEditorToWord() {
+  const edItems = state.messages.filter(m => m.tabId === 'edit');
+  if (!edItems.length) {
+    showToast('В Редакторе пока нет текста');
+    return;
+  }
+  const htmlBody = edItems.map(m => `<p>${m.html}</p>`).join('');
   const fullHtml = `
     <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-    <head><meta charset='utf-8'><title>${escapeHtml(title)}</title>
-    <style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5;} h1{font-size:16pt;color:#2b124c;} p{margin:0 0 10pt;}</style>
-    </head><body>
-    <h1>${escapeHtml(title)}</h1>
-    ${htmlBody}
-    </body></html>`;
+    <head><meta charset='utf-8'><title>Редактор</title>
+    <style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5;} p{margin:0 0 8pt;}</style>
+    </head><body>${htmlBody}</body></html>`;
   const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = filename + '.doc';
+  a.download = 'Редактор_' + new Date().toISOString().slice(0, 10) + '.doc';
   a.click();
   URL.revokeObjectURL(a.href);
   showToast('Файл Word скачан');
 }
 
-function exportTabToWord() {
-  const title = document.getElementById('secTitle').textContent;
-  const bubbles = Array.from(document.querySelectorAll('#chatFeed .msg-bubble'));
-  if (!bubbles.length) {
-    showToast('В этой вкладке пока нет записей');
-    return;
-  }
-  const htmlBody = bubbles.map(b => {
-    const v = b.querySelector('.vault-card');
-    const body = b.querySelector('.msg-body');
-    return `<p>${v ? v.innerText.replace(/\n/g, ' | ') + '<br>' : ''}${body ? body.innerHTML : ''}</p><hr>`;
-  }).join('');
-  downloadWordDoc(title.replace(/\s+/g, '_'), title, htmlBody);
-}
-
-function exportCanvasToWord() {
-  const title = document.getElementById('canvasTitle').value.trim() || 'Холст_заметки';
-  const body = document.getElementById('canvasEditor').innerHTML.trim();
-  if (!body) {
-    showToast('Холст пуст');
-    return;
-  }
-  downloadWordDoc(title.replace(/\s+/g, '_'), title, body);
-}
-
-function importTextDocument(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const content = e.target.result;
-    if (!content) return;
-    const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    const isHtml = file.name.endsWith('.html');
-    const plain = isHtml ? content.replace(/<[^>]+>/g, ' ').trim() : content.trim();
-    const html = isHtml ? content : escapeHtml(content).replace(/\n/g, '<br>');
-
-    state.messages.push({
-      id: 'm_' + Date.now(),
-      tabId: 'edit',
-      cat: 'edit',
-      html,
-      plain,
-      date: '',
-      time: now
-    });
-    persist();
-    renderFeed();
-    showToast('Документ загружен в Редактор');
-  };
-  reader.readAsText(file);
-  document.getElementById('docFileIn').value = '';
-}
-
-function exportBackupJson() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'antichaos-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  showToast('Резервная копия скачана');
-}
-
-function importBackupJson(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (parsed && Array.isArray(parsed.messages)) {
-        state = parsed;
-        if (!Array.isArray(state.customTabs)) state.customTabs = [];
-        persist();
-        initUI();
-        showToast('Резервная копия восстановлена');
-      } else {
-        showToast('Неверный формат резервной копии');
-      }
-    } catch (err) {
-      showToast('Ошибка чтения файла');
-    }
-  };
-  reader.readAsText(file);
-  document.getElementById('backupFileIn').value = '';
-}
-
 function copyTabText() {
+  if (activeTabId === 'map') {
+    if (!state.mapNodes.length) {
+      showToast('На Карте пока нет полей');
+      return;
+    }
+    const text = state.mapNodes.map(n => {
+      const d = document.createElement('div');
+      d.innerHTML = n.html || '';
+      return (n.title ? n.title + ':\n' : '') + d.innerText.trim();
+    }).join('\n\n');
+    copyToClipboard(text, 'Все поля Карты скопированы');
+    return;
+  }
+
   const bubbles = Array.from(document.querySelectorAll('#chatFeed .msg-bubble'));
   if (!bubbles.length) {
     showToast('В этой вкладке пока пусто');
     return;
   }
-  const text = bubbles.map(b => {
-    const v = b.querySelector('.vault-card');
-    const body = b.querySelector('.msg-body');
-    return [v ? v.innerText.replace(/\n+/g, ' ') : '', body ? body.innerText.trim() : ''].filter(Boolean).join('\n');
-  }).join('\n\n');
+  const text = bubbles.map(b => b.querySelector('.msg-body').innerText.trim()).join('\n\n');
   copyToClipboard(text, 'Записи вкладки скопированы');
 }
 
 function clearCurrentTab() {
+  if (activeTabId === 'map') {
+    state.mapNodes = [];
+    persist();
+    renderMapBoard();
+    showToast('Поле Карты очищено');
+    return;
+  }
   if (activeTabId === 'chat') {
     state.messages = state.messages.filter(m => m.tabId !== 'chat');
   } else {
@@ -1691,83 +1974,150 @@ function copyToClipboard(text, successMsg) {
   showToast(successMsg);
 }
 
+/* Облако через GitHub Token (Gist) */
+function getGhToken() {
+  return localStorage.getItem(GH_TOKEN_KEY) || '';
+}
+
 function openCloudModal() {
-  document.getElementById('fbUrlIn').value = cloudCfg?.url || '';
-  document.getElementById('fbKeyIn').value = cloudCfg?.key || 'antichaos-main';
+  document.getElementById('ghTokenIn').value = getGhToken();
   document.getElementById('cloudModal').style.display = 'flex';
 }
 
-function saveCloudSettings() {
-  const url = document.getElementById('fbUrlIn').value.trim().replace(/\/+$/, '');
-  const key = document.getElementById('fbKeyIn').value.trim() || 'antichaos-main';
-  if (!url) {
-    showToast('Укажите URL базы Firebase');
+function saveGithubToken() {
+  const val = document.getElementById('ghTokenIn').value.trim();
+  closeModal('cloudModal');
+
+  if (val === '0' || val === '') {
+    localStorage.removeItem(GH_TOKEN_KEY);
+    localStorage.removeItem(GH_GIST_ID_KEY);
+    updateCloudBadge('Локально');
+    showToast('Токен удалён, облако отключено');
     return;
   }
-  cloudCfg = { url, key };
-  localStorage.setItem('antichaos_cloud_cfg', JSON.stringify(cloudCfg));
-  closeModal('cloudModal');
-  updateCloudBadge('Синхронизация...');
-  syncPull().then(() => syncPush());
-}
 
-function disconnectCloud() {
-  cloudCfg = null;
-  localStorage.removeItem('antichaos_cloud_cfg');
-  closeModal('cloudModal');
-  updateCloudBadge('Локально');
-  showToast('Облако отключено');
+  localStorage.setItem(GH_TOKEN_KEY, val);
+  updateCloudBadge('Синхронизация...');
+  syncGithubPull().then(() => syncGithubPush());
 }
 
 function updateCloudBadge(txt) {
   document.getElementById('cloudTime').textContent = txt;
   const btn = document.getElementById('cloudBtn');
-  if (cloudCfg && cloudCfg.url) btn.classList.add('active-lav');
+  if (getGhToken()) btn.classList.add('active-lav');
   else btn.classList.remove('active-lav');
 }
 
-async function syncPush() {
-  if (!cloudCfg || !cloudCfg.url || !navigator.onLine) return;
+async function findOrCreateGist(token) {
+  let gistId = localStorage.getItem(GH_GIST_ID_KEY);
+  if (gistId) return gistId;
+
+  const res = await fetch('https://api.github.com/gists', {
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json'
+    }
+  });
+  if (!res.ok) throw new Error('Auth error');
+  const list = await res.json();
+  const found = list.find(g => g.files && g.files['antichaos_diary.json']);
+  if (found) {
+    localStorage.setItem(GH_GIST_ID_KEY, found.id);
+    return found.id;
+  }
+
+  const createRes = await fetch('https://api.github.com/gists', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      description: 'Antichaos Diary Sync',
+      public: false,
+      files: {
+        'antichaos_diary.json': {
+          content: JSON.stringify(state)
+        }
+      }
+    })
+  });
+  if (!createRes.ok) throw new Error('Create error');
+  const created = await createRes.json();
+  localStorage.setItem(GH_GIST_ID_KEY, created.id);
+  return created.id;
+}
+
+async function syncGithubPush() {
+  const token = getGhToken();
+  if (!token || !navigator.onLine) return;
   try {
-    const endpoint = `${cloudCfg.url}/rooms/${encodeURIComponent(cloudCfg.key)}.json`;
-    const res = await fetch(endpoint, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(state)
+    const gistId = await findOrCreateGist(token);
+    const res = await fetch('https://api.github.com/gists/' + gistId, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        files: {
+          'antichaos_diary.json': {
+            content: JSON.stringify(state)
+          }
+        }
+      })
     });
     if (res.ok) {
       const t = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       updateCloudBadge('Облако: ' + t);
+    } else {
+      updateCloudBadge('Ошибка токена');
     }
   } catch (e) {
-    updateCloudBadge('Офлайн');
+    updateCloudBadge('Ошибка облака');
   }
 }
 
-async function syncPull() {
-  if (!cloudCfg || !cloudCfg.url || !navigator.onLine) return;
+async function syncGithubPull() {
+  const token = getGhToken();
+  if (!token || !navigator.onLine) return;
   try {
-    const endpoint = `${cloudCfg.url}/rooms/${encodeURIComponent(cloudCfg.key)}.json`;
-    const res = await fetch(endpoint);
-    if (!res.ok) return;
-    const remote = await res.json();
-    if (remote && remote.updatedAt && remote.updatedAt > (state.updatedAt || 0)) {
-      state = remote;
-      if (!Array.isArray(state.customTabs)) state.customTabs = [];
-      if (!Array.isArray(state.messages)) state.messages = [];
-      writeStorage(state);
-      initUI();
+    const gistId = await findOrCreateGist(token);
+    const res = await fetch('https://api.github.com/gists/' + gistId, {
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json'
+      }
+    });
+    if (!res.ok) {
+      updateCloudBadge('Ошибка токена');
+      return;
+    }
+    const data = await res.json();
+    const raw = data.files && data.files['antichaos_diary.json'] && data.files['antichaos_diary.json'].content;
+    if (raw) {
+      const remote = JSON.parse(raw);
+      if (remote && remote.updatedAt && remote.updatedAt > (state.updatedAt || 0)) {
+        state = remote;
+        if (!Array.isArray(state.customTabs)) state.customTabs = [];
+        if (!Array.isArray(state.messages)) state.messages = [];
+        if (!Array.isArray(state.mapNodes)) state.mapNodes = [];
+        writeStorage(state);
+        initUI();
+      }
     }
     const t = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     updateCloudBadge('Облако: ' + t);
   } catch (e) {
-    updateCloudBadge('Офлайн');
+    updateCloudBadge('Ошибка облака');
   }
 }
 
 window.addEventListener('online', () => {
-  if (cloudCfg && cloudCfg.url) {
-    syncPull().then(() => syncPush());
+  if (getGhToken()) {
+    syncGithubPull().then(() => syncGithubPush());
   }
 });
 
@@ -1787,9 +2137,9 @@ function initUI() {
   updateCanvasStats();
   renderTabs();
   renderFeed();
-  if (cloudCfg && cloudCfg.url) {
+  if (getGhToken()) {
     updateCloudBadge('Облако подключено');
-    syncPull();
+    syncGithubPull();
   } else {
     updateCloudBadge('Локально');
   }
