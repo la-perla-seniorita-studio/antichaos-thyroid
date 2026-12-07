@@ -338,7 +338,7 @@ function applySplit(id){
       D.padTs[dest]=Date.now();moved++;
     }
   });
-  splitId=null;saveNow(false);rn();
+  splitId=null;saveNow(true);rn();
   if(moved)svSt.textContent='Разнесено фрагментов: '+moved;
 }
 
@@ -352,11 +352,11 @@ function makeStruct(raw){
 }
 function cleanStruct(){
   if(F==='chat'){if(!inp.innerText.trim())return;inp.innerText=makeStruct(inp.innerText);svSt.textContent='Текст очищен'}
-  else if(F==='ed'){if(!edBox.innerText.trim())return;edBox.innerText=makeStruct(edBox.innerText);saveNow(false)}
-  else{if(!pad.innerText.trim())return;pad.innerText=makeStruct(pad.innerText);saveNow(false)}
+  else if(F==='ed'){if(!edBox.innerText.trim())return;edBox.innerText=makeStruct(edBox.innerText);saveNow(true)}
+  else{if(!pad.innerText.trim())return;pad.innerText=makeStruct(pad.innerText);saveNow(true)}
 }
-
-let rec=null,recOn=false;
+let rec=null,recOn=false,vBase='';
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function resetVoiceBtns(){
   ['vChat','vPad'].forEach(id=>{const b=document.getElementById(id);if(b){b.classList.remove('rec');b.textContent='Голос'}});
 }
@@ -365,35 +365,71 @@ function killVoice(){
   resetVoiceBtns();
   if(rec){
     const r=rec;rec=null;
+    r.onresult=null;r.onerror=null;r.onend=null;
     try{r.stop()}catch(e){}
     try{r.abort()}catch(e){}
   }
 }
+function getVoiceBox(){return F==='chat'?inp:(F==='ed'?edBox:pad)}
 function toggleVoice(btn){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)return alert('Используйте микрофон на клавиатуре телефона.');
-  if(recOn){recOn=false;resetVoiceBtns();try{rec.stop()}catch(e){}return}
-  rec=new SR();rec.lang='ru-RU';rec.continuous=true;rec.interimResults=false;
-  recOn=true;btn.classList.add('rec');btn.textContent='Стоп';svSt.textContent='Слушаю...';
+  if(recOn){
+    recOn=false;
+    resetVoiceBtns();
+    try{rec&&rec.stop()}catch(e){}
+    return;
+  }
+  const box=getVoiceBox();
+  vBase=box.innerText.trim();
+  rec=new SR();
+  rec.lang='ru-RU';
+  rec.continuous=!isIOS;
+  rec.interimResults=isIOS;
+  recOn=true;
+  btn.classList.add('rec');
+  btn.textContent='Стоп';
+  svSt.textContent='Слушаю...';
   rec.onresult=e=>{
-    let said='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)said+=e.results[i][0].transcript}
-    said=said.trim();if(!said)return;
-    if(F==='chat'){inp.innerText=(inp.innerText?inp.innerText+' ':'')+said;cs=cs||'Голосом'}
-    else if(F==='ed'){edBox.innerText=(edBox.innerText?edBox.innerText+' ':'')+said;markDirty()}
-    else{pad.innerText=(pad.innerText?pad.innerText+' ':'')+said;markDirty()}
+    let fin='',intr='';
+    for(let i=0;i<e.results.length;i++){
+      const tr=e.results[i][0].transcript;
+      if(e.results[i].isFinal)fin+=tr;
+      else intr+=tr;
+    }
+    const cur=(fin||intr).trim();
+    if(!cur)return;
+    const b=getVoiceBox();
+    b.innerText=(vBase?vBase+' ':'')+cur;
+    if(F==='chat'){cs=cs||'Голосом'}
+    else{markDirty()}
+    if(fin){vBase=b.innerText.trim()}
   };
-  rec.onerror=()=>{recOn=false;resetVoiceBtns();svSt.textContent='Остановлено'};
-  rec.onend=()=>{if(recOn){try{rec.start()}catch(e){recOn=false;resetVoiceBtns()}}else{resetVoiceBtns();if(dirty)saveNow(false);else if(!svSt.classList.contains('warn'))svSt.textContent='Готово'}};
+  rec.onerror=ev=>{
+    if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){
+      recOn=false;resetVoiceBtns();svSt.textContent='Нет доступа к микрофону';
+    }
+  };
+  rec.onend=()=>{
+    if(recOn){
+      vBase=getVoiceBox().innerText.trim();
+      try{rec.start()}catch(e){recOn=false;resetVoiceBtns()}
+    }else{
+      resetVoiceBtns();
+      if(dirty)saveNow(true);
+      else if(!svSt.classList.contains('warn'))svSt.textContent='Готово';
+    }
+  };
   try{rec.start()}catch(e){recOn=false;resetVoiceBtns()}
 }
 const ST_LBL=['Живой','Висит','Удалить'];
-function addCard(){D.cards.push({id:Date.now()+Math.random(),ts:Date.now(),title:'Новый браузер / аккаунт',rows:[{name:'',note:'',st:0}]});saveNow(false);rn()}
+function addCard(){D.cards.push({id:Date.now()+Math.random(),ts:Date.now(),title:'Новый браузер / аккаунт',rows:[{name:'',note:'',st:0}]});saveNow(true);rn()}
 function delCard(id){if(!confirm('Удалить эту карточку?'))return;D.delIds.push(id);D.cards=D.cards.filter(c=>c.id!=id);saveNow(true);rn()}
 function updCardTitle(id,el){const c=D.cards.find(x=>x.id==id);if(!c)return;c.title=el.innerText.trim()||'Без названия';c.ts=Date.now();markDirty()}
-function addCardRow(id){const c=D.cards.find(x=>x.id==id);if(!c)return;c.rows.push({name:'',note:'',st:0});c.ts=Date.now();saveNow(false);rn()}
-function delCardRow(id,idx){const c=D.cards.find(x=>x.id==id);if(!c)return;c.rows.splice(idx,1);c.ts=Date.now();saveNow(false);rn()}
+function addCardRow(id){const c=D.cards.find(x=>x.id==id);if(!c)return;c.rows.push({name:'',note:'',st:0});c.ts=Date.now();saveNow(true);rn()}
+function delCardRow(id,idx){const c=D.cards.find(x=>x.id==id);if(!c)return;c.rows.splice(idx,1);c.ts=Date.now();saveNow(true);rn()}
 function updCardRow(id,idx,field,el){const c=D.cards.find(x=>x.id==id);if(!c||!c.rows[idx])return;c.rows[idx][field]=el.innerText.trim();c.ts=Date.now();markDirty()}
-function cycleCardSt(id,idx){const c=D.cards.find(x=>x.id==id);if(!c||!c.rows[idx])return;c.rows[idx].st=((c.rows[idx].st||0)+1)%3;c.ts=Date.now();saveNow(false);rn()}
+function cycleCardSt(id,idx){const c=D.cards.find(x=>x.id==id);if(!c||!c.rows[idx])return;c.rows[idx].st=((c.rows[idx].st||0)+1)%3;c.ts=Date.now();saveNow(true);rn()}
 function mergeData(rem){
   let changed=false;
   if(!rem)return false;
@@ -416,25 +452,26 @@ async function syncCloud(skipPull){
   document.getElementById('cldBtn').classList.add('on');
   try{
     const h={'Authorization':'token '+TOK,'Accept':'application/vnd.github+json'};
+    const nc='?t='+Date.now();
     if(!GID){
-      const r=await fetch(GH_API,{headers:h}),l=await r.json();
+      const r=await fetch(GH_API+nc,{headers:h,cache:'no-store'}),l=await r.json();
       const f=Array.isArray(l)&&l.find(g=>g.files&&g.files['antichaos-db.json']);
       if(f){GID=f.id;localStorage.setItem('gh_gid',GID)}
     }
     if(GID&&!skipPull){
-      const r=await fetch(GH_API+'/'+GID,{headers:h});
+      const r=await fetch(GH_API+'/'+GID+nc,{headers:h,cache:'no-store'});
       if(r.ok){
         const g=await r.json(),raw=g.files['antichaos-db.json']?.content;
         if(raw && mergeData(JSON.parse(raw))){
           localStorage.setItem('ac_v4',JSON.stringify(D));
-          const edActive=document.activeElement && document.activeElement.isContentEditable;
+          const edActive=document.activeElement && document.activeElement.isContentEditable && document.activeElement!==inp;
           if(!edActive) rn();
           if(cvs.classList.contains('open') && document.activeElement!==cvsTa) cvsTa.innerHTML=toHtml(D.pads.canvas||'');
         }
       }
     }
     const body=JSON.stringify({description:'Antichaos Sync',public:false,files:{'antichaos-db.json':{content:JSON.stringify(D)}}});
-    const res=await fetch(GID?GH_API+'/'+GID:GH_API,{method:GID?'PATCH':'POST',headers:h,body});
+    const res=await fetch(GID?GH_API+'/'+GID:GH_API,{method:GID?'PATCH':'POST',headers:h,body,cache:'no-store'});
     if(res.ok){const j=await res.json();if(!GID){GID=j.id;localStorage.setItem('gh_gid',GID)}if(!svSt.classList.contains('warn'))svSt.textContent='Облако: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
   }catch(e){svSt.textContent='Ошибка облака'}
 }
@@ -470,18 +507,18 @@ function saveNow(skipPull){
   if(!svSt.classList.contains('warn'))svSt.textContent='Сохранено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   if(TOK)syncCloud(skipPull);
 }
-setInterval(()=>{if(dirty)saveNow(false);else if(TOK)syncCloud(false)},5000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){killVoice();if(dirty)saveNow(false)}else if(document.visibilityState==='visible'&&TOK)syncCloud(false)});
-window.addEventListener('pagehide',()=>{killVoice();if(dirty)saveNow(false)});
+setInterval(()=>{if(dirty)saveNow(true);else if(TOK)syncCloud(false)},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){killVoice();if(dirty)saveNow(true)}else if(document.visibilityState==='visible'&&TOK)syncCloud(false)});
+window.addEventListener('pagehide',()=>{killVoice();if(dirty)saveNow(true)});
 
 function smartMergeText(newTxt){
   const curTxt=edBox.innerText.trim();
-  if(!curTxt){edBox.innerText=newTxt.trim();return saveNow(false)}
+  if(!curTxt){edBox.innerText=newTxt.trim();return saveNow(true)}
   const exist=new Set(curTxt.split(/\n+/).map(s=>s.trim()).filter(Boolean));
   const added=newTxt.split(/\n+/).map(s=>s.trim()).filter(s=>s&&!exist.has(s));
   if(!added.length)return alert('Новых строк не найдено.');
   added.forEach(line=>{const d=document.createElement('div');d.innerHTML=`<span class="ed-new">${escHtml(line)}</span>`;edBox.appendChild(d)});
-  saveNow(false);alert('Добавлено новых фрагментов: '+added.length);
+  saveNow(true);alert('Добавлено новых фрагментов: '+added.length);
 }
 async function loadDoc(f){
   if(!f)return;
@@ -494,15 +531,15 @@ async function loadDoc(f){
   }catch(e){alert('Ошибка чтения файла')}
   edIn.value='';
 }
-const edAcc=()=>{edBox.querySelectorAll('.ed-new').forEach(s=>s.replaceWith(document.createTextNode(s.textContent)));saveNow(false)};
+const edAcc=()=>{edBox.querySelectorAll('.ed-new').forEach(s=>s.replaceWith(document.createTextNode(s.textContent)));saveNow(true)};
 const edSave=()=>{const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>'+edBox.innerHTML+'</body></html>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'}));a.download='redaktor.doc';a.click()};
 
-function addTab(){const n=prompt('Название новой вкладки:');if(!n||!n.trim())return;const k='c_'+Date.now();D.tabs.push({k,n:n.trim(),custom:true});F=k;saveNow(false);rn()}
+function addTab(){const n=prompt('Название новой вкладки:');if(!n||!n.trim())return;const k='c_'+Date.now();D.tabs.push({k,n:n.trim(),custom:true});F=k;saveNow(true);rn()}
 function renTab(e,k){e.stopPropagation();const t=D.tabs.find(x=>x.k===k);if(!t)return;const n=prompt('Новое название вкладки:',t.n);if(!n||!n.trim())return;t.n=n.trim();saveNow(true);rn()}
 function delTab(e,k){e.stopPropagation();if(!confirm('Удалить вкладку?'))return;D.delIds.push(k);D.tabs=D.tabs.filter(t=>t.k!==k);delete D.pads[k];if(F===k)F='chat';saveNow(true);rn()}
-function add(){killVoice();let t=inp.innerText.trim();if(!t)return;let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});D.msgs.push({id:Date.now()+Math.random(),ts:Date.now(),t:inp.innerHTML,tm:now,src:cs});inp.innerHTML='';cs='';st.style.display='none';saveNow(false);rn();setTimeout(()=>chat.scrollTop=chat.scrollHeight,30)}
+function add(){killVoice();let t=inp.innerText.trim();if(!t)return;let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});D.msgs.push({id:Date.now()+Math.random(),ts:Date.now(),t:inp.innerHTML,tm:now,src:cs});inp.innerHTML='';cs='';st.style.display='none';saveNow(true);rn();setTimeout(()=>chat.scrollTop=chat.scrollHeight,30)}
 function updMsg(id,el){const m=D.msgs.find(x=>x.id==id);if(!m)return;if(m.t!==el.innerHTML){m.t=el.innerHTML;m.ts=Date.now();markDirty()}}
-async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.innerText=(inp.innerText.trim()?inp.innerText.trim()+'\n':'')+x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.innerHTML=(pad.innerHTML?pad.innerHTML+'<br><br>':'')+escHtml(x).replace(/\n/g,'<br>');saveNow(false);st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
+async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.innerText=(inp.innerText.trim()?inp.innerText.trim()+'\n':'')+x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.innerHTML=(pad.innerHTML?pad.innerHTML+'<br><br>':'')+escHtml(x).replace(/\n/g,'<br>');saveNow(true);st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
 document.addEventListener('paste',e=>{const i=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(i){e.preventDefault();rI(i.getAsFile())}});
 
 const dl=id=>{D.delIds.push(id);D.msgs=D.msgs.filter(x=>x.id!=id);saveNow(true);rn()};
@@ -516,7 +553,7 @@ async function clr(){
 }
 function cpMsg(id){let o=D.msgs.find(x=>x.id==id);if(o){const d=document.createElement('div');d.innerHTML=o.t;navigator.clipboard?.writeText(d.innerText);svSt.textContent='Скопировано'}}
 function cpPad(){navigator.clipboard?.writeText(F==='ed'?edBox.innerText:pad.innerText);svSt.textContent='Скопировано'}
-function sf(k){killVoice();if(dirty)saveNow(false);F=k;rn()}
+function sf(k){killVoice();if(dirty)saveNow(true);F=k;rn()}
 function renderSplit(i){
   const d=document.createElement('div');d.innerHTML=toHtml(i.t);
   const parts=d.innerText.split(/\n+|(?<=[.!?])\s+/).map(s=>s.replace(/^•\s*/,'').trim()).filter(Boolean);
@@ -530,7 +567,7 @@ function dropToTarget(k,id){
   const html=toHtml(m.t);const cur=toHtml(D.pads[k]||'');
   D.pads[k]=(cur?cur+'<br><br>':'')+html;D.padTs[k]=Date.now();
   if(k==='canvas'&&cvs.classList.contains('open'))cvsTa.innerHTML=D.pads.canvas;
-  saveNow(false);
+  saveNow(true);
   const name=k==='canvas'?'Холст':(D.tabs.find(t=>t.k===k)?.n||'вкладку');
   svSt.textContent='Перенесено в «'+name+'»';
 }
