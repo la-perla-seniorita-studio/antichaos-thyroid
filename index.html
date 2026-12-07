@@ -2,511 +2,661 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Ежедневник-антихаос</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
 <style>
   :root {
-    --bg-main: #ffffff;
     --bg-dot: #e2e0f0;
-    --text-main: #2b124c;
-    --text-muted: #5c4b7d;
-    --text-faint: #9b92b0;
-    --glass-bg: rgba(241, 239, 253, 0.9);
-    --glass-border: #d5cef7;
-    --glass-hover: #e7e3fc;
-    --mint-bg: #eef9f2;
-    --mint-border: #c5ebd3;
-    --mint-act: #dcf4e5;
-    --mint-act-border: #8fd4ab;
-    --mint-text: #1c5433;
+    --ink: #2b124c;
+    --ink-muted: #6c5d87;
+    --lav: #f1effd;
+    --lav-border: #d5cef7;
+    --lav-act: #ece8fc;
+    --green-soft: #eefbf3;
+    --green-border: #c6eed5;
+    --green-ink: #1b5e36;
+    --yellow-soft: #fef9ec;
+    --yellow-border: #f5e4b8;
+    --blue-soft: #eef6ff;
+    --blue-border: #cce2ff;
+    --gray-soft: #f5f5f7;
+    --gray-border: #e2e2e8;
+    --card-bg: #ffffff;
   }
 
   * {
     box-sizing: border-box;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  body {
+  html, body {
     margin: 0;
-    background: var(--bg-main);
+    padding: 0;
+    height: 100%;
+    background-color: #ffffff;
     background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
     background-size: 18px 18px;
-    color: var(--text-main);
-    padding: 16px;
-    min-height: 100vh;
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* Основной адаптивный каркас: 1 колонка на телефоне, органичный сплит на ПК при открытом Холсте */
+  .layout {
     display: flex;
-    justify-content: center;
-  }
-
-  .workspace {
     width: 100%;
-    max-width: 1180px;
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    gap: 20px;
-    align-items: start;
+    max-width: 640px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    transition: max-width 0.25s ease;
   }
 
-  @media (max-width: 900px) {
-    .workspace {
-      grid-template-columns: 1fr;
+  @media (min-width: 960px) {
+    .layout.canvas-open {
+      max-width: 1260px;
+      gap: 18px;
+      padding: 16px;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .layout.canvas-open .main-pane {
+      flex: 1.1;
+      border: 1px solid #e6e2f8;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 30px rgba(43, 18, 76, 0.06);
+      height: 100%;
+      overflow-y: auto;
+    }
+    .layout.canvas-open .canvas-pane {
+      display: flex;
+      flex: 1;
+      border: 1px solid #d5cef7;
+      border-radius: 22px;
+      background: #ffffff;
+      box-shadow: 0 8px 30px rgba(43, 18, 76, 0.08);
+      height: 100%;
+      overflow: hidden;
     }
   }
 
-  .panel {
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid #e6e2f8;
-    border-radius: 22px;
-    padding: 18px;
-    box-shadow: 0 8px 28px rgba(43, 18, 76, 0.05);
-    backdrop-filter: blur(10px);
+  .main-pane {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 14px 20px;
   }
 
-  header {
+  /* Верхняя шапка и поиск */
+  .top-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  h1, h2 {
-    font-size: 19px;
-    margin: 0;
-    color: var(--text-main);
-    font-weight: 700;
-    letter-spacing: -0.2px;
-  }
-
-  .hdr-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .gbtn {
-    background: var(--glass-bg);
-    color: var(--text-main);
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 4px 12px rgba(43, 18, 76, 0.07);
-    backdrop-filter: blur(8px);
-    cursor: pointer;
-    transition: 0.2s ease;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-  }
-
-  .gbtn:hover {
-    background: var(--glass-hover);
-    box-shadow: 0 6px 16px rgba(43, 18, 76, 0.12);
-    transform: translateY(-1px);
-  }
-
-  .gbtn:active {
-    transform: translateY(0);
-  }
-
-  .sbtn {
-    padding: 7px 11px;
-    border-radius: 12px;
-    font-size: 12px;
-  }
-
-  .cloud-btn {
-    background: var(--mint-bg);
-    border-color: var(--mint-border);
-    color: var(--mint-text);
-  }
-
-  .cloud-btn:hover {
-    background: var(--mint-act);
-  }
-
-  .cloud-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #9b92b0;
-    display: inline-block;
-  }
-
-  .cloud-dot.on {
-    background: #22a055;
-    box-shadow: 0 0 6px rgba(34, 160, 85, 0.5);
-  }
-
-  textarea#in {
-    width: 100%;
-    height: 110px;
-    background: rgba(255, 255, 255, 0.96);
-    color: var(--text-main);
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    padding: 13px;
-    font-size: 15px;
-    resize: vertical;
-    outline: none;
-    box-shadow: 0 2px 10px rgba(43, 18, 76, 0.04);
-  }
-
-  textarea#in:focus {
-    border-color: #9b8ce8;
-  }
-
-  .act-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 10px;
-  }
-
-  .mbtn {
-    flex: 2;
-    padding: 13px;
-    border-radius: 16px;
-    font-size: 15px;
-  }
-
-  .obtn {
-    flex: 1;
-    padding: 13px 10px;
-    border-radius: 16px;
-    font-size: 14px;
-  }
-
-  #ocrSt {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-top: 7px;
-    display: none;
-    text-align: center;
-  }
-
-  /* Вкладки в нежных зелёных оттенках */
-  .tabs {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    margin: 16px 0 12px;
-    padding-bottom: 4px;
-  }
-
-  .tab {
-    background: var(--mint-bg);
-    color: var(--mint-text);
-    border: 1px solid var(--mint-border);
-    padding: 7px 13px;
-    border-radius: 14px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: 0.2s;
-  }
-
-  .tab:hover {
-    background: #e2f5e9;
-  }
-
-  .tab.act {
-    background: var(--mint-act);
-    color: #123c24;
-    border-color: var(--mint-act-border);
-    box-shadow: 0 3px 10px rgba(28, 84, 51, 0.12);
-  }
-
-  .item {
-    background: #ffffff;
-    border: 1px solid #e6e2f8;
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 8px;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    box-shadow: 0 2px 8px rgba(43, 18, 76, 0.04);
-  }
-
-  .item.done .txt {
-    text-decoration: line-through;
-    color: var(--text-faint);
-  }
-
-  .chk {
-    width: 19px;
-    height: 19px;
-    accent-color: #2e7d52;
-    margin-top: 2px;
-    cursor: pointer;
-  }
-
-  .cnt {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .tag {
-    display: inline-block;
-    font-size: 11px;
-    padding: 3px 9px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    margin-right: 5px;
-    border: 1px solid #dcd6f7;
-    background: #f4f2fe;
-    color: var(--text-main);
-  }
-
-  .t-task {
-    background: #eefbf3;
-    border-color: #c6eed5;
-    color: #1b5e36;
-  }
-
-  .t-buy {
-    background: #fef9ec;
-    border-color: #f5e4b8;
-    color: #7a4f08;
-  }
-
-  .t-rem {
-    background: #fdf0f3;
-    border-color: #f5cdd6;
-    color: #821d38;
-  }
-
-  .dt {
-    font-size: 11px;
-    background: #f1effd;
-    color: var(--text-main);
-    border: 1px solid var(--glass-border);
-    padding: 3px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-  }
-
-  .txt {
-    font-size: 15px;
-    line-height: 1.45;
-    margin-top: 5px;
-    word-break: break-word;
-  }
-
-  .item-btns {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-
-  .ibtn {
-    background: none;
-    border: none;
-    color: var(--text-faint);
-    font-size: 14px;
-    cursor: pointer;
-    padding: 3px 6px;
-    border-radius: 8px;
-    font-weight: 600;
-  }
-
-  .ibtn:hover {
-    background: #f1effd;
-    color: var(--text-main);
-  }
-
-  /* Правая панель: Встроенный Холст и панель форматирования */
-  .canvas-panel {
-    display: flex;
-    flex-direction: column;
-    min-height: 560px;
-  }
-
-  .canvas-title-input {
-    width: 100%;
-    border: none;
-    border-bottom: 1px solid #ece8fc;
-    padding: 6px 2px 10px;
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--text-main);
-    background: transparent;
-    outline: none;
     margin-bottom: 10px;
   }
 
-  .canvas-title-input::placeholder {
-    color: var(--text-faint);
+  .top-header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.3px;
+  }
+
+  .cloud-badge {
+    font-size: 11px;
+    color: var(--ink-muted);
     font-weight: 600;
   }
 
-  .fmt-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    padding: 7px;
-    background: #f7f6fe;
-    border: 1px solid #e2dcf8;
+  .search-box {
+    width: 100%;
+    padding: 10px 14px;
     border-radius: 14px;
+    border: 1px solid #e2dcf8;
+    background: rgba(255, 255, 255, 0.95);
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(43, 18, 76, 0.03);
+  }
+  .search-box:focus {
+    border-color: #9b8ce8;
+  }
+
+  /* Ряд системных кнопок: Облако, Файл, Загрузить, Очистить */
+  .sys-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
     margin-bottom: 12px;
   }
 
-  .fbtn {
+  .pill-btn {
     background: #ffffff;
-    color: var(--text-main);
+    color: var(--ink);
     border: 1px solid #dcd6f7;
-    border-radius: 9px;
-    padding: 5px 10px;
+    border-radius: 14px;
+    padding: 6px 12px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: 0.15s;
+    box-shadow: 0 2px 6px rgba(43, 18, 76, 0.04);
+  }
+  .pill-btn:hover {
+    background: var(--lav);
+  }
+  .pill-btn.active-lav {
+    background: var(--lav-act);
+    border-color: #9b8ce8;
   }
 
-  .fbtn:hover {
-    background: var(--mint-bg);
-    border-color: var(--mint-act-border);
-    color: var(--mint-text);
+  /* Сетка вкладок 3 в ряд как на скриншоте */
+  .tabs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 8px;
   }
 
-  .editor-area {
-    flex: 1;
-    min-height: 390px;
-    max-height: 65vh;
-    overflow-y: auto;
-    background: #ffffff;
+  .tab-card {
+    position: relative;
+    border-radius: 14px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
     border: 1px solid #e2dcf8;
+    background: #ffffff;
+    color: var(--ink);
+    text-align: left;
+    line-height: 1.25;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: 0.15s;
+    word-break: break-word;
+  }
+
+  .tab-card.t-chat { background: #f4f2fe; border-color: #dcd6f7; }
+  .tab-card.t-idea { background: #f8f2fe; border-color: #e6d6f7; }
+  .tab-card.t-pay  { background: var(--yellow-soft); border-color: var(--yellow-border); }
+  .tab-card.t-map  { background: var(--green-soft); border-color: var(--green-border); }
+  .tab-card.t-edit { background: var(--blue-soft); border-color: var(--blue-border); }
+  .tab-card.t-arc  { background: var(--gray-soft); border-color: var(--gray-border); color: var(--ink-muted); }
+
+  /* Пользовательские вкладки проектов — нежно-зелёные */
+  .tab-card.t-custom {
+    background: var(--green-soft);
+    border-color: var(--green-border);
+    color: var(--green-ink);
+    padding-right: 34px;
+    min-height: 54px;
+    align-items: flex-start;
+  }
+
+  .tab-card.selected {
+    box-shadow: 0 0 0 2px #6b4ce6;
+    font-weight: 700;
+  }
+
+  .tab-actions {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: flex;
+    gap: 3px;
+  }
+
+  .tab-mini-btn {
+    background: rgba(255, 255, 255, 0.75);
+    border: none;
+    border-radius: 6px;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ink-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .tab-mini-btn:hover {
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  .add-tab-btn {
+    width: 100%;
+    padding: 9px;
+    border-radius: 14px;
+    border: 1.5px dashed #cfc7f5;
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: 0.15s;
+  }
+  .add-tab-btn:hover {
+    background: var(--lav);
+    color: var(--ink);
+    border-color: #9b8ce8;
+  }
+
+  .divider {
+    height: 1px;
+    background: #ece8f8;
+    margin: 2px 0 12px;
+  }
+
+  /* Заголовок активного раздела и его кнопки */
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .section-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .section-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+
+  /* Панель форматирования текста: Ж Ч З Маркер Ссылка Сброс # */
+  .fmt-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+
+  .fmt-btn {
+    background: #ffffff;
+    border: 1px solid #dcd6f7;
+    border-radius: 11px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(43, 18, 76, 0.04);
+  }
+  .fmt-btn:hover {
+    background: var(--lav);
+  }
+
+  /* Лента сообщений в стиле Telegram */
+  .chat-feed {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-height: 220px;
+    margin-bottom: 12px;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: #9b92b0;
+    font-size: 14px;
+    padding: 46px 16px;
+  }
+
+  .msg-bubble {
+    background: #ffffff;
+    border: 1px solid #e6e2f8;
     border-radius: 16px;
-    padding: 16px;
+    padding: 11px 13px;
+    box-shadow: 0 3px 10px rgba(43, 18, 76, 0.04);
+    position: relative;
+    transition: 0.15s;
+  }
+  .msg-bubble.done {
+    opacity: 0.65;
+    background: #faf9fd;
+  }
+  .msg-bubble.done .msg-body {
+    text-decoration: line-through;
+    color: #8c82a3;
+  }
+
+  .msg-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .msg-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .msg-chk {
+    width: 17px;
+    height: 17px;
+    accent-color: #5b3cc4;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid #dcd6f7;
+    background: #f4f2fe;
+    color: var(--ink);
+  }
+  .badge.b-idea { background: #f8f2fe; border-color: #e6d6f7; }
+  .badge.b-pay  { background: var(--yellow-soft); border-color: var(--yellow-border); color: #7a4f08; }
+  .badge.b-map  { background: var(--green-soft); border-color: var(--green-border); color: var(--green-ink); }
+  .badge.b-dt   { background: var(--lav); border-color: var(--lav-border); }
+
+  .msg-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .msg-act {
+    background: none;
+    border: none;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .msg-act:hover {
+    background: var(--lav);
+    color: var(--ink);
+  }
+
+  /* Редактируемое прямо на месте тело сообщения (можно выделять часть текста и форматировать) */
+  .msg-body {
     font-size: 15px;
-    line-height: 1.6;
-    color: var(--text-main);
+    line-height: 1.48;
+    color: var(--ink);
+    word-break: break-word;
     outline: none;
-    box-shadow: inset 0 2px 6px rgba(43, 18, 76, 0.02);
+    min-height: 22px;
+    padding: 2px 4px;
+    border-radius: 8px;
+  }
+  .msg-body:focus {
+    background: #fcfbff;
+    box-shadow: inset 0 0 0 1px #d5cef7;
+  }
+  .msg-body mark {
+    background: #fef08a;
+    color: var(--ink);
+    padding: 0 3px;
+    border-radius: 4px;
+  }
+  .msg-body a {
+    color: #5b3cc4;
+    text-decoration: underline;
   }
 
-  .editor-area:focus {
-    border-color: var(--mint-act-border);
+  .msg-time {
+    font-size: 10px;
+    color: #9b92b0;
+    text-align: right;
+    margin-top: 4px;
   }
 
-  .editor-area:empty::before {
+  /* Нижнее окно ввода в стиле Telegram (растёт по мере ввода текста, не перекрывается клавиатурой) */
+  .composer-wrap {
+    position: sticky;
+    bottom: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border: 1px solid #d5cef7;
+    border-radius: 18px;
+    padding: 10px;
+    box-shadow: 0 6px 24px rgba(43, 18, 76, 0.09);
+    z-index: 20;
+  }
+
+  .composer-input {
+    width: 100%;
+    min-height: 52px;
+    max-height: 240px;
+    overflow-y: auto;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink);
+    padding: 2px 4px 8px;
+    word-break: break-word;
+  }
+  .composer-input:empty:before {
     content: attr(data-placeholder);
-    color: var(--text-faint);
+    color: #9b92b0;
     pointer-events: none;
   }
 
-  .editor-area h2 {
-    font-size: 18px;
-    margin: 10px 0 6px;
-    color: var(--text-main);
-  }
-
-  .editor-area blockquote {
-    margin: 8px 0;
-    padding: 8px 12px;
-    border-left: 3px solid var(--mint-act-border);
-    background: var(--mint-bg);
-    border-radius: 0 10px 10px 0;
-    color: var(--mint-text);
-  }
-
-  .canvas-footer {
+  .composer-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 10px;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #f0edfa;
+  }
+
+  .composer-left {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .send-btn {
+    background: var(--lav-act);
+    color: var(--ink);
+    border: 1px solid #b8acee;
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(43, 18, 76, 0.08);
+    transition: 0.15s;
+  }
+  .send-btn:hover {
+    background: #dfd8fb;
+  }
+
+  #ocrSt {
     font-size: 12px;
-    color: var(--text-muted);
+    color: var(--ink-muted);
+    padding: 6px 0 2px;
+    display: none;
+    text-align: center;
+  }
+
+  /* Встроенный Холст (сбоку на ПК, на весь экран / поверх на мобильном при нажатии кнопки «Холст») */
+  .canvas-pane {
+    display: none;
+    flex-direction: column;
+    padding: 16px;
+    background: #ffffff;
+  }
+
+  @media (max-width: 959px) {
+    .layout.canvas-open .main-pane {
+      display: none;
+    }
+    .layout.canvas-open .canvas-pane {
+      display: flex;
+      width: 100%;
+      min-height: 100dvh;
+    }
+  }
+
+  .canvas-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .canvas-title-in {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #ece8f8;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 6px 2px 8px;
+    margin-bottom: 10px;
+    outline: none;
+    background: transparent;
+  }
+
+  .canvas-editor {
+    flex: 1;
+    width: 100%;
+    min-height: 320px;
+    border: 1px solid #e6e2f8;
+    border-radius: 16px;
+    padding: 14px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink);
+    outline: none;
+    overflow-y: auto;
+    background: #fcfbff;
+    word-break: break-word;
+  }
+  .canvas-editor:empty:before {
+    content: attr(data-placeholder);
+    color: #9b92b0;
+  }
+  .canvas-editor mark {
+    background: #fef08a;
+    padding: 0 3px;
+    border-radius: 4px;
+  }
+
+  .canvas-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #9b92b0;
+    margin-top: 8px;
   }
 
   /* Модальные окна и уведомления */
   .mbg {
     position: fixed;
     inset: 0;
-    background: rgba(43, 18, 76, 0.28);
+    background: rgba(43, 18, 76, 0.3);
     backdrop-filter: blur(4px);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 16px;
-    z-index: 50;
+    z-index: 100;
   }
-
   .mod {
     background: #ffffff;
-    border: 1px solid var(--glass-border);
-    border-radius: 18px;
+    border: 1px solid #d5cef7;
+    border-radius: 20px;
     padding: 20px;
     width: 100%;
-    max-width: 390px;
-    box-shadow: 0 10px 28px rgba(43, 18, 76, 0.14);
+    max-width: 380px;
+    box-shadow: 0 12px 32px rgba(43, 18, 76, 0.16);
   }
-
   .mod h3 {
     margin: 0 0 8px;
-    color: var(--text-main);
     font-size: 17px;
   }
-
   .mod p {
-    font-size: 13px;
     margin: 0 0 10px;
-    color: var(--text-muted);
+    font-size: 13px;
+    color: var(--ink-muted);
     line-height: 1.4;
   }
-
   .mod input {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid var(--glass-border);
+    border: 1px solid #d5cef7;
     border-radius: 12px;
-    margin: 6px 0 12px;
     font-size: 14px;
-    color: var(--text-main);
+    color: var(--ink);
+    margin-bottom: 12px;
     outline: none;
   }
-
-  .mod input:focus {
-    border-color: #9b8ce8;
-  }
-
   .mbtns {
     display: flex;
     gap: 8px;
-    margin-top: 4px;
   }
-
   .mbtns button {
     flex: 1;
-    padding: 11px;
+    padding: 10px;
     border-radius: 12px;
     font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid #d5cef7;
+    background: var(--lav);
+    color: var(--ink);
+  }
+  .mbtns button.sec {
+    background: #f8f7fc;
   }
 
   .toast {
     position: fixed;
-    bottom: 20px;
+    top: 16px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--text-main);
+    background: var(--ink);
     color: #ffffff;
-    padding: 10px 18px;
+    padding: 9px 16px;
     border-radius: 12px;
     font-size: 13px;
     font-weight: 500;
-    box-shadow: 0 6px 20px rgba(43, 18, 76, 0.22);
+    box-shadow: 0 6px 20px rgba(43, 18, 76, 0.25);
     opacity: 0;
     pointer-events: none;
-    transition: 0.25s;
-    z-index: 100;
+    transition: 0.2s;
+    z-index: 200;
   }
-
   .toast.show {
     opacity: 1;
   }
@@ -514,512 +664,819 @@
 </head>
 <body>
 
-<div class="workspace">
-  <!-- Левая колонка: Ежедневник-антихаос -->
-  <div class="panel">
-    <header>
+<div class="layout" id="layout">
+  <!-- ЛЕВАЯ / ОСНОВНАЯ ПАНЕЛЬ (Мобильный и ПК) -->
+  <div class="main-pane">
+    <div class="top-header">
       <h1>Ежедневник-антихаос</h1>
-      <div class="hdr-actions">
-        <button class="gbtn sbtn cloud-btn" onclick="openCloud()" title="Настройка облачной синхронизации">
-          <span id="cDot" class="cloud-dot"></span>Облако
-        </button>
-        <button class="gbtn sbtn" onclick="exp()">Перенос</button>
-        <button class="gbtn sbtn" onclick="openImp()">Вставить</button>
+      <span class="cloud-badge" id="cloudTime">Локально</span>
+    </div>
+
+    <input type="text" class="search-box" id="searchIn" placeholder="Поиск по слову..." oninput="renderFeed()">
+
+    <div class="sys-row">
+      <button class="pill-btn" id="cloudBtn" onclick="openCloudModal()">Облако</button>
+      <button class="pill-btn" onclick="exportFile()">Файл</button>
+      <button class="pill-btn" onclick="document.getElementById('fileIn').click()">Загрузить</button>
+      <button class="pill-btn" onclick="clearCurrentTab()">Очистить</button>
+      <input type="file" id="fileIn" accept=".json" style="display:none" onchange="importFile(this.files[0])">
+    </div>
+
+    <!-- Сетка вкладок -->
+    <div class="tabs-grid" id="tabsGrid"></div>
+    <button class="add-tab-btn" onclick="openTabModal()">+ Добавить вкладку</button>
+
+    <div class="divider"></div>
+
+    <!-- Шапка активной вкладки -->
+    <div class="section-bar">
+      <div class="section-title-wrap">
+        <h2 class="section-title" id="secTitle">Главный чат</h2>
       </div>
-    </header>
-
-    <textarea id="in" placeholder="Пишите всё подряд или вставьте скриншот (Ctrl+V): идеи, купить, оплатить, напомнить..."></textarea>
-    <input type="file" id="imgIn" accept="image/*" style="display:none" onchange="readImg(this.files[0])">
-
-    <div class="act-row">
-      <button class="gbtn mbtn" onclick="go()">Разобрать хаос</button>
-      <button class="gbtn obtn" onclick="document.getElementById('imgIn').click()">Скриншот</button>
+      <div class="section-tools">
+        <button class="pill-btn" onclick="toggleStructure()">Структура</button>
+        <button class="pill-btn" id="voiceBtn" onclick="toggleVoice()">Голос</button>
+        <button class="pill-btn" onclick="copyTabText()">Копировать</button>
+        <button class="pill-btn active-lav" id="canvasToggleBtn" onclick="toggleCanvas()">Холст</button>
+      </div>
     </div>
 
-    <div id="ocrSt">Распознавание текста со скриншота...</div>
-
-    <div class="tabs">
-      <button class="tab act" onclick="sf('all', this)">Активные</button>
-      <button class="tab" onclick="sf('idea', this)">Идеи</button>
-      <button class="tab" onclick="sf('task', this)">Задачи</button>
-      <button class="tab" onclick="sf('rem', this)">Напомнить</button>
-      <button class="tab" onclick="sf('buy', this)">Оплаты</button>
-      <button class="tab" onclick="sf('arc', this)">Архив</button>
+    <!-- Панель форматирования текста (работает для выделенного фрагмента в любом сообщении или в поле ввода) -->
+    <div class="fmt-bar">
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('bold')" title="Жирный">Ж</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('underline')" title="Подчёркнутый"><u>Ч</u></button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('strikeThrough')" title="Зачёркнутый"><s>З</s></button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyHighlight()" title="Выделить маркером">Маркер</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); openLinkModal()" title="Вставить ссылку">Ссылка</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('removeFormat')" title="Сбросить стиль">Сброс</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()" title="Добавить тег / заголовок">#</button>
     </div>
 
-    <div id="list"></div>
+    <!-- Лента сообщений (Telegram-стиль) -->
+    <div class="chat-feed" id="chatFeed"></div>
+
+    <!-- Окно ввода сообщений снизу -->
+    <div class="composer-wrap">
+      <div id="composer" class="composer-input" contenteditable="true" data-placeholder="Напишите сообщение, идею, оплату или вставьте скриншот (Ctrl+V)..." onkeydown="handleComposerKey(event)"></div>
+      <div id="ocrSt">Распознавание текста со скриншота...</div>
+      <div class="composer-footer">
+        <div class="composer-left">
+          <button class="pill-btn" onclick="document.getElementById('imgIn').click()">Скриншот</button>
+          <input type="file" id="imgIn" accept="image/*" style="display:none" onchange="readImg(this.files[0])">
+        </div>
+        <button class="send-btn" onclick="sendMessage()">Отправить</button>
+      </div>
+    </div>
   </div>
 
-  <!-- Правая колонка: Встроенный Холст с форматированием -->
-  <div class="panel canvas-panel">
-    <header>
-      <h2>Холст и заметки</h2>
-      <div class="hdr-actions">
-        <button class="gbtn sbtn" onclick="copyCanvas()">Копировать текст</button>
-        <button class="gbtn sbtn" onclick="clearCanvas()">Очистить</button>
+  <!-- ПРАВАЯ ПАНЕЛЬ: ХОЛСТ (Органично открывается сбоку на ПК и полноэкранно на телефоне) -->
+  <div class="canvas-pane" id="canvasPane">
+    <div class="canvas-head">
+      <strong style="font-size:16px">Холст</strong>
+      <div style="display:flex;gap:6px">
+        <button class="pill-btn" onclick="copyCanvas()">Копировать</button>
+        <button class="pill-btn" onclick="clearCanvas()">Очистить</button>
+        <button class="pill-btn active-lav" onclick="toggleCanvas()">Закрыть</button>
       </div>
-    </header>
+    </div>
 
-    <input type="text" id="cTitle" class="canvas-title-input" placeholder="Заголовок документа или плана..." oninput="saveCanvas()">
+    <input type="text" class="canvas-title-in" id="canvasTitle" placeholder="Название документа или проекта..." oninput="saveCanvas()">
 
     <div class="fmt-bar">
-      <button class="fbtn" onclick="fmt('bold')" title="Жирный"><b>Ж</b></button>
-      <button class="fbtn" onclick="fmt('italic')" title="Курсив"><i>К</i></button>
-      <button class="fbtn" onclick="fmt('underline')" title="Подчёркнутый"><u>Ч</u></button>
-      <button class="fbtn" onclick="fmt('strikeThrough')" title="Зачёркнутый"><s>З</s></button>
-      <button class="fbtn" onclick="fmtBlock('H2')" title="Заголовок">Заголовок</button>
-      <button class="fbtn" onclick="fmt('insertUnorderedList')" title="Маркированный список">Список</button>
-      <button class="fbtn" onclick="fmt('insertOrderedList')" title="Нумерованный список">1. 2. 3.</button>
-      <button class="fbtn" onclick="fmtBlock('BLOCKQUOTE')" title="Выделенный блок">Цитата</button>
-      <button class="fbtn" onclick="fmt('removeFormat')" title="Сбросить стиль">Сброс</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('bold')">Ж</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('underline')"><u>Ч</u></button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('strikeThrough')"><s>З</s></button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyHighlight()">Маркер</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); openLinkModal()">Ссылка</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('removeFormat')">Сброс</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()">#</button>
     </div>
 
-    <div id="cBody" class="editor-area" contenteditable="true" data-placeholder="Здесь можно писать длинные планы, конспекты и идеи или отправить сюда любую задачу из списка слева..." oninput="saveCanvas()"></div>
+    <div id="canvasEditor" class="canvas-editor" contenteditable="true" data-placeholder="Свободное пространство для больших планов, текстов и собранных идей..." oninput="saveCanvas()"></div>
 
-    <div class="canvas-footer">
-      <span id="cStatus">Сохранено локально</span>
-      <span id="cCount">0 симв.</span>
+    <div class="canvas-foot">
+      <span id="canvasStatus">Сохранено</span>
+      <span id="canvasChars">0 симв.</span>
     </div>
   </div>
 </div>
 
-<!-- Модальное окно уточнения даты -->
-<div id="dm" class="mbg">
+<!-- Модальное окно: Добавить / Переименовать вкладку -->
+<div class="mbg" id="tabModal">
+  <div class="mod">
+    <h3 id="tabModalTitle">Новая вкладка</h3>
+    <p>Введите название проекта или раздела:</p>
+    <input type="text" id="tabNameIn" placeholder="Например: Проект Стол для карт">
+    <div class="mbtns">
+      <button class="sec" onclick="closeModal('tabModal')">Отмена</button>
+      <button onclick="saveTabModal()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно: Дата оплаты -->
+<div class="mbg" id="dateModal">
   <div class="mod">
     <h3>Уточнить дату оплаты</h3>
-    <p id="mt"></p>
-    <input type="date" id="dp">
+    <p id="dateModalText"></p>
+    <input type="date" id="datePicker">
     <div class="mbtns">
-      <button class="gbtn" style="background:#f8f7fc;box-shadow:none" onclick="rd(0)">Без даты</button>
-      <button class="gbtn" onclick="rd(1)">Сохранить</button>
+      <button class="sec" onclick="saveDate(false)">Без даты</button>
+      <button onclick="saveDate(true)">Сохранить</button>
     </div>
   </div>
 </div>
 
-<!-- Модальное окно импорта кода -->
-<div id="im" class="mbg">
+<!-- Модальное окно: Вставить ссылку -->
+<div class="mbg" id="linkModal">
   <div class="mod">
-    <h3>Вставить код переноса</h3>
-    <p>Вставьте ранее скопированный код для восстановления всех задач и содержимого Холста.</p>
-    <input type="text" id="impIn" placeholder="Вставьте код сюда...">
+    <h3>Добавить ссылку</h3>
+    <p>Введите адрес ссылки (URL):</p>
+    <input type="url" id="linkUrlIn" placeholder="https://...">
     <div class="mbtns">
-      <button class="gbtn" style="background:#f8f7fc;box-shadow:none" onclick="closeImp()">Отмена</button>
-      <button class="gbtn" onclick="doImp()">Загрузить</button>
+      <button class="sec" onclick="closeModal('linkModal')">Отмена</button>
+      <button onclick="confirmLink()">Применить</button>
     </div>
   </div>
 </div>
 
-<!-- Модальное окно облачной синхронизации -->
-<div id="cm" class="mbg">
+<!-- Модальное окно: Облако (Firebase Realtime Database) -->
+<div class="mbg" id="cloudModal">
   <div class="mod">
     <h3>Облачная синхронизация</h3>
-    <p>Укажите URL вашей базы (например, Firebase Realtime Database: <i>https://ваша-база.firebaseio.com/notes.json</i>) для автоматической синхронизации между устройствами при наличии интернета.</p>
-    <input type="url" id="cloudUrl" placeholder="https://...firebaseio.com/notes.json">
+    <p>Укажите URL вашей базы Firebase Realtime Database (заканчивается на <b>.firebaseio.com</b>) и ключ комнаты, чтобы записи и вкладки синхронизировались между телефоном и ПК.</p>
+    <input type="url" id="fbUrlIn" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <input type="text" id="fbKeyIn" placeholder="Секретное имя (например: my-diary-1)">
     <div class="mbtns">
-      <button class="gbtn" style="background:#f8f7fc;box-shadow:none" onclick="closeCloud()">Закрыть</button>
-      <button class="gbtn" onclick="syncNow()">Синхронизировать</button>
-      <button class="gbtn cloud-btn" onclick="saveCloudCfg()">Сохранить</button>
+      <button class="sec" onclick="disconnectCloud()">Отключить</button>
+      <button onclick="saveCloudSettings()">Подключить</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="toast"></div>
+<div class="toast" id="toast"></div>
 
 <script>
-const T = {
-  idea: { n: 'Идея', c: 't-idea', x: 'task' },
-  task: { n: 'Задача', c: 't-task', x: 'rem' },
-  rem:  { n: 'Напомнить', c: 't-rem', x: 'buy' },
-  buy:  { n: 'Оплата', c: 't-buy', x: 'idea' }
+// Устойчивое хранилище (работает и в обычных браузерах, и в Brave/Safari даже при строгих настройках)
+const STORAGE_KEY = 'antichaos_v3_data';
+let memoryFallback = null;
+
+function readStorage() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return memoryFallback;
+}
+
+function writeStorage(obj) {
+  memoryFallback = obj;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+  } catch (e) {}
+}
+
+// Стандартные вкладки в точности по скриншотам
+const BASE_TABS = [
+  { id: 'chat', name: 'Главный чат', cls: 't-chat', custom: false },
+  { id: 'idea', name: 'Идеи',        cls: 't-idea', custom: false },
+  { id: 'pay',  name: 'Оплаты',      cls: 't-pay',  custom: false },
+  { id: 'map',  name: 'Карта',       cls: 't-map',  custom: false },
+  { id: 'edit', name: 'Редактор',    cls: 't-edit', custom: false },
+  { id: 'arc',  name: 'Архив',       cls: 't-arc',  custom: false }
+];
+
+let state = readStorage() || {
+  customTabs: [],
+  messages: [],
+  canvasTitle: '',
+  canvasHtml: '',
+  updatedAt: Date.now()
 };
 
-let A = JSON.parse(localStorage.getItem('ac1') || '[]');
-let C = JSON.parse(localStorage.getItem('ac_canvas') || '{"title":"","html":""}');
-let CLOUD_URL = localStorage.getItem('ac_cloud_url') || '';
-let F = 'all';
-let Q = [];
-let tt, syncTimer;
+if (!Array.isArray(state.customTabs)) state.customTabs = [];
+if (!Array.isArray(state.messages)) state.messages = [];
 
-function msg(s) {
+let activeTabId = 'chat';
+let editingTabId = null;
+let dateTargetId = null;
+let savedRange = null;
+let groupByCat = false;
+let toastTimer = null;
+
+// Облачные настройки
+let cloudCfg = JSON.parse(localStorage.getItem('antichaos_cloud_cfg') || 'null');
+
+function showToast(text) {
   const el = document.getElementById('toast');
-  el.textContent = s;
+  el.textContent = text;
   el.classList.add('show');
-  clearTimeout(tt);
-  tt = setTimeout(() => el.classList.remove('show'), 2600);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-function updateCloudIndicator() {
-  const dot = document.getElementById('cDot');
-  if (CLOUD_URL) dot.classList.add('on');
-  else dot.classList.remove('on');
+function persist(pushToCloud = true) {
+  state.updatedAt = Date.now();
+  writeStorage(state);
+  if (pushToCloud && cloudCfg && cloudCfg.url && navigator.onLine) {
+    syncPush();
+  }
 }
 
-const sv = () => {
-  localStorage.setItem('ac1', JSON.stringify(A));
-  rn();
-  scheduleCloudPush();
-};
-
-function tp(s) {
-  s = s.toLowerCase();
-  if (/купить|оплат|заказат|продлит|карт|руб|счет/.test(s)) return 'buy';
-  if (/напомн|завтра|сегодня|вечером|утром|позвон|встреч/.test(s)) return 'rem';
-  if (/идея|сделат|создат|пост|видео|книг|канал|бот|стол|курс/.test(s)) return 'idea';
-  return 'task';
+// Автоматическое определение категории для сообщений из Главного чата
+function detectCategory(plain) {
+  const s = plain.toLowerCase();
+  if (/купить|оплат|заказат|продлит|карт|руб|счет|хостинг|домен/.test(s)) return 'pay';
+  if (/идея|сделат|создат|пост|видео|книг|канал|бот|стол|курс|реклам/.test(s)) return 'idea';
+  if (/карта|маршрут|адрес|поехат|сходит|локац/.test(s)) return 'map';
+  return 'chat';
 }
 
-function hd(s) {
-  return /сегодня|завтра|\d{1,2}[./]\d{1,2}|раз в год|раз в месяц/i.test(s);
+function hasDateMention(plain) {
+  return /сегодня|завтра|\d{1,2}[./]\d{1,2}|раз в год|раз в месяц/i.test(plain);
 }
 
-function go() {
-  let v = document.getElementById('in').value.trim();
-  if (!v) return;
-  v.split(/\n+|(?<=[.!?])\s+/)
-    .map(x => x.trim())
-    .filter(Boolean)
-    .forEach(t => {
-      let k = tp(t);
-      let o = { id: Date.now() + Math.random(), t, k, d: 0, dt: '' };
-      A.unshift(o);
-      if (k === 'buy' && !hd(t)) Q.push(o);
-    });
-  document.getElementById('in').value = '';
-  sv();
-  if (Q.length) nq();
+// Отрисовка сетки вкладок (3 в ряд)
+function renderTabs() {
+  const grid = document.getElementById('tabsGrid');
+  const allTabs = [...BASE_TABS, ...state.customTabs.map(t => ({
+    id: t.id,
+    name: t.name,
+    cls: 't-custom',
+    custom: true
+  }))];
+
+  grid.innerHTML = allTabs.map(tab => {
+    const isSel = tab.id === activeTabId ? 'selected' : '';
+    const controls = tab.custom
+      ? `<span class="tab-actions" onclick="event.stopPropagation()">
+           <button class="tab-mini-btn" title="Переименовать" onclick="openTabModal('${tab.id}')">✎</button>
+           <button class="tab-mini-btn" title="Удалить" onclick="deleteTab('${tab.id}')">×</button>
+         </span>`
+      : '';
+    return `<div class="tab-card ${tab.cls} ${isSel}" onclick="selectTab('${tab.id}')">
+              <span>${escapeHtml(tab.name)}</span>
+              ${controls}
+            </div>`;
+  }).join('');
+
+  const cur = allTabs.find(t => t.id === activeTabId) || BASE_TABS[0];
+  document.getElementById('secTitle').textContent = cur.name;
 }
 
+function selectTab(id) {
+  activeTabId = id;
+  renderTabs();
+  renderFeed();
+}
+
+// Добавление / переименование пользовательских вкладок
+function openTabModal(editId = null) {
+  editingTabId = editId;
+  const modal = document.getElementById('tabModal');
+  const titleEl = document.getElementById('tabModalTitle');
+  const inputEl = document.getElementById('tabNameIn');
+
+  if (editId) {
+    const found = state.customTabs.find(t => t.id === editId);
+    titleEl.textContent = 'Переименовать вкладку';
+    inputEl.value = found ? found.name : '';
+  } else {
+    titleEl.textContent = 'Добавить вкладку';
+    inputEl.value = '';
+  }
+  modal.style.display = 'flex';
+  setTimeout(() => inputEl.focus(), 50);
+}
+
+function saveTabModal() {
+  const name = document.getElementById('tabNameIn').value.trim();
+  if (!name) return;
+
+  if (editingTabId) {
+    const found = state.customTabs.find(t => t.id === editingTabId);
+    if (found) found.name = name;
+    showToast('Вкладка переименована');
+  } else {
+    const newId = 'proj_' + Date.now();
+    state.customTabs.push({ id: newId, name });
+    activeTabId = newId;
+    showToast('Вкладка создана');
+  }
+  closeModal('tabModal');
+  persist();
+  renderTabs();
+  renderFeed();
+}
+
+function deleteTab(id) {
+  state.customTabs = state.customTabs.filter(t => t.id !== id);
+  state.messages = state.messages.filter(m => m.tabId !== id);
+  if (activeTabId === id) activeTabId = 'chat';
+  persist();
+  renderTabs();
+  renderFeed();
+  showToast('Вкладка удалена');
+}
+
+// Отправка сообщения в стиле Telegram
+function handleComposerKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function sendMessage() {
+  const comp = document.getElementById('composer');
+  const html = comp.innerHTML.trim();
+  const plain = comp.innerText.trim();
+  if (!plain && !html) return;
+
+  let cat = activeTabId === 'chat' ? detectCategory(plain) : activeTabId;
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+  const msg = {
+    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    tabId: activeTabId,
+    cat: cat,
+    html: html,
+    plain: plain,
+    done: false,
+    date: '',
+    time: timeStr
+  };
+
+  state.messages.push(msg);
+  comp.innerHTML = '';
+  persist();
+  renderFeed();
+
+  if (cat === 'pay' && !hasDateMention(plain)) {
+    openDateModal(msg.id);
+  }
+}
+
+// Отрисовка ленты сообщений
+function renderFeed() {
+  const feed = document.getElementById('chatFeed');
+  const q = document.getElementById('searchIn').value.trim().toLowerCase();
+
+  let list = state.messages.filter(m => {
+    if (q && !(m.plain || '').toLowerCase().includes(q)) return false;
+    if (activeTabId === 'arc') return m.done;
+    if (activeTabId === 'chat') return !m.done && (m.tabId === 'chat' || ['idea', 'pay', 'map'].includes(m.cat));
+    if (['idea', 'pay', 'map'].includes(activeTabId)) return !m.done && (m.tabId === activeTabId || m.cat === activeTabId);
+    return !m.done && m.tabId === activeTabId;
+  });
+
+  if (!list.length) {
+    const curName = document.getElementById('secTitle').textContent;
+    feed.innerHTML = `<div class="empty-state">${escapeHtml(curName)} пуст.</div>`;
+    return;
+  }
+
+  if (groupByCat && activeTabId === 'chat') {
+    const order = ['pay', 'idea', 'map', 'chat'];
+    list = [...list].sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat));
+  }
+
+  const catLabels = {
+    chat: { name: 'Чат', cls: '' },
+    idea: { name: 'Идея', cls: 'b-idea' },
+    pay:  { name: 'Оплата', cls: 'b-pay' },
+    map:  { name: 'Карта', cls: 'b-map' }
+  };
+
+  feed.innerHTML = list.map(m => {
+    const cInfo = catLabels[m.cat] || catLabels.chat;
+    const dateBadge = m.date
+      ? `<span class="badge b-dt" onclick="openDateModal('${m.id}')">${escapeHtml(m.date)}</span>`
+      : (m.cat === 'pay' ? `<span class="badge b-dt" onclick="openDateModal('${m.id}')">+ дата</span>` : '');
+
+    return `
+      <div class="msg-bubble ${m.done ? 'done' : ''}">
+        <div class="msg-top">
+          <div class="msg-badges">
+            <input type="checkbox" class="msg-chk" ${m.done ? 'checked' : ''} onchange="toggleDone('${m.id}')">
+            <span class="badge ${cInfo.cls}" onclick="cycleCat('${m.id}')">${cInfo.name}</span>
+            ${dateBadge}
+          </div>
+          <div class="msg-controls">
+            <button class="msg-act" onclick="sendToCanvas('${m.id}')" title="Перенести в Холст">На холст</button>
+            <button class="msg-act" onclick="deleteMsg('${m.id}')" title="Удалить">×</button>
+          </div>
+        </div>
+        <div class="msg-body" contenteditable="true" onblur="updateMsgBody('${m.id}', this)">${m.html}</div>
+        <div class="msg-time">${escapeHtml(m.time || '')}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateMsgBody(id, el) {
+  const m = state.messages.find(x => x.id === id);
+  if (!m) return;
+  m.html = el.innerHTML;
+  m.plain = el.innerText.trim();
+  persist();
+}
+
+function toggleDone(id) {
+  const m = state.messages.find(x => x.id === id);
+  if (!m) return;
+  m.done = !m.done;
+  persist();
+  renderFeed();
+}
+
+function cycleCat(id) {
+  const order = ['chat', 'idea', 'pay', 'map'];
+  const m = state.messages.find(x => x.id === id);
+  if (!m) return;
+  const idx = order.indexOf(m.cat);
+  m.cat = order[(idx + 1) % order.length];
+  persist();
+  renderFeed();
+}
+
+function deleteMsg(id) {
+  state.messages = state.messages.filter(x => x.id !== id);
+  persist();
+  renderFeed();
+}
+
+function toggleStructure() {
+  groupByCat = !groupByCat;
+  renderFeed();
+  showToast(groupByCat ? 'Группировка по категориям включена' : 'Хронологический порядок');
+}
+
+// Форматирование выделенного текста (Ж, Ч, З, Маркер, Ссылка, Сброс, #)
+function applyFmt(cmd) {
+  document.execCommand(cmd, false, null);
+}
+
+function applyHighlight() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) {
+    showToast('Выделите слово или фразу для маркера');
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  const mark = document.createElement('mark');
+  try {
+    range.surroundContents(mark);
+  } catch (e) {
+    document.execCommand('hiliteColor', false, '#fef08a');
+  }
+}
+
+function insertHash() {
+  document.execCommand('insertText', false, '#');
+}
+
+function openLinkModal() {
+  const sel = window.getSelection();
+  if (sel && sel.rangeCount > 0) {
+    savedRange = sel.getRangeAt(0);
+  }
+  document.getElementById('linkUrlIn').value = 'https://';
+  document.getElementById('linkModal').style.display = 'flex';
+  setTimeout(() => document.getElementById('linkUrlIn').focus(), 50);
+}
+
+function confirmLink() {
+  const url = document.getElementById('linkUrlIn').value.trim();
+  closeModal('linkModal');
+  if (!url) return;
+  if (savedRange) {
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(savedRange);
+  }
+  document.execCommand('createLink', false, url);
+}
+
+// Уточнение даты оплаты
+function openDateModal(id) {
+  const m = state.messages.find(x => x.id === id);
+  if (!m) return;
+  dateTargetId = id;
+  document.getElementById('dateModalText').textContent = m.plain;
+  document.getElementById('datePicker').value = new Date().toISOString().split('T')[0];
+  document.getElementById('dateModal').style.display = 'flex';
+}
+
+function saveDate(apply) {
+  const m = state.messages.find(x => x.id === dateTargetId);
+  if (m && apply) {
+    const val = document.getElementById('datePicker').value;
+    if (val) m.date = val.split('-').reverse().join('.');
+  }
+  closeModal('dateModal');
+  persist();
+  renderFeed();
+}
+
+// Распознавание текста со скриншотов (кнопка + Ctrl+V)
 async function readImg(file) {
   if (!file) return;
   const st = document.getElementById('ocrSt');
   if (typeof Tesseract === 'undefined') {
-    msg('Модуль распознавания не загрузился');
+    showToast('Модуль распознавания недоступен офлайн');
     return;
   }
   st.style.display = 'block';
-  st.textContent = 'Распознавание текста со скриншота (подождите 5-10 сек)...';
+  st.textContent = 'Считываю текст со скриншота (5–10 сек)...';
   try {
     const res = await Tesseract.recognize(file, 'rus+eng');
     const txt = res.data.text.trim();
     if (txt) {
-      document.getElementById('in').value = txt;
-      st.textContent = 'Текст распознан, разбираю...';
-      go();
+      const comp = document.getElementById('composer');
+      comp.innerText = (comp.innerText ? comp.innerText + '\n' : '') + txt;
+      showToast('Текст со скриншота добавлен');
     } else {
-      msg('Текст на картинке не найден');
+      showToast('Текст на картинке не найден');
     }
   } catch (e) {
-    msg('Ошибка при чтении скриншота');
+    showToast('Не удалось распознать скриншот');
   }
   st.style.display = 'none';
   document.getElementById('imgIn').value = '';
 }
 
 document.addEventListener('paste', e => {
-  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-  if (item) {
+  const items = [...(e.clipboardData?.items || [])];
+  const imgItem = items.find(i => i.type.startsWith('image/'));
+  if (imgItem) {
     e.preventDefault();
-    readImg(item.getAsFile());
+    readImg(imgItem.getAsFile());
   }
 });
 
-function nq() {
-  if (!Q.length) {
-    document.getElementById('dm').style.display = 'none';
-    return sv();
+// Голосовой ввод (Web Speech API)
+let recognition = null;
+let isRecording = false;
+
+function toggleVoice() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast('Голосовой ввод не поддерживается этим браузером');
+    return;
   }
-  document.getElementById('mt').textContent = Q[0].t;
-  document.getElementById('dp').value = new Date().toISOString().split('T')[0];
-  document.getElementById('dm').style.display = 'flex';
-}
-
-function rd(s) {
-  let c = Q.shift();
-  if (s && c) {
-    let v = document.getElementById('dp').value;
-    if (v) c.dt = v.split('-').reverse().join('.');
+  if (isRecording && recognition) {
+    recognition.stop();
+    return;
   }
-  nq();
+  recognition = new SpeechRecognition();
+  recognition.lang = 'ru-RU';
+  recognition.interimResults = false;
+
+  const btn = document.getElementById('voiceBtn');
+  recognition.onstart = () => {
+    isRecording = true;
+    btn.classList.add('active-lav');
+    btn.textContent = 'Слушаю...';
+  };
+  recognition.onresult = e => {
+    const speech = e.results[0][0].transcript;
+    const comp = document.getElementById('composer');
+    comp.innerText = (comp.innerText ? comp.innerText + ' ' : '') + speech;
+  };
+  recognition.onerror = () => showToast('Ошибка микрофона');
+  recognition.onend = () => {
+    isRecording = false;
+    btn.classList.remove('active-lav');
+    btn.textContent = 'Голос';
+  };
+  recognition.start();
 }
 
-function ed(id) {
-  let o = A.find(x => x.id === id);
-  if (o) {
-    Q = [o];
-    nq();
-  }
+// ХОЛСТ: открытие сбоку на ПК / полноэкранно на мобильном и синхронизация
+function toggleCanvas() {
+  const layout = document.getElementById('layout');
+  layout.classList.toggle('canvas-open');
+  updateCanvasStats();
 }
 
-function tg(id) {
-  let o = A.find(x => x.id === id);
-  if (o) {
-    o.d = !o.d;
-    sv();
-  }
-}
-
-function cy(id) {
-  let o = A.find(x => x.id === id);
-  if (o) {
-    o.k = T[o.k].x;
-    sv();
-  }
-}
-
-function dl(id) {
-  A = A.filter(x => x.id !== id);
-  sv();
-}
-
-function toCanvas(id) {
-  let o = A.find(x => x.id === id);
-  if (!o) return;
-  const body = document.getElementById('cBody');
-  const p = document.createElement('p');
-  p.textContent = o.t;
-  body.appendChild(p);
+function sendToCanvas(id) {
+  const m = state.messages.find(x => x.id === id);
+  if (!m) return;
+  const ed = document.getElementById('canvasEditor');
+  ed.innerHTML += (ed.innerHTML ? '<br><br>' : '') + m.html;
   saveCanvas();
-  msg('Отправлено на Холст');
-}
-
-function sf(f, b) {
-  F = f;
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
-  b.classList.add('act');
-  rn();
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, m => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[m]);
-}
-
-function rn() {
-  let s = F === 'arc'
-    ? A.filter(x => x.d)
-    : F === 'all'
-      ? A.filter(x => !x.d)
-      : A.filter(x => !x.d && x.k === F);
-
-  document.getElementById('list').innerHTML = s.length
-    ? s.map(i => `
-      <div class="item ${i.d ? 'done' : ''}">
-        <input type="checkbox" class="chk" ${i.d ? 'checked' : ''} onchange="tg(${i.id})">
-        <div class="cnt">
-          <span class="tag ${T[i.k].c}" onclick="cy(${i.id})">${T[i.k].n}</span>
-          ${i.dt
-            ? `<span class="dt" onclick="ed(${i.id})">${i.dt}</span>`
-            : i.k === 'buy'
-              ? `<span class="dt" onclick="ed(${i.id})">+ дата</span>`
-              : ''}
-          <div class="txt">${esc(i.t)}</div>
-        </div>
-        <div class="item-btns">
-          <button class="ibtn" onclick="toCanvas(${i.id})" title="Отправить на Холст">На холст</button>
-          <button class="ibtn" onclick="dl(${i.id})" title="Удалить">×</button>
-        </div>
-      </div>`).join('')
-    : '<div style="text-align:center;color:#9b92b0;padding:24px">Пусто</div>';
-}
-
-/* Функции встроенного Холста и форматирования */
-function initCanvas() {
-  document.getElementById('cTitle').value = C.title || '';
-  document.getElementById('cBody').innerHTML = C.html || '';
-  updateCanvasMeta();
+  const layout = document.getElementById('layout');
+  if (!layout.classList.contains('canvas-open')) {
+    layout.classList.add('canvas-open');
+  }
+  showToast('Добавлено на Холст');
 }
 
 function saveCanvas() {
-  C = {
-    title: document.getElementById('cTitle').value,
-    html: document.getElementById('cBody').innerHTML
-  };
-  localStorage.setItem('ac_canvas', JSON.stringify(C));
-  updateCanvasMeta();
-  document.getElementById('cStatus').textContent = 'Сохранено локально';
-  scheduleCloudPush();
+  state.canvasTitle = document.getElementById('canvasTitle').value;
+  state.canvasHtml = document.getElementById('canvasEditor').innerHTML;
+  updateCanvasStats();
+  persist();
 }
 
-function updateCanvasMeta() {
-  const txt = document.getElementById('cBody').innerText || '';
-  document.getElementById('cCount').textContent = txt.trim().length + ' симв.';
-}
-
-function fmt(cmd) {
-  document.getElementById('cBody').focus();
-  document.execCommand(cmd, false, null);
-  saveCanvas();
-}
-
-function fmtBlock(tag) {
-  document.getElementById('cBody').focus();
-  document.execCommand('formatBlock', false, tag);
-  saveCanvas();
+function updateCanvasStats() {
+  const txt = document.getElementById('canvasEditor').innerText || '';
+  document.getElementById('canvasChars').textContent = txt.length + ' симв.';
 }
 
 function copyCanvas() {
-  const title = document.getElementById('cTitle').value.trim();
-  const text = document.getElementById('cBody').innerText.trim();
-  const full = title ? title + '\n\n' + text : text;
-  if (!full) {
-    msg('Холст пуст');
-    return;
-  }
-  let t = document.createElement('textarea');
-  t.value = full;
-  document.body.appendChild(t);
-  t.select();
-  document.execCommand('copy');
-  t.remove();
-  msg('Текст с Холста скопирован');
+  const title = document.getElementById('canvasTitle').value.trim();
+  const body = document.getElementById('canvasEditor').innerText.trim();
+  const full = (title ? title + '\n\n' : '') + body;
+  copyToClipboard(full, 'Текст Холста скопирован');
 }
 
 function clearCanvas() {
-  document.getElementById('cTitle').value = '';
-  document.getElementById('cBody').innerHTML = '';
+  document.getElementById('canvasTitle').value = '';
+  document.getElementById('canvasEditor').innerHTML = '';
   saveCanvas();
-  msg('Холст очищен');
+  showToast('Холст очищен');
 }
 
-/* Перенос и восстановление (включает и задачи, и Холст) */
-function exp() {
-  const payload = { tasks: A, canvas: C };
-  let t = document.createElement('textarea');
-  t.value = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  document.body.appendChild(t);
-  t.select();
-  document.execCommand('copy');
-  t.remove();
-  msg('Код переноса (задачи + Холст) скопирован');
-}
-
-function openImp() {
-  document.getElementById('impIn').value = '';
-  document.getElementById('im').style.display = 'flex';
-}
-
-function closeImp() {
-  document.getElementById('im').style.display = 'none';
-}
-
-function doImp() {
-  let c = document.getElementById('impIn').value.trim();
-  if (!c) return;
-  try {
-    const parsed = JSON.parse(decodeURIComponent(escape(atob(c))));
-    if (Array.isArray(parsed)) {
-      A = parsed;
-    } else if (parsed && typeof parsed === 'object') {
-      if (Array.isArray(parsed.tasks)) A = parsed.tasks;
-      if (parsed.canvas) {
-        C = parsed.canvas;
-        localStorage.setItem('ac_canvas', JSON.stringify(C));
-        initCanvas();
-      }
-    }
-    sv();
-    closeImp();
-    msg('Данные успешно восстановлены');
-  } catch (e) {
-    msg('Ошибка: неверный код переноса');
-  }
-}
-
-/* Облачная синхронизация (работает при подключении к сети, офлайн — локально) */
-function openCloud() {
-  document.getElementById('cloudUrl').value = CLOUD_URL;
-  document.getElementById('cm').style.display = 'flex';
-}
-
-function closeCloud() {
-  document.getElementById('cm').style.display = 'none';
-}
-
-function saveCloudCfg() {
-  CLOUD_URL = document.getElementById('cloudUrl').value.trim();
-  localStorage.setItem('ac_cloud_url', CLOUD_URL);
-  updateCloudIndicator();
-  closeCloud();
-  if (CLOUD_URL) {
-    msg('Адрес облака сохранён');
-    pushToCloud();
-  } else {
-    msg('Облако отключено, работаем локально');
-  }
-}
-
-function scheduleCloudPush() {
-  if (!CLOUD_URL || !navigator.onLine) return;
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(pushToCloud, 1500);
-}
-
-async function pushToCloud() {
-  if (!CLOUD_URL || !navigator.onLine) return;
-  try {
-    await fetch(CLOUD_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tasks: A, canvas: C, updatedAt: Date.now() })
-    });
-    document.getElementById('cStatus').textContent = 'Синхронизировано с облаком';
-  } catch (e) {
-    document.getElementById('cStatus').textContent = 'Сохранено локально (офлайн)';
-  }
-}
-
-async function pullFromCloud() {
-  if (!CLOUD_URL || !navigator.onLine) return;
-  try {
-    const r = await fetch(CLOUD_URL);
-    if (!r.ok) return;
-    const data = await r.json();
-    if (data && typeof data === 'object') {
-      if (Array.isArray(data.tasks)) {
-        A = data.tasks;
-        localStorage.setItem('ac1', JSON.stringify(A));
-        rn();
-      }
-      if (data.canvas) {
-        C = data.canvas;
-        localStorage.setItem('ac_canvas', JSON.stringify(C));
-        initCanvas();
-      }
-      document.getElementById('cStatus').textContent = 'Загружено из облака';
-    }
-  } catch (e) {
-    document.getElementById('cStatus').textContent = 'Работает локально (офлайн)';
-  }
-}
-
-async function syncNow() {
-  const url = document.getElementById('cloudUrl').value.trim();
-  if (!url) {
-    msg('Введите URL базы данных');
+// Копирование, очистка вкладки, экспорт/импорт файла
+function copyTabText() {
+  const lines = Array.from(document.querySelectorAll('#chatFeed .msg-body')).map(el => el.innerText.trim());
+  if (!lines.length) {
+    showToast('В этой вкладке пока пусто');
     return;
   }
-  CLOUD_URL = url;
-  localStorage.setItem('ac_cloud_url', CLOUD_URL);
-  updateCloudIndicator();
-  await pullFromCloud();
-  await pushToCloud();
-  closeCloud();
-  msg('Синхронизация завершена');
+  copyToClipboard(lines.join('\n\n'), 'Записи вкладки скопированы');
+}
+
+function clearCurrentTab() {
+  if (activeTabId === 'arc') {
+    state.messages = state.messages.filter(m => !m.done);
+  } else if (activeTabId === 'chat') {
+    state.messages = state.messages.filter(m => m.tabId !== 'chat' || m.done);
+  } else {
+    state.messages = state.messages.filter(m => m.tabId !== activeTabId || m.done);
+  }
+  persist();
+  renderFeed();
+  showToast('Раздел очищен');
+}
+
+function copyToClipboard(text, successMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  ta.remove();
+  showToast(successMsg);
+}
+
+function exportFile() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'antichaos-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Резервный файл скачан');
+}
+
+function importFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.messages)) {
+        state = parsed;
+        if (!Array.isArray(state.customTabs)) state.customTabs = [];
+        persist();
+        initUI();
+        showToast('Данные загружены из файла');
+      } else {
+        showToast('Неверный формат файла');
+      }
+    } catch (err) {
+      showToast('Ошибка чтения файла');
+    }
+  };
+  reader.readAsText(file);
+  document.getElementById('fileIn').value = '';
+}
+
+// ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ (Firebase Realtime Database REST API — работает без сторонних SDK и офлайн-безопасно)
+function openCloudModal() {
+  document.getElementById('fbUrlIn').value = cloudCfg?.url || '';
+  document.getElementById('fbKeyIn').value = cloudCfg?.key || 'antichaos-main';
+  document.getElementById('cloudModal').style.display = 'flex';
+}
+
+function saveCloudSettings() {
+  const url = document.getElementById('fbUrlIn').value.trim().replace(/\/+$/, '');
+  const key = document.getElementById('fbKeyIn').value.trim() || 'antichaos-main';
+  if (!url) {
+    showToast('Укажите URL базы Firebase');
+    return;
+  }
+  cloudCfg = { url, key };
+  localStorage.setItem('antichaos_cloud_cfg', JSON.stringify(cloudCfg));
+  closeModal('cloudModal');
+  updateCloudBadge('Синхронизация...');
+  syncPull().then(() => syncPush());
+}
+
+function disconnectCloud() {
+  cloudCfg = null;
+  localStorage.removeItem('antichaos_cloud_cfg');
+  closeModal('cloudModal');
+  updateCloudBadge('Локально');
+  showToast('Облако отключено');
+}
+
+function updateCloudBadge(txt) {
+  document.getElementById('cloudTime').textContent = txt;
+  const btn = document.getElementById('cloudBtn');
+  if (cloudCfg && cloudCfg.url) btn.classList.add('active-lav');
+  else btn.classList.remove('active-lav');
+}
+
+async function syncPush() {
+  if (!cloudCfg || !cloudCfg.url || !navigator.onLine) return;
+  try {
+    const endpoint = `${cloudCfg.url}/rooms/${encodeURIComponent(cloudCfg.key)}.json`;
+    const res = await fetch(endpoint, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    });
+    if (res.ok) {
+      const t = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      updateCloudBadge('Облако: ' + t);
+    }
+  } catch (e) {
+    updateCloudBadge('Офлайн (сохранено)');
+  }
+}
+
+async function syncPull() {
+  if (!cloudCfg || !cloudCfg.url || !navigator.onLine) return;
+  try {
+    const endpoint = `${cloudCfg.url}/rooms/${encodeURIComponent(cloudCfg.key)}.json`;
+    const res = await fetch(endpoint);
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && remote.updatedAt && remote.updatedAt > (state.updatedAt || 0)) {
+      state = remote;
+      if (!Array.isArray(state.customTabs)) state.customTabs = [];
+      if (!Array.isArray(state.messages)) state.messages = [];
+      writeStorage(state);
+      initUI();
+    }
+    const t = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    updateCloudBadge('Облако: ' + t);
+  } catch (e) {
+    updateCloudBadge('Офлайн (сохранено)');
+  }
 }
 
 window.addEventListener('online', () => {
-  if (CLOUD_URL) pushToCloud();
+  if (cloudCfg && cloudCfg.url) {
+    syncPull().then(() => syncPush());
+  }
 });
 
-updateCloudIndicator();
-initCanvas();
-rn();
-if (CLOUD_URL) pullFromCloud();
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[m]);
+}
+
+function initUI() {
+  document.getElementById('canvasTitle').value = state.canvasTitle || '';
+  document.getElementById('canvasEditor').innerHTML = state.canvasHtml || '';
+  updateCanvasStats();
+  renderTabs();
+  renderFeed();
+  if (cloudCfg && cloudCfg.url) {
+    updateCloudBadge('Облако подключено');
+    syncPull();
+  } else {
+    updateCloudBadge('Локально');
+  }
+}
+
+// На широком экране ПК сразу аккуратно открываем Холст сбоку
+if (window.innerWidth >= 960) {
+  document.getElementById('layout').classList.add('canvas-open');
+}
+
+initUI();
 </script>
 </body>
 </html>
