@@ -6,62 +6,147 @@
 <title>Ежедневник-антихаос</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js"></script>
 <style>
+  :root {
+    --bg-main: #ffffff;
+    --bg-dot: #e2e0f0;
+    --text-main: #2b124c;
+    --text-muted: #5c4b7d;
+    --text-faint: #9b92b0;
+    --glass-bg: rgba(241, 239, 253, 0.9);
+    --glass-border: #d5cef7;
+    --glass-hover: #e7e3fc;
+    --mint-bg: #eef9f2;
+    --mint-border: #c5ebd3;
+    --mint-act: #dcf4e5;
+    --mint-act-border: #8fd4ab;
+    --mint-text: #1c5433;
+  }
+
   * {
     box-sizing: border-box;
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
+
   body {
     margin: 0;
-    background: #ffffff;
-    background-image: radial-gradient(#e2e0f0 1px, transparent 1px);
+    background: var(--bg-main);
+    background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
     background-size: 18px 18px;
-    color: #2b124c;
+    color: var(--text-main);
     padding: 16px;
+    min-height: 100vh;
     display: flex;
     justify-content: center;
   }
-  .app {
+
+  .workspace {
     width: 100%;
-    max-width: 580px;
+    max-width: 1180px;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 20px;
+    align-items: start;
   }
+
+  @media (max-width: 900px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e6e2f8;
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 8px 28px rgba(43, 18, 76, 0.05);
+    backdrop-filter: blur(10px);
+  }
+
   header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 14px;
   }
-  h1 {
-    font-size: 20px;
+
+  h1, h2 {
+    font-size: 19px;
     margin: 0;
-    color: #2b124c;
+    color: var(--text-main);
     font-weight: 700;
+    letter-spacing: -0.2px;
   }
+
+  .hdr-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
   .gbtn {
-    background: rgba(241, 239, 253, 0.9);
-    color: #2b124c;
-    border: 1px solid #d5cef7;
+    background: var(--glass-bg);
+    color: var(--text-main);
+    border: 1px solid var(--glass-border);
     box-shadow: 0 4px 12px rgba(43, 18, 76, 0.07);
     backdrop-filter: blur(8px);
     cursor: pointer;
-    transition: 0.2s;
+    transition: 0.2s ease;
     font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
   }
+
   .gbtn:hover {
-    background: #e7e3fc;
+    background: var(--glass-hover);
     box-shadow: 0 6px 16px rgba(43, 18, 76, 0.12);
+    transform: translateY(-1px);
   }
+
+  .gbtn:active {
+    transform: translateY(0);
+  }
+
   .sbtn {
-    padding: 7px 12px;
+    padding: 7px 11px;
     border-radius: 12px;
     font-size: 12px;
-    margin-left: 5px;
   }
-  textarea {
+
+  .cloud-btn {
+    background: var(--mint-bg);
+    border-color: var(--mint-border);
+    color: var(--mint-text);
+  }
+
+  .cloud-btn:hover {
+    background: var(--mint-act);
+  }
+
+  .cloud-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #9b92b0;
+    display: inline-block;
+  }
+
+  .cloud-dot.on {
+    background: #22a055;
+    box-shadow: 0 0 6px rgba(34, 160, 85, 0.5);
+  }
+
+  textarea#in {
     width: 100%;
-    height: 115px;
-    background: rgba(255, 255, 255, 0.95);
-    color: #2b124c;
-    border: 1px solid #d5cef7;
+    height: 110px;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--text-main);
+    border: 1px solid var(--glass-border);
     border-radius: 16px;
     padding: 13px;
     font-size: 15px;
@@ -69,33 +154,40 @@
     outline: none;
     box-shadow: 0 2px 10px rgba(43, 18, 76, 0.04);
   }
-  textarea:focus {
+
+  textarea#in:focus {
     border-color: #9b8ce8;
   }
+
   .act-row {
     display: flex;
     gap: 8px;
     margin-top: 10px;
   }
+
   .mbtn {
     flex: 2;
-    padding: 14px;
+    padding: 13px;
     border-radius: 16px;
     font-size: 15px;
   }
+
   .obtn {
     flex: 1;
-    padding: 14px 10px;
+    padding: 13px 10px;
     border-radius: 16px;
     font-size: 14px;
   }
+
   #ocrSt {
     font-size: 12px;
-    color: #5c4b7d;
-    margin-top: 6px;
+    color: var(--text-muted);
+    margin-top: 7px;
     display: none;
     text-align: center;
   }
+
+  /* Вкладки в нежных зелёных оттенках */
   .tabs {
     display: flex;
     gap: 6px;
@@ -103,11 +195,12 @@
     margin: 16px 0 12px;
     padding-bottom: 4px;
   }
+
   .tab {
-    background: rgba(241, 239, 253, 0.65);
-    color: #5c4b7d;
-    border: 1px solid #e2dcf8;
-    padding: 7px 14px;
+    background: var(--mint-bg);
+    color: var(--mint-text);
+    border: 1px solid var(--mint-border);
+    padding: 7px 13px;
     border-radius: 14px;
     font-size: 13px;
     font-weight: 600;
@@ -115,12 +208,18 @@
     white-space: nowrap;
     transition: 0.2s;
   }
-  .tab.act {
-    background: #ece8fc;
-    color: #2b124c;
-    border-color: #b8acee;
-    box-shadow: 0 3px 10px rgba(43, 18, 76, 0.08);
+
+  .tab:hover {
+    background: #e2f5e9;
   }
+
+  .tab.act {
+    background: var(--mint-act);
+    color: #123c24;
+    border-color: var(--mint-act-border);
+    box-shadow: 0 3px 10px rgba(28, 84, 51, 0.12);
+  }
+
   .item {
     background: #ffffff;
     border: 1px solid #e6e2f8;
@@ -132,20 +231,25 @@
     align-items: flex-start;
     box-shadow: 0 2px 8px rgba(43, 18, 76, 0.04);
   }
+
   .item.done .txt {
     text-decoration: line-through;
-    color: #9b92b0;
+    color: var(--text-faint);
   }
+
   .chk {
     width: 19px;
     height: 19px;
-    accent-color: #4c2a85;
+    accent-color: #2e7d52;
     margin-top: 2px;
     cursor: pointer;
   }
+
   .cnt {
     flex: 1;
+    min-width: 0;
   }
+
   .tag {
     display: inline-block;
     font-size: 11px;
@@ -156,50 +260,172 @@
     margin-right: 5px;
     border: 1px solid #dcd6f7;
     background: #f4f2fe;
-    color: #2b124c;
+    color: var(--text-main);
   }
+
   .t-task {
     background: #eefbf3;
     border-color: #c6eed5;
     color: #1b5e36;
   }
+
   .t-buy {
     background: #fef9ec;
     border-color: #f5e4b8;
     color: #7a4f08;
   }
+
   .t-rem {
     background: #fdf0f3;
     border-color: #f5cdd6;
     color: #821d38;
   }
+
   .dt {
     font-size: 11px;
     background: #f1effd;
-    color: #2b124c;
-    border: 1px solid #d5cef7;
+    color: var(--text-main);
+    border: 1px solid var(--glass-border);
     padding: 3px 8px;
     border-radius: 8px;
     cursor: pointer;
     font-weight: 600;
   }
+
   .txt {
     font-size: 15px;
     line-height: 1.45;
     margin-top: 5px;
     word-break: break-word;
   }
-  .del {
+
+  .item-btns {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .ibtn {
     background: none;
     border: none;
-    color: #9b92b0;
-    font-size: 18px;
+    color: var(--text-faint);
+    font-size: 14px;
     cursor: pointer;
-    padding: 0 4px;
+    padding: 3px 6px;
+    border-radius: 8px;
+    font-weight: 600;
   }
-  .del:hover {
-    color: #2b124c;
+
+  .ibtn:hover {
+    background: #f1effd;
+    color: var(--text-main);
   }
+
+  /* Правая панель: Встроенный Холст и панель форматирования */
+  .canvas-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 560px;
+  }
+
+  .canvas-title-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #ece8fc;
+    padding: 6px 2px 10px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-main);
+    background: transparent;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  .canvas-title-input::placeholder {
+    color: var(--text-faint);
+    font-weight: 600;
+  }
+
+  .fmt-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 7px;
+    background: #f7f6fe;
+    border: 1px solid #e2dcf8;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+
+  .fbtn {
+    background: #ffffff;
+    color: var(--text-main);
+    border: 1px solid #dcd6f7;
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .fbtn:hover {
+    background: var(--mint-bg);
+    border-color: var(--mint-act-border);
+    color: var(--mint-text);
+  }
+
+  .editor-area {
+    flex: 1;
+    min-height: 390px;
+    max-height: 65vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e2dcf8;
+    border-radius: 16px;
+    padding: 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-main);
+    outline: none;
+    box-shadow: inset 0 2px 6px rgba(43, 18, 76, 0.02);
+  }
+
+  .editor-area:focus {
+    border-color: var(--mint-act-border);
+  }
+
+  .editor-area:empty::before {
+    content: attr(data-placeholder);
+    color: var(--text-faint);
+    pointer-events: none;
+  }
+
+  .editor-area h2 {
+    font-size: 18px;
+    margin: 10px 0 6px;
+    color: var(--text-main);
+  }
+
+  .editor-area blockquote {
+    margin: 8px 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--mint-act-border);
+    background: var(--mint-bg);
+    border-radius: 0 10px 10px 0;
+    color: var(--mint-text);
+  }
+
+  .canvas-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Модальные окна и уведомления */
   .mbg {
     position: fixed;
     inset: 0;
@@ -211,46 +437,64 @@
     padding: 16px;
     z-index: 50;
   }
+
   .mod {
     background: #ffffff;
-    border: 1px solid #d5cef7;
+    border: 1px solid var(--glass-border);
     border-radius: 18px;
     padding: 20px;
     width: 100%;
-    max-width: 350px;
+    max-width: 390px;
     box-shadow: 0 10px 28px rgba(43, 18, 76, 0.14);
   }
+
   .mod h3 {
     margin: 0 0 8px;
-    color: #2b124c;
+    color: var(--text-main);
     font-size: 17px;
   }
+
+  .mod p {
+    font-size: 13px;
+    margin: 0 0 10px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
   .mod input {
     width: 100%;
-    padding: 10px;
-    border: 1px solid #d5cef7;
+    padding: 10px 12px;
+    border: 1px solid var(--glass-border);
     border-radius: 12px;
-    margin: 10px 0 14px;
-    font-size: 15px;
-    color: #2b124c;
+    margin: 6px 0 12px;
+    font-size: 14px;
+    color: var(--text-main);
     outline: none;
   }
+
+  .mod input:focus {
+    border-color: #9b8ce8;
+  }
+
   .mbtns {
     display: flex;
     gap: 8px;
+    margin-top: 4px;
   }
+
   .mbtns button {
     flex: 1;
     padding: 11px;
     border-radius: 12px;
-    font-size: 14px;
+    font-size: 13px;
   }
+
   .toast {
     position: fixed;
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
-    background: #2b124c;
+    background: var(--text-main);
     color: #ffffff;
     padding: 10px 18px;
     border-radius: 12px;
@@ -262,48 +506,88 @@
     transition: 0.25s;
     z-index: 100;
   }
+
   .toast.show {
     opacity: 1;
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1>Ежедневник-антихаос</h1>
-    <div>
-      <button class="gbtn sbtn" onclick="exp()">Перенос</button>
-      <button class="gbtn sbtn" onclick="openImp()">Вставить</button>
+
+<div class="workspace">
+  <!-- Левая колонка: Ежедневник-антихаос -->
+  <div class="panel">
+    <header>
+      <h1>Ежедневник-антихаос</h1>
+      <div class="hdr-actions">
+        <button class="gbtn sbtn cloud-btn" onclick="openCloud()" title="Настройка облачной синхронизации">
+          <span id="cDot" class="cloud-dot"></span>Облако
+        </button>
+        <button class="gbtn sbtn" onclick="exp()">Перенос</button>
+        <button class="gbtn sbtn" onclick="openImp()">Вставить</button>
+      </div>
+    </header>
+
+    <textarea id="in" placeholder="Пишите всё подряд или вставьте скриншот (Ctrl+V): идеи, купить, оплатить, напомнить..."></textarea>
+    <input type="file" id="imgIn" accept="image/*" style="display:none" onchange="readImg(this.files[0])">
+
+    <div class="act-row">
+      <button class="gbtn mbtn" onclick="go()">Разобрать хаос</button>
+      <button class="gbtn obtn" onclick="document.getElementById('imgIn').click()">Скриншот</button>
     </div>
-  </header>
 
-  <textarea id="in" placeholder="Пишите всё подряд или вставьте скриншот (Ctrl+V): идеи, купить, оплатить, напомнить..."></textarea>
-  <input type="file" id="imgIn" accept="image/*" style="display:none" onchange="readImg(this.files[0])">
+    <div id="ocrSt">Распознавание текста со скриншота...</div>
 
-  <div class="act-row">
-    <button class="gbtn mbtn" onclick="go()">Разобрать хаос</button>
-    <button class="gbtn obtn" onclick="document.getElementById('imgIn').click()">Скриншот</button>
+    <div class="tabs">
+      <button class="tab act" onclick="sf('all', this)">Активные</button>
+      <button class="tab" onclick="sf('idea', this)">Идеи</button>
+      <button class="tab" onclick="sf('task', this)">Задачи</button>
+      <button class="tab" onclick="sf('rem', this)">Напомнить</button>
+      <button class="tab" onclick="sf('buy', this)">Оплаты</button>
+      <button class="tab" onclick="sf('arc', this)">Архив</button>
+    </div>
+
+    <div id="list"></div>
   </div>
 
-  <div id="ocrSt">Распознавание текста со скриншота...</div>
+  <!-- Правая колонка: Встроенный Холст с форматированием -->
+  <div class="panel canvas-panel">
+    <header>
+      <h2>Холст и заметки</h2>
+      <div class="hdr-actions">
+        <button class="gbtn sbtn" onclick="copyCanvas()">Копировать текст</button>
+        <button class="gbtn sbtn" onclick="clearCanvas()">Очистить</button>
+      </div>
+    </header>
 
-  <div class="tabs">
-    <button class="tab act" onclick="sf('all', this)">Активные</button>
-    <button class="tab" onclick="sf('idea', this)">Идеи</button>
-    <button class="tab" onclick="sf('task', this)">Задачи</button>
-    <button class="tab" onclick="sf('rem', this)">Напомнить</button>
-    <button class="tab" onclick="sf('buy', this)">Оплаты</button>
-    <button class="tab" onclick="sf('arc', this)">Архив</button>
+    <input type="text" id="cTitle" class="canvas-title-input" placeholder="Заголовок документа или плана..." oninput="saveCanvas()">
+
+    <div class="fmt-bar">
+      <button class="fbtn" onclick="fmt('bold')" title="Жирный"><b>Ж</b></button>
+      <button class="fbtn" onclick="fmt('italic')" title="Курсив"><i>К</i></button>
+      <button class="fbtn" onclick="fmt('underline')" title="Подчёркнутый"><u>Ч</u></button>
+      <button class="fbtn" onclick="fmt('strikeThrough')" title="Зачёркнутый"><s>З</s></button>
+      <button class="fbtn" onclick="fmtBlock('H2')" title="Заголовок">Заголовок</button>
+      <button class="fbtn" onclick="fmt('insertUnorderedList')" title="Маркированный список">Список</button>
+      <button class="fbtn" onclick="fmt('insertOrderedList')" title="Нумерованный список">1. 2. 3.</button>
+      <button class="fbtn" onclick="fmtBlock('BLOCKQUOTE')" title="Выделенный блок">Цитата</button>
+      <button class="fbtn" onclick="fmt('removeFormat')" title="Сбросить стиль">Сброс</button>
+    </div>
+
+    <div id="cBody" class="editor-area" contenteditable="true" data-placeholder="Здесь можно писать длинные планы, конспекты и идеи или отправить сюда любую задачу из списка слева..." oninput="saveCanvas()"></div>
+
+    <div class="canvas-footer">
+      <span id="cStatus">Сохранено локально</span>
+      <span id="cCount">0 симв.</span>
+    </div>
   </div>
-
-  <div id="list"></div>
 </div>
 
 <!-- Модальное окно уточнения даты -->
 <div id="dm" class="mbg">
   <div class="mod">
     <h3>Уточнить дату оплаты</h3>
-    <p id="mt" style="font-size:14px;margin:0;color:#5c4b7d"></p>
+    <p id="mt"></p>
     <input type="date" id="dp">
     <div class="mbtns">
       <button class="gbtn" style="background:#f8f7fc;box-shadow:none" onclick="rd(0)">Без даты</button>
@@ -316,11 +600,25 @@
 <div id="im" class="mbg">
   <div class="mod">
     <h3>Вставить код переноса</h3>
-    <p style="font-size:13px;margin:0;color:#5c4b7d">Вставьте ранее скопированный код для восстановления записей</p>
+    <p>Вставьте ранее скопированный код для восстановления всех задач и содержимого Холста.</p>
     <input type="text" id="impIn" placeholder="Вставьте код сюда...">
     <div class="mbtns">
       <button class="gbtn" style="background:#f8f7fc;box-shadow:none" onclick="closeImp()">Отмена</button>
       <button class="gbtn" onclick="doImp()">Загрузить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно облачной синхронизации -->
+<div id="cm" class="mbg">
+  <div class="mod">
+    <h3>Облачная синхронизация</h3>
+    <p>Укажите URL вашей базы (например, Firebase Realtime Database: <i>https://ваша-база.firebaseio.com/notes.json</i>) для автоматической синхронизации между устройствами при наличии интернета.</p>
+    <input type="url" id="cloudUrl" placeholder="https://...firebaseio.com/notes.json">
+    <div class="mbtns">
+      <button class="gbtn" style="background:#f8f7fc;box-shadow:none" onclick="closeCloud()">Закрыть</button>
+      <button class="gbtn" onclick="syncNow()">Синхронизировать</button>
+      <button class="gbtn cloud-btn" onclick="saveCloudCfg()">Сохранить</button>
     </div>
   </div>
 </div>
@@ -336,9 +634,11 @@ const T = {
 };
 
 let A = JSON.parse(localStorage.getItem('ac1') || '[]');
+let C = JSON.parse(localStorage.getItem('ac_canvas') || '{"title":"","html":""}');
+let CLOUD_URL = localStorage.getItem('ac_cloud_url') || '';
 let F = 'all';
 let Q = [];
-let tt;
+let tt, syncTimer;
 
 function msg(s) {
   const el = document.getElementById('toast');
@@ -348,9 +648,16 @@ function msg(s) {
   tt = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+function updateCloudIndicator() {
+  const dot = document.getElementById('cDot');
+  if (CLOUD_URL) dot.classList.add('on');
+  else dot.classList.remove('on');
+}
+
 const sv = () => {
   localStorage.setItem('ac1', JSON.stringify(A));
   rn();
+  scheduleCloudPush();
 };
 
 function tp(s) {
@@ -464,6 +771,17 @@ function dl(id) {
   sv();
 }
 
+function toCanvas(id) {
+  let o = A.find(x => x.id === id);
+  if (!o) return;
+  const body = document.getElementById('cBody');
+  const p = document.createElement('p');
+  p.textContent = o.t;
+  body.appendChild(p);
+  saveCanvas();
+  msg('Отправлено на Холст');
+}
+
 function sf(f, b) {
   F = f;
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
@@ -501,19 +819,83 @@ function rn() {
               : ''}
           <div class="txt">${esc(i.t)}</div>
         </div>
-        <button class="del" onclick="dl(${i.id})">×</button>
+        <div class="item-btns">
+          <button class="ibtn" onclick="toCanvas(${i.id})" title="Отправить на Холст">На холст</button>
+          <button class="ibtn" onclick="dl(${i.id})" title="Удалить">×</button>
+        </div>
       </div>`).join('')
     : '<div style="text-align:center;color:#9b92b0;padding:24px">Пусто</div>';
 }
 
-function exp() {
+/* Функции встроенного Холста и форматирования */
+function initCanvas() {
+  document.getElementById('cTitle').value = C.title || '';
+  document.getElementById('cBody').innerHTML = C.html || '';
+  updateCanvasMeta();
+}
+
+function saveCanvas() {
+  C = {
+    title: document.getElementById('cTitle').value,
+    html: document.getElementById('cBody').innerHTML
+  };
+  localStorage.setItem('ac_canvas', JSON.stringify(C));
+  updateCanvasMeta();
+  document.getElementById('cStatus').textContent = 'Сохранено локально';
+  scheduleCloudPush();
+}
+
+function updateCanvasMeta() {
+  const txt = document.getElementById('cBody').innerText || '';
+  document.getElementById('cCount').textContent = txt.trim().length + ' симв.';
+}
+
+function fmt(cmd) {
+  document.getElementById('cBody').focus();
+  document.execCommand(cmd, false, null);
+  saveCanvas();
+}
+
+function fmtBlock(tag) {
+  document.getElementById('cBody').focus();
+  document.execCommand('formatBlock', false, tag);
+  saveCanvas();
+}
+
+function copyCanvas() {
+  const title = document.getElementById('cTitle').value.trim();
+  const text = document.getElementById('cBody').innerText.trim();
+  const full = title ? title + '\n\n' + text : text;
+  if (!full) {
+    msg('Холст пуст');
+    return;
+  }
   let t = document.createElement('textarea');
-  t.value = btoa(unescape(encodeURIComponent(JSON.stringify(A))));
+  t.value = full;
   document.body.appendChild(t);
   t.select();
   document.execCommand('copy');
   t.remove();
-  msg('Код переноса скопирован в буфер обмена');
+  msg('Текст с Холста скопирован');
+}
+
+function clearCanvas() {
+  document.getElementById('cTitle').value = '';
+  document.getElementById('cBody').innerHTML = '';
+  saveCanvas();
+  msg('Холст очищен');
+}
+
+/* Перенос и восстановление (включает и задачи, и Холст) */
+function exp() {
+  const payload = { tasks: A, canvas: C };
+  let t = document.createElement('textarea');
+  t.value = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  document.body.appendChild(t);
+  t.select();
+  document.execCommand('copy');
+  t.remove();
+  msg('Код переноса (задачи + Холст) скопирован');
 }
 
 function openImp() {
@@ -529,16 +911,115 @@ function doImp() {
   let c = document.getElementById('impIn').value.trim();
   if (!c) return;
   try {
-    A = JSON.parse(decodeURIComponent(escape(atob(c))));
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(c))));
+    if (Array.isArray(parsed)) {
+      A = parsed;
+    } else if (parsed && typeof parsed === 'object') {
+      if (Array.isArray(parsed.tasks)) A = parsed.tasks;
+      if (parsed.canvas) {
+        C = parsed.canvas;
+        localStorage.setItem('ac_canvas', JSON.stringify(C));
+        initCanvas();
+      }
+    }
     sv();
     closeImp();
-    msg('Записи успешно восстановлены');
+    msg('Данные успешно восстановлены');
   } catch (e) {
     msg('Ошибка: неверный код переноса');
   }
 }
 
+/* Облачная синхронизация (работает при подключении к сети, офлайн — локально) */
+function openCloud() {
+  document.getElementById('cloudUrl').value = CLOUD_URL;
+  document.getElementById('cm').style.display = 'flex';
+}
+
+function closeCloud() {
+  document.getElementById('cm').style.display = 'none';
+}
+
+function saveCloudCfg() {
+  CLOUD_URL = document.getElementById('cloudUrl').value.trim();
+  localStorage.setItem('ac_cloud_url', CLOUD_URL);
+  updateCloudIndicator();
+  closeCloud();
+  if (CLOUD_URL) {
+    msg('Адрес облака сохранён');
+    pushToCloud();
+  } else {
+    msg('Облако отключено, работаем локально');
+  }
+}
+
+function scheduleCloudPush() {
+  if (!CLOUD_URL || !navigator.onLine) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(pushToCloud, 1500);
+}
+
+async function pushToCloud() {
+  if (!CLOUD_URL || !navigator.onLine) return;
+  try {
+    await fetch(CLOUD_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tasks: A, canvas: C, updatedAt: Date.now() })
+    });
+    document.getElementById('cStatus').textContent = 'Синхронизировано с облаком';
+  } catch (e) {
+    document.getElementById('cStatus').textContent = 'Сохранено локально (офлайн)';
+  }
+}
+
+async function pullFromCloud() {
+  if (!CLOUD_URL || !navigator.onLine) return;
+  try {
+    const r = await fetch(CLOUD_URL);
+    if (!r.ok) return;
+    const data = await r.json();
+    if (data && typeof data === 'object') {
+      if (Array.isArray(data.tasks)) {
+        A = data.tasks;
+        localStorage.setItem('ac1', JSON.stringify(A));
+        rn();
+      }
+      if (data.canvas) {
+        C = data.canvas;
+        localStorage.setItem('ac_canvas', JSON.stringify(C));
+        initCanvas();
+      }
+      document.getElementById('cStatus').textContent = 'Загружено из облака';
+    }
+  } catch (e) {
+    document.getElementById('cStatus').textContent = 'Работает локально (офлайн)';
+  }
+}
+
+async function syncNow() {
+  const url = document.getElementById('cloudUrl').value.trim();
+  if (!url) {
+    msg('Введите URL базы данных');
+    return;
+  }
+  CLOUD_URL = url;
+  localStorage.setItem('ac_cloud_url', CLOUD_URL);
+  updateCloudIndicator();
+  await pullFromCloud();
+  await pushToCloud();
+  closeCloud();
+  msg('Синхронизация завершена');
+}
+
+window.addEventListener('online', () => {
+  if (CLOUD_URL) pushToCloud();
+});
+
+updateCloudIndicator();
+initCanvas();
 rn();
+if (CLOUD_URL) pullFromCloud();
 </script>
 </body>
 </html>
