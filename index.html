@@ -22,7 +22,6 @@
     --blue-border: #cce2ff;
     --gray-soft: #f5f5f7;
     --gray-border: #e2e2e8;
-    --card-bg: #ffffff;
   }
 
   * {
@@ -42,62 +41,112 @@
     overflow-x: hidden;
   }
 
-  /* Основной адаптивный каркас: 1 колонка на телефоне, органичный сплит на ПК при открытом Холсте */
-  .layout {
+  /* Адаптивный каркас: на телефоне 1 колонка, на ПК слева столбик вкладок + центр чат + справа Холст */
+  .app-shell {
     display: flex;
+    flex-direction: column;
     width: 100%;
     max-width: 640px;
     min-height: 100dvh;
     margin: 0 auto;
-    transition: max-width 0.25s ease;
+    padding: 12px 14px 20px;
   }
 
-  @media (min-width: 960px) {
-    .layout.canvas-open {
-      max-width: 1260px;
-      gap: 18px;
-      padding: 16px;
-      height: 100dvh;
-      overflow: hidden;
-    }
-    .layout.canvas-open .main-pane {
-      flex: 1.1;
-      border: 1px solid #e6e2f8;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 8px 30px rgba(43, 18, 76, 0.06);
-      height: 100%;
-      overflow-y: auto;
-    }
-    .layout.canvas-open .canvas-pane {
-      display: flex;
-      flex: 1;
-      border: 1px solid #d5cef7;
-      border-radius: 22px;
-      background: #ffffff;
-      box-shadow: 0 8px 30px rgba(43, 18, 76, 0.08);
-      height: 100%;
-      overflow: hidden;
-    }
-  }
-
-  .main-pane {
-    width: 100%;
+  .work-grid {
     display: flex;
     flex-direction: column;
-    padding: 14px 14px 20px;
+    flex: 1;
+    gap: 12px;
   }
 
-  /* Верхняя шапка и поиск */
+  /* Десктопная раскладка как на зелёной разметке: слева столбик вкладок, по центру лента, справа Холст */
+  @media (min-width: 960px) {
+    .app-shell {
+      max-width: 1380px;
+      height: 100dvh;
+      padding: 16px 20px;
+      overflow: hidden;
+    }
+
+    .work-grid {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 16px;
+      height: calc(100dvh - 86px);
+      overflow: hidden;
+    }
+
+    .sidebar-col {
+      width: 225px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e6e2f8;
+      border-radius: 20px;
+      padding: 12px;
+      overflow-y: auto;
+      box-shadow: 0 6px 24px rgba(43, 18, 76, 0.05);
+    }
+
+    .tabs-grid {
+      display: flex !important;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .center-col {
+      flex: 1.15;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e6e2f8;
+      border-radius: 20px;
+      padding: 14px 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(43, 18, 76, 0.05);
+    }
+
+    .chat-feed {
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .canvas-pane {
+      flex: 1;
+      border: 1px solid #d5cef7;
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 0 6px 24px rgba(43, 18, 76, 0.07);
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .app-shell.canvas-closed .canvas-pane {
+      display: none !important;
+    }
+  }
+
+  /* Верхняя общая шапка: слева заголовок + Облако/Очистить, справа поиск */
   .top-header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    gap: 10px;
+    margin-bottom: 12px;
   }
 
-  .top-header h1 {
+  .header-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .header-left h1 {
     font-size: 20px;
     font-weight: 800;
     margin: 0;
@@ -108,53 +157,46 @@
     font-size: 11px;
     color: var(--ink-muted);
     font-weight: 600;
+    padding: 3px 8px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    border: 1px solid #ece8f8;
   }
 
   .search-box {
     width: 100%;
-    padding: 10px 14px;
+    max-width: 300px;
+    padding: 8px 13px;
     border-radius: 14px;
     border: 1px solid #e2dcf8;
     background: rgba(255, 255, 255, 0.95);
-    font-size: 14px;
+    font-size: 13px;
     color: var(--ink);
     outline: none;
-    margin-bottom: 10px;
     box-shadow: 0 2px 8px rgba(43, 18, 76, 0.03);
   }
-  .search-box:focus {
-    border-color: #9b8ce8;
+  @media (max-width: 959px) {
+    .search-box { max-width: 100%; }
   }
-
-  /* Ряд системных кнопок: Облако, Файл, Загрузить, Очистить */
-  .sys-row {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
+  .search-box:focus { border-color: #9b8ce8; }
 
   .pill-btn {
     background: #ffffff;
     color: var(--ink);
     border: 1px solid #dcd6f7;
-    border-radius: 14px;
-    padding: 6px 12px;
+    border-radius: 13px;
+    padding: 6px 11px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: 0.15s;
     box-shadow: 0 2px 6px rgba(43, 18, 76, 0.04);
+    white-space: nowrap;
   }
-  .pill-btn:hover {
-    background: var(--lav);
-  }
-  .pill-btn.active-lav {
-    background: var(--lav-act);
-    border-color: #9b8ce8;
-  }
+  .pill-btn:hover { background: var(--lav); }
+  .pill-btn.active-lav { background: var(--lav-act); border-color: #9b8ce8; }
 
-  /* Сетка вкладок 3 в ряд как на скриншоте */
+  /* Сетка вкладок: на телефоне 3 в ряд сверху, на ПК столбиком слева */
   .tabs-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -165,7 +207,7 @@
   .tab-card {
     position: relative;
     border-radius: 14px;
-    padding: 9px 10px;
+    padding: 9px 11px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -180,6 +222,7 @@
     justify-content: space-between;
     transition: 0.15s;
     word-break: break-word;
+    user-select: none;
   }
 
   .tab-card.t-chat { background: #f4f2fe; border-color: #dcd6f7; }
@@ -189,14 +232,13 @@
   .tab-card.t-edit { background: var(--blue-soft); border-color: var(--blue-border); }
   .tab-card.t-arc  { background: var(--gray-soft); border-color: var(--gray-border); color: var(--ink-muted); }
 
-  /* Пользовательские вкладки проектов — нежно-зелёные */
+  /* Пользовательские вкладки — нежно-зелёные */
   .tab-card.t-custom {
     background: var(--green-soft);
     border-color: var(--green-border);
     color: var(--green-ink);
-    padding-right: 34px;
-    min-height: 54px;
-    align-items: flex-start;
+    padding-right: 36px;
+    min-height: 44px;
   }
 
   .tab-card.selected {
@@ -204,22 +246,29 @@
     font-weight: 700;
   }
 
+  /* Подсветка вкладки при перетаскивании на неё сообщения */
+  .tab-card.drag-over {
+    box-shadow: 0 0 0 2.5px #1b5e36 !important;
+    transform: scale(1.02);
+    background: #dcfce7 !important;
+  }
+
   .tab-actions {
     position: absolute;
-    top: 5px;
+    top: 50%;
+    transform: translateY(-50%);
     right: 5px;
     display: flex;
-    gap: 3px;
+    gap: 2px;
   }
 
   .tab-mini-btn {
-    background: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.8);
     border: none;
     border-radius: 6px;
     width: 18px;
     height: 18px;
     font-size: 11px;
-    line-height: 1;
     color: var(--ink-muted);
     cursor: pointer;
     display: flex;
@@ -227,22 +276,18 @@
     justify-content: center;
     padding: 0;
   }
-  .tab-mini-btn:hover {
-    background: #ffffff;
-    color: var(--ink);
-  }
+  .tab-mini-btn:hover { background: #ffffff; color: var(--ink); }
 
   .add-tab-btn {
     width: 100%;
     padding: 9px;
     border-radius: 14px;
     border: 1.5px dashed #cfc7f5;
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.75);
     color: var(--ink-muted);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    margin-bottom: 14px;
     transition: 0.15s;
   }
   .add-tab-btn:hover {
@@ -251,13 +296,22 @@
     border-color: #9b8ce8;
   }
 
-  .divider {
-    height: 1px;
-    background: #ece8f8;
-    margin: 2px 0 12px;
+  .drag-hint {
+    font-size: 11px;
+    color: #9b92b0;
+    text-align: center;
+    margin-top: 8px;
+    line-height: 1.35;
+  }
+  @media (max-width: 959px) { .drag-hint { display: none; } }
+
+  /* Центральная панель: шапка раздела и панель инструментов */
+  .center-col {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
-  /* Заголовок активного раздела и его кнопки */
   .section-bar {
     display: flex;
     flex-wrap: wrap;
@@ -265,12 +319,6 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 10px;
-  }
-
-  .section-title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
   }
 
   .section-title {
@@ -286,12 +334,12 @@
     align-items: center;
   }
 
-  /* Панель форматирования текста: Ж Ч З Маркер Ссылка Сброс # */
+  /* Панель форматирования: Ж Ч З Маркер Ссылка Сброс # */
   .fmt-bar {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .fmt-btn {
@@ -305,43 +353,83 @@
     cursor: pointer;
     box-shadow: 0 1px 4px rgba(43, 18, 76, 0.04);
   }
-  .fmt-btn:hover {
-    background: var(--lav);
-  }
+  .fmt-btn:hover { background: var(--lav); }
 
-  /* Лента сообщений в стиле Telegram */
+  /* Спец-панель для вкладки «Редактор» (загрузка файлов + экспорт в Word) */
+  .editor-file-bar {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--blue-soft);
+    border: 1px solid var(--blue-border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .editor-file-bar.visible { display: flex; }
+
+  /* Спец-панель для вкладки «Карта» (Аккаунты, почты, браузеры, сервисы) */
+  .vault-bar {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px;
+    background: var(--green-soft);
+    border: 1px solid var(--green-border);
+    border-radius: 16px;
+    margin-bottom: 12px;
+  }
+  .vault-bar.visible { display: flex; }
+
+  .vault-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  @media (max-width: 520px) { .vault-grid { grid-template-columns: 1fr; } }
+
+  .vault-in {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid #bfe6ce;
+    background: #ffffff;
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+  }
+  .vault-in:focus { border-color: #1b5e36; }
+
+  /* Лента сообщений (Telegram-стиль) */
   .chat-feed {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 9px;
-    min-height: 220px;
-    margin-bottom: 12px;
+    min-height: 200px;
+    margin-bottom: 10px;
   }
 
   .empty-state {
     text-align: center;
     color: #9b92b0;
     font-size: 14px;
-    padding: 46px 16px;
+    padding: 40px 16px;
   }
 
   .msg-bubble {
     background: #ffffff;
     border: 1px solid #e6e2f8;
     border-radius: 16px;
-    padding: 11px 13px;
+    padding: 10px 13px;
     box-shadow: 0 3px 10px rgba(43, 18, 76, 0.04);
     position: relative;
     transition: 0.15s;
   }
-  .msg-bubble.done {
-    opacity: 0.65;
-    background: #faf9fd;
-  }
-  .msg-bubble.done .msg-body {
-    text-decoration: line-through;
-    color: #8c82a3;
+  .msg-bubble.dragging {
+    opacity: 0.45;
+    border: 1.5px dashed #6b4ce6;
   }
 
   .msg-top {
@@ -349,7 +437,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   .msg-badges {
@@ -359,13 +447,19 @@
     gap: 5px;
   }
 
-  .msg-chk {
-    width: 17px;
-    height: 17px;
-    accent-color: #5b3cc4;
-    cursor: pointer;
-    margin: 0;
+  .drag-handle {
+    cursor: grab;
+    color: #9b92b0;
+    font-size: 13px;
+    padding: 1px 5px;
+    border-radius: 6px;
+    user-select: none;
   }
+  .drag-handle:hover {
+    background: var(--lav);
+    color: var(--ink);
+  }
+  .drag-handle:active { cursor: grabbing; }
 
   .badge {
     font-size: 11px;
@@ -385,7 +479,7 @@
   .msg-controls {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
   }
 
   .msg-act {
@@ -395,15 +489,12 @@
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    padding: 2px 6px;
+    padding: 3px 6px;
     border-radius: 6px;
   }
-  .msg-act:hover {
-    background: var(--lav);
-    color: var(--ink);
-  }
+  .msg-act:hover { background: var(--lav); color: var(--ink); }
 
-  /* Редактируемое прямо на месте тело сообщения (можно выделять часть текста и форматировать) */
+  /* Редактируемый прямо на месте текст сообщения */
   .msg-body {
     font-size: 15px;
     line-height: 1.48;
@@ -411,8 +502,10 @@
     word-break: break-word;
     outline: none;
     min-height: 22px;
-    padding: 2px 4px;
+    padding: 3px 5px;
     border-radius: 8px;
+    user-select: text;
+    -webkit-user-select: text;
   }
   .msg-body:focus {
     background: #fcfbff;
@@ -424,9 +517,41 @@
     padding: 0 3px;
     border-radius: 4px;
   }
-  .msg-body a {
-    color: #5b3cc4;
-    text-decoration: underline;
+  .msg-body a { color: #5b3cc4; text-decoration: underline; }
+
+  /* Карточка аккаунта внутри вкладки «Карта» */
+  .vault-card {
+    background: #f9fefb;
+    border: 1px solid var(--green-border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    font-size: 13px;
+  }
+  @media (max-width: 520px) { .vault-card { grid-template-columns: 1fr; } }
+  .vault-field {
+    background: #ffffff;
+    border: 1px solid #e2f3e8;
+    border-radius: 8px;
+    padding: 4px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .vault-field span {
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .vault-field b {
+    font-weight: 600;
+    color: var(--ink);
+    word-break: break-all;
+    user-select: all;
   }
 
   .msg-time {
@@ -436,30 +561,30 @@
     margin-top: 4px;
   }
 
-  /* Нижнее окно ввода в стиле Telegram (растёт по мере ввода текста, не перекрывается клавиатурой) */
+  /* Нижнее окно ввода (растёт по мере ввода, не перекрывается клавиатурой) */
   .composer-wrap {
     position: sticky;
-    bottom: 8px;
-    background: rgba(255, 255, 255, 0.96);
+    bottom: 6px;
+    background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(10px);
     border: 1px solid #d5cef7;
     border-radius: 18px;
-    padding: 10px;
-    box-shadow: 0 6px 24px rgba(43, 18, 76, 0.09);
+    padding: 9px 10px;
+    box-shadow: 0 6px 24px rgba(43, 18, 76, 0.08);
     z-index: 20;
   }
 
   .composer-input {
     width: 100%;
-    min-height: 52px;
-    max-height: 240px;
+    min-height: 46px;
+    max-height: 220px;
     overflow-y: auto;
     border: none;
     outline: none;
     font-size: 15px;
     line-height: 1.45;
     color: var(--ink);
-    padding: 2px 4px 8px;
+    padding: 2px 4px 7px;
     word-break: break-word;
   }
   .composer-input:empty:before {
@@ -488,41 +613,43 @@
     color: var(--ink);
     border: 1px solid #b8acee;
     border-radius: 12px;
-    padding: 8px 16px;
+    padding: 7px 15px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 3px 10px rgba(43, 18, 76, 0.08);
     transition: 0.15s;
   }
-  .send-btn:hover {
-    background: #dfd8fb;
-  }
+  .send-btn:hover { background: #dfd8fb; }
 
   #ocrSt {
     font-size: 12px;
     color: var(--ink-muted);
-    padding: 6px 0 2px;
+    padding: 5px 0 2px;
     display: none;
     text-align: center;
   }
 
-  /* Встроенный Холст (сбоку на ПК, на весь экран / поверх на мобильном при нажатии кнопки «Холст») */
+  /* Встроенный Холст (сбоку на ПК, поверх на телефоне при нажатии «Холст») */
   .canvas-pane {
-    display: none;
+    display: flex;
     flex-direction: column;
-    padding: 16px;
+    padding: 14px 16px;
     background: #ffffff;
   }
 
   @media (max-width: 959px) {
-    .layout.canvas-open .main-pane {
+    .canvas-pane { display: none; }
+    .app-shell.mobile-canvas-open .work-grid > .sidebar-col,
+    .app-shell.mobile-canvas-open .work-grid > .center-col {
       display: none;
     }
-    .layout.canvas-open .canvas-pane {
+    .app-shell.mobile-canvas-open .canvas-pane {
       display: flex;
       width: 100%;
-      min-height: 100dvh;
+      min-height: calc(100dvh - 80px);
+      border: 1px solid #d5cef7;
+      border-radius: 20px;
     }
   }
 
@@ -530,7 +657,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
     margin-bottom: 10px;
   }
 
@@ -538,10 +666,10 @@
     width: 100%;
     border: none;
     border-bottom: 1px solid #ece8f8;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
     color: var(--ink);
-    padding: 6px 2px 8px;
+    padding: 5px 2px 7px;
     margin-bottom: 10px;
     outline: none;
     background: transparent;
@@ -550,7 +678,7 @@
   .canvas-editor {
     flex: 1;
     width: 100%;
-    min-height: 320px;
+    min-height: 280px;
     border: 1px solid #e6e2f8;
     border-radius: 16px;
     padding: 14px;
@@ -601,17 +729,9 @@
     max-width: 380px;
     box-shadow: 0 12px 32px rgba(43, 18, 76, 0.16);
   }
-  .mod h3 {
-    margin: 0 0 8px;
-    font-size: 17px;
-  }
-  .mod p {
-    margin: 0 0 10px;
-    font-size: 13px;
-    color: var(--ink-muted);
-    line-height: 1.4;
-  }
-  .mod input {
+  .mod h3 { margin: 0 0 8px; font-size: 17px; }
+  .mod p { margin: 0 0 10px; font-size: 13px; color: var(--ink-muted); line-height: 1.4; }
+  .mod input, .mod select {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #d5cef7;
@@ -620,11 +740,9 @@
     color: var(--ink);
     margin-bottom: 12px;
     outline: none;
+    background: #ffffff;
   }
-  .mbtns {
-    display: flex;
-    gap: 8px;
-  }
+  .mbtns { display: flex; gap: 8px; }
   .mbtns button {
     flex: 1;
     padding: 10px;
@@ -636,9 +754,7 @@
     background: var(--lav);
     color: var(--ink);
   }
-  .mbtns button.sec {
-    background: #f8f7fc;
-  }
+  .mbtns button.sec { background: #f8f7fc; }
 
   .toast {
     position: fixed;
@@ -657,107 +773,129 @@
     transition: 0.2s;
     z-index: 200;
   }
-  .toast.show {
-    opacity: 1;
-  }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 
-<div class="layout" id="layout">
-  <!-- ЛЕВАЯ / ОСНОВНАЯ ПАНЕЛЬ (Мобильный и ПК) -->
-  <div class="main-pane">
-    <div class="top-header">
+<div class="app-shell" id="appShell">
+  <!-- ОБЩАЯ ВЕРХНЯЯ ШАПКА (слева название, Облако и Очистить; справа поиск) -->
+  <div class="top-header">
+    <div class="header-left">
       <h1>Ежедневник-антихаос</h1>
+      <button class="pill-btn" id="cloudBtn" onclick="openCloudModal()">Облако</button>
+      <button class="pill-btn" onclick="clearCurrentTab()">Очистить</button>
       <span class="cloud-badge" id="cloudTime">Локально</span>
     </div>
-
     <input type="text" class="search-box" id="searchIn" placeholder="Поиск по слову..." oninput="renderFeed()">
-
-    <div class="sys-row">
-      <button class="pill-btn" id="cloudBtn" onclick="openCloudModal()">Облако</button>
-      <button class="pill-btn" onclick="exportFile()">Файл</button>
-      <button class="pill-btn" onclick="document.getElementById('fileIn').click()">Загрузить</button>
-      <button class="pill-btn" onclick="clearCurrentTab()">Очистить</button>
-      <input type="file" id="fileIn" accept=".json" style="display:none" onchange="importFile(this.files[0])">
-    </div>
-
-    <!-- Сетка вкладок -->
-    <div class="tabs-grid" id="tabsGrid"></div>
-    <button class="add-tab-btn" onclick="openTabModal()">+ Добавить вкладку</button>
-
-    <div class="divider"></div>
-
-    <!-- Шапка активной вкладки -->
-    <div class="section-bar">
-      <div class="section-title-wrap">
-        <h2 class="section-title" id="secTitle">Главный чат</h2>
-      </div>
-      <div class="section-tools">
-        <button class="pill-btn" onclick="toggleStructure()">Структура</button>
-        <button class="pill-btn" id="voiceBtn" onclick="toggleVoice()">Голос</button>
-        <button class="pill-btn" onclick="copyTabText()">Копировать</button>
-        <button class="pill-btn active-lav" id="canvasToggleBtn" onclick="toggleCanvas()">Холст</button>
-      </div>
-    </div>
-
-    <!-- Панель форматирования текста (работает для выделенного фрагмента в любом сообщении или в поле ввода) -->
-    <div class="fmt-bar">
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('bold')" title="Жирный">Ж</button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('underline')" title="Подчёркнутый"><u>Ч</u></button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('strikeThrough')" title="Зачёркнутый"><s>З</s></button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyHighlight()" title="Выделить маркером">Маркер</button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); openLinkModal()" title="Вставить ссылку">Ссылка</button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('removeFormat')" title="Сбросить стиль">Сброс</button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()" title="Добавить тег / заголовок">#</button>
-    </div>
-
-    <!-- Лента сообщений (Telegram-стиль) -->
-    <div class="chat-feed" id="chatFeed"></div>
-
-    <!-- Окно ввода сообщений снизу -->
-    <div class="composer-wrap">
-      <div id="composer" class="composer-input" contenteditable="true" data-placeholder="Напишите сообщение, идею, оплату или вставьте скриншот (Ctrl+V)..." onkeydown="handleComposerKey(event)"></div>
-      <div id="ocrSt">Распознавание текста со скриншота...</div>
-      <div class="composer-footer">
-        <div class="composer-left">
-          <button class="pill-btn" onclick="document.getElementById('imgIn').click()">Скриншот</button>
-          <input type="file" id="imgIn" accept="image/*" style="display:none" onchange="readImg(this.files[0])">
-        </div>
-        <button class="send-btn" onclick="sendMessage()">Отправить</button>
-      </div>
-    </div>
   </div>
 
-  <!-- ПРАВАЯ ПАНЕЛЬ: ХОЛСТ (Органично открывается сбоку на ПК и полноэкранно на телефоне) -->
-  <div class="canvas-pane" id="canvasPane">
-    <div class="canvas-head">
-      <strong style="font-size:16px">Холст</strong>
-      <div style="display:flex;gap:6px">
-        <button class="pill-btn" onclick="copyCanvas()">Копировать</button>
-        <button class="pill-btn" onclick="clearCanvas()">Очистить</button>
-        <button class="pill-btn active-lav" onclick="toggleCanvas()">Закрыть</button>
+  <!-- РАБОЧАЯ СЕТКА: на ПК [Слева столбик вкладок] + [Центр чат] + [Справа Холст] -->
+  <div class="work-grid">
+    <!-- ЛЕВАЯ КОЛОНКА ВКЛАДОК (столбиком на ПК, сверху сеткой на телефоне) -->
+    <aside class="sidebar-col">
+      <div class="tabs-grid" id="tabsGrid"></div>
+      <button class="add-tab-btn" onclick="openTabModal()">+ Добавить вкладку</button>
+      <div class="drag-hint">Перетащите любое сообщение за значок ⋮⋮ на нужную вкладку</div>
+    </aside>
+
+    <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА: ЛЕНТА СООБЩЕНИЙ И ВВОД -->
+    <main class="center-col">
+      <div class="section-bar">
+        <h2 class="section-title" id="secTitle">Главный чат</h2>
+        <div class="section-tools">
+          <button class="pill-btn" onclick="toggleStructure()">Структура</button>
+          <button class="pill-btn" onclick="copyTabText()">Копировать</button>
+          <button class="pill-btn" onclick="exportTabToWord()" title="Скачать записи вкладки в Word">В Word</button>
+          <button class="pill-btn active-lav" onclick="toggleCanvas()">Холст</button>
+        </div>
       </div>
-    </div>
 
-    <input type="text" class="canvas-title-in" id="canvasTitle" placeholder="Название документа или проекта..." oninput="saveCanvas()">
+      <!-- Панель форматирования текста -->
+      <div class="fmt-bar">
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('bold')" title="Жирный">Ж</button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('underline')" title="Подчёркнутый"><u>Ч</u></button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('strikeThrough')" title="Зачёркнутый"><s>З</s></button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyHighlight()" title="Выделить маркером">Маркер</button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); openLinkModal()" title="Вставить ссылку">Ссылка</button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('removeFormat')" title="Сбросить стиль">Сброс</button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()" title="Тег / заголовок">#</button>
+      </div>
 
-    <div class="fmt-bar">
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('bold')">Ж</button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('underline')"><u>Ч</u></button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('strikeThrough')"><s>З</s></button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyHighlight()">Маркер</button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); openLinkModal()">Ссылка</button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('removeFormat')">Сброс</button>
-      <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()">#</button>
-    </div>
+      <!-- Панель работы с файлами — отображается ТОЛЬКО во вкладке «Редактор» -->
+      <div class="editor-file-bar" id="editorFileBar">
+        <span style="font-size:12px;font-weight:700;color:#1e40af;margin-right:4px">Файлы и экспорт:</span>
+        <button class="pill-btn" onclick="document.getElementById('docFileIn').click()">Загрузить текст (.txt/.html/.md)</button>
+        <button class="pill-btn" onclick="exportBackupJson()">Скачать резервную копию (.json)</button>
+        <button class="pill-btn" onclick="document.getElementById('backupFileIn').click()">Восстановить копию</button>
+        <button class="pill-btn" onclick="exportTabToWord()">Скачать в Word (.doc)</button>
+        <input type="file" id="docFileIn" accept=".txt,.md,.html,.csv,.json" style="display:none" onchange="importTextDocument(this.files[0])">
+        <input type="file" id="backupFileIn" accept=".json" style="display:none" onchange="importBackupJson(this.files[0])">
+      </div>
 
-    <div id="canvasEditor" class="canvas-editor" contenteditable="true" data-placeholder="Свободное пространство для больших планов, текстов и собранных идей..." oninput="saveCanvas()"></div>
+      <!-- Конструктор карточек аккаунтов/браузеров — отображается ТОЛЬКО во вкладке «Карта» -->
+      <div class="vault-bar" id="vaultBar">
+        <div style="font-size:12px;font-weight:700;color:var(--green-ink)">Добавить запись: сервис, почта, браузер, логин или заметка</div>
+        <div class="vault-grid">
+          <input type="text" class="vault-in" id="vService" placeholder="Сервис / Сайт (напр. Google, GitHub)">
+          <input type="text" class="vault-in" id="vBrowser" placeholder="Браузер / Профиль (напр. Brave, Chrome 2)">
+          <input type="text" class="vault-in" id="vEmail" placeholder="Почта / Логин">
+          <input type="text" class="vault-in" id="vNote" placeholder="Пароль-подсказка / Привязка / Заметка">
+        </div>
+        <div style="display:flex;justify-content:flex-end">
+          <button class="send-btn" style="background:#dcfce7;border-color:#86efac;color:var(--green-ink)" onclick="addVaultItem()">Сохранить в Карту</button>
+        </div>
+      </div>
 
-    <div class="canvas-foot">
-      <span id="canvasStatus">Сохранено</span>
-      <span id="canvasChars">0 симв.</span>
-    </div>
+      <!-- Лента сообщений (Telegram-стиль) -->
+      <div class="chat-feed" id="chatFeed"></div>
+
+      <!-- Окно ввода сообщений снизу с кнопками Голос и Картинка -->
+      <div class="composer-wrap">
+        <div id="composer" class="composer-input" contenteditable="true" data-placeholder="Напишите сообщение или вставьте скриншот (Ctrl+V)..." onkeydown="handleComposerKey(event)"></div>
+        <div id="ocrSt">Распознавание текста со скриншота...</div>
+        <div class="composer-footer">
+          <div class="composer-left">
+            <button class="pill-btn" id="voiceBtn" onclick="toggleVoice()">Голос</button>
+            <button class="pill-btn" onclick="document.getElementById('imgIn').click()">Картинка</button>
+            <input type="file" id="imgIn" accept="image/*" style="display:none" onchange="readImg(this.files[0])">
+          </div>
+          <button class="send-btn" onclick="sendMessage()">Отправить</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ПРАВАЯ КОЛОНКА: ХОЛСТ (сбоку на ПК, полноэкранно на телефоне) -->
+    <section class="canvas-pane" id="canvasPane">
+      <div class="canvas-head">
+        <strong style="font-size:16px">Холст</strong>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="pill-btn" onclick="copyCanvas()">Копировать</button>
+          <button class="pill-btn" onclick="exportCanvasToWord()">Скачать в Word</button>
+          <button class="pill-btn" onclick="clearCanvas()">Очистить</button>
+          <button class="pill-btn active-lav" onclick="toggleCanvas()">Закрыть</button>
+        </div>
+      </div>
+
+      <input type="text" class="canvas-title-in" id="canvasTitle" placeholder="Название документа или проекта..." oninput="saveCanvas()">
+
+      <div class="fmt-bar">
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('bold')">Ж</button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('underline')"><u>Ч</u></button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('strikeThrough')"><s>З</s></button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyHighlight()">Маркер</button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); openLinkModal()">Ссылка</button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); applyFmt('removeFormat')">Сброс</button>
+        <button class="fmt-btn" onmousedown="event.preventDefault(); insertHash()">#</button>
+      </div>
+
+      <div id="canvasEditor" class="canvas-editor" contenteditable="true" data-placeholder="Свободное пространство для больших планов, текстов и собранных идей..." oninput="saveCanvas()"></div>
+
+      <div class="canvas-foot">
+        <span id="canvasStatus">Сохранено</span>
+        <span id="canvasChars">0 симв.</span>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -770,6 +908,19 @@
     <div class="mbtns">
       <button class="sec" onclick="closeModal('tabModal')">Отмена</button>
       <button onclick="saveTabModal()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно: Перенести сообщение (удобно и на телефоне, и на ПК) -->
+<div class="mbg" id="moveModal">
+  <div class="mod">
+    <h3>Перенести сообщение во вкладку</h3>
+    <p>Выберите раздел, куда переместить эту запись:</p>
+    <select id="moveTabSelect"></select>
+    <div class="mbtns">
+      <button class="sec" onclick="closeModal('moveModal')">Отмена</button>
+      <button onclick="confirmMoveModal()">Перенести</button>
     </div>
   </div>
 </div>
@@ -817,8 +968,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// Устойчивое хранилище (работает и в обычных браузерах, и в Brave/Safari даже при строгих настройках)
-const STORAGE_KEY = 'antichaos_v3_data';
+const STORAGE_KEY = 'antichaos_v4_data';
 let memoryFallback = null;
 
 function readStorage() {
@@ -836,7 +986,6 @@ function writeStorage(obj) {
   } catch (e) {}
 }
 
-// Стандартные вкладки в точности по скриншотам
 const BASE_TABS = [
   { id: 'chat', name: 'Главный чат', cls: 't-chat', custom: false },
   { id: 'idea', name: 'Идеи',        cls: 't-idea', custom: false },
@@ -859,12 +1008,13 @@ if (!Array.isArray(state.messages)) state.messages = [];
 
 let activeTabId = 'chat';
 let editingTabId = null;
+let moveTargetMsgId = null;
+let draggedMsgId = null;
 let dateTargetId = null;
 let savedRange = null;
 let groupByCat = false;
 let toastTimer = null;
 
-// Облачные настройки
 let cloudCfg = JSON.parse(localStorage.getItem('antichaos_cloud_cfg') || 'null');
 
 function showToast(text) {
@@ -883,12 +1033,20 @@ function persist(pushToCloud = true) {
   }
 }
 
-// Автоматическое определение категории для сообщений из Главного чата
+function getAllTabs() {
+  return [...BASE_TABS, ...state.customTabs.map(t => ({
+    id: t.id,
+    name: t.name,
+    cls: 't-custom',
+    custom: true
+  }))];
+}
+
 function detectCategory(plain) {
   const s = plain.toLowerCase();
   if (/купить|оплат|заказат|продлит|карт|руб|счет|хостинг|домен/.test(s)) return 'pay';
   if (/идея|сделат|создат|пост|видео|книг|канал|бот|стол|курс|реклам/.test(s)) return 'idea';
-  if (/карта|маршрут|адрес|поехат|сходит|локац/.test(s)) return 'map';
+  if (/почт|парол|логин|аккаунт|браузер|гугл|google|яндекс/.test(s)) return 'map';
   return 'chat';
 }
 
@@ -896,15 +1054,10 @@ function hasDateMention(plain) {
   return /сегодня|завтра|\d{1,2}[./]\d{1,2}|раз в год|раз в месяц/i.test(plain);
 }
 
-// Отрисовка сетки вкладок (3 в ряд)
+// Отрисовка вкладок с поддержкой Drag-and-Drop (перетаскивание сообщений прямо во вкладку)
 function renderTabs() {
   const grid = document.getElementById('tabsGrid');
-  const allTabs = [...BASE_TABS, ...state.customTabs.map(t => ({
-    id: t.id,
-    name: t.name,
-    cls: 't-custom',
-    custom: true
-  }))];
+  const allTabs = getAllTabs();
 
   grid.innerHTML = allTabs.map(tab => {
     const isSel = tab.id === activeTabId ? 'selected' : '';
@@ -914,7 +1067,11 @@ function renderTabs() {
            <button class="tab-mini-btn" title="Удалить" onclick="deleteTab('${tab.id}')">×</button>
          </span>`
       : '';
-    return `<div class="tab-card ${tab.cls} ${isSel}" onclick="selectTab('${tab.id}')">
+    return `<div class="tab-card ${tab.cls} ${isSel}"
+                 onclick="selectTab('${tab.id}')"
+                 ondragover="handleTabDragOver(event, this)"
+                 ondragleave="handleTabDragLeave(this)"
+                 ondrop="handleTabDrop(event, this, '${tab.id}')">
               <span>${escapeHtml(tab.name)}</span>
               ${controls}
             </div>`;
@@ -922,6 +1079,16 @@ function renderTabs() {
 
   const cur = allTabs.find(t => t.id === activeTabId) || BASE_TABS[0];
   document.getElementById('secTitle').textContent = cur.name;
+
+  // Показываем панель файлов ТОЛЬКО во вкладке «Редактор»
+  const fileBar = document.getElementById('editorFileBar');
+  if (activeTabId === 'edit') fileBar.classList.add('visible');
+  else fileBar.classList.remove('visible');
+
+  // Показываем конструктор аккаунтов/браузеров ТОЛЬКО во вкладке «Карта»
+  const vaultBar = document.getElementById('vaultBar');
+  if (activeTabId === 'map') vaultBar.classList.add('visible');
+  else vaultBar.classList.remove('visible');
 }
 
 function selectTab(id) {
@@ -930,7 +1097,68 @@ function selectTab(id) {
   renderFeed();
 }
 
-// Добавление / переименование пользовательских вкладок
+// Drag & Drop: перетаскивание карточки сообщения на вкладку
+function onMsgDragStart(e, id) {
+  draggedMsgId = id;
+  e.dataTransfer.setData('text/plain', id);
+  e.dataTransfer.effectAllowed = 'move';
+  const bubble = e.target.closest('.msg-bubble');
+  if (bubble) bubble.classList.add('dragging');
+}
+
+function onMsgDragEnd(e) {
+  draggedMsgId = null;
+  document.querySelectorAll('.msg-bubble.dragging').forEach(el => el.classList.remove('dragging'));
+  document.querySelectorAll('.tab-card.drag-over').forEach(el => el.classList.remove('drag-over'));
+}
+
+function handleTabDragOver(e, el) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  el.classList.add('drag-over');
+}
+
+function handleTabDragLeave(el) {
+  el.classList.remove('drag-over');
+}
+
+function handleTabDrop(e, el, targetTabId) {
+  e.preventDefault();
+  el.classList.remove('drag-over');
+  const id = e.dataTransfer.getData('text/plain') || draggedMsgId;
+  if (!id) return;
+  moveMessageToTab(id, targetTabId);
+}
+
+function moveMessageToTab(msgId, targetTabId) {
+  const m = state.messages.find(x => x.id === msgId);
+  if (!m) return;
+  m.tabId = targetTabId;
+  if (['chat', 'idea', 'pay', 'map', 'edit', 'arc'].includes(targetTabId)) {
+    m.cat = targetTabId;
+  }
+  const tabObj = getAllTabs().find(t => t.id === targetTabId);
+  persist();
+  renderFeed();
+  showToast('Перенесено во вкладку «' + (tabObj ? tabObj.name : '') + '»');
+}
+
+function openMoveModal(msgId) {
+  moveTargetMsgId = msgId;
+  const sel = document.getElementById('moveTabSelect');
+  sel.innerHTML = getAllTabs().map(t => `<option value="${t.id}" ${t.id === activeTabId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
+  document.getElementById('moveModal').style.display = 'flex';
+}
+
+function confirmMoveModal() {
+  const targetId = document.getElementById('moveTabSelect').value;
+  closeModal('moveModal');
+  if (moveTargetMsgId && targetId) {
+    moveMessageToTab(moveTargetMsgId, targetId);
+  }
+}
+
+// Добавление / переименование вкладок
 function openTabModal(editId = null) {
   editingTabId = editId;
   const modal = document.getElementById('tabModal');
@@ -979,7 +1207,7 @@ function deleteTab(id) {
   showToast('Вкладка удалена');
 }
 
-// Отправка сообщения в стиле Telegram
+// Отправка сообщений в чат
 function handleComposerKey(e) {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
@@ -987,10 +1215,10 @@ function handleComposerKey(e) {
   }
 }
 
-function sendMessage() {
+function sendMessage(forcedPlain = null) {
   const comp = document.getElementById('composer');
-  const html = comp.innerHTML.trim();
-  const plain = comp.innerText.trim();
+  const plain = forcedPlain !== null ? forcedPlain.trim() : comp.innerText.trim();
+  const html = forcedPlain !== null ? escapeHtml(forcedPlain).replace(/\n/g, '<br>') : comp.innerHTML.trim();
   if (!plain && !html) return;
 
   let cat = activeTabId === 'chat' ? detectCategory(plain) : activeTabId;
@@ -1003,13 +1231,12 @@ function sendMessage() {
     cat: cat,
     html: html,
     plain: plain,
-    done: false,
     date: '',
     time: timeStr
   };
 
   state.messages.push(msg);
-  comp.innerHTML = '';
+  if (forcedPlain === null) comp.innerHTML = '';
   persist();
   renderFeed();
 
@@ -1018,17 +1245,55 @@ function sendMessage() {
   }
 }
 
-// Отрисовка ленты сообщений
+// Добавление структурированной карточки во вкладку «Карта» (почты, аккаунты, браузеры)
+function addVaultItem() {
+  const service = document.getElementById('vService').value.trim();
+  const browser = document.getElementById('vBrowser').value.trim();
+  const email = document.getElementById('vEmail').value.trim();
+  const note = document.getElementById('vNote').value.trim();
+
+  if (!service && !browser && !email && !note) {
+    showToast('Заполните хотя бы одно поле');
+    return;
+  }
+
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  const plain = [service, browser, email, note].filter(Boolean).join(' | ');
+
+  const msg = {
+    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    tabId: 'map',
+    cat: 'map',
+    vault: { service, browser, email, note },
+    html: escapeHtml(plain),
+    plain: plain,
+    date: '',
+    time: timeStr
+  };
+
+  state.messages.push(msg);
+  document.getElementById('vService').value = '';
+  document.getElementById('vBrowser').value = '';
+  document.getElementById('vEmail').value = '';
+  document.getElementById('vNote').value = '';
+  persist();
+  renderFeed();
+  showToast('Аккаунт добавлен в Карту');
+}
+
+// Отрисовка ленты сообщений (БЕЗ белой точки/чекбокса архивации)
 function renderFeed() {
   const feed = document.getElementById('chatFeed');
   const q = document.getElementById('searchIn').value.trim().toLowerCase();
 
   let list = state.messages.filter(m => {
     if (q && !(m.plain || '').toLowerCase().includes(q)) return false;
-    if (activeTabId === 'arc') return m.done;
-    if (activeTabId === 'chat') return !m.done && (m.tabId === 'chat' || ['idea', 'pay', 'map'].includes(m.cat));
-    if (['idea', 'pay', 'map'].includes(activeTabId)) return !m.done && (m.tabId === activeTabId || m.cat === activeTabId);
-    return !m.done && m.tabId === activeTabId;
+    if (activeTabId === 'chat') return m.tabId === 'chat';
+    if (['idea', 'pay', 'map', 'edit', 'arc'].includes(activeTabId)) {
+      return m.tabId === activeTabId || (m.tabId === 'chat' && m.cat === activeTabId);
+    }
+    return m.tabId === activeTabId;
   });
 
   if (!list.length) {
@@ -1037,7 +1302,7 @@ function renderFeed() {
     return;
   }
 
-  if (groupByCat && activeTabId === 'chat') {
+  if (groupByCat) {
     const order = ['pay', 'idea', 'map', 'chat'];
     list = [...list].sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat));
   }
@@ -1046,7 +1311,9 @@ function renderFeed() {
     chat: { name: 'Чат', cls: '' },
     idea: { name: 'Идея', cls: 'b-idea' },
     pay:  { name: 'Оплата', cls: 'b-pay' },
-    map:  { name: 'Карта', cls: 'b-map' }
+    map:  { name: 'Карта', cls: 'b-map' },
+    edit: { name: 'Редактор', cls: '' },
+    arc:  { name: 'Архив', cls: '' }
   };
 
   feed.innerHTML = list.map(m => {
@@ -1055,20 +1322,33 @@ function renderFeed() {
       ? `<span class="badge b-dt" onclick="openDateModal('${m.id}')">${escapeHtml(m.date)}</span>`
       : (m.cat === 'pay' ? `<span class="badge b-dt" onclick="openDateModal('${m.id}')">+ дата</span>` : '');
 
+    // Если это карточка аккаунта во вкладке «Карта»
+    const vaultBlock = m.vault
+      ? `<div class="vault-card">
+           ${m.vault.service ? `<div class="vault-field"><span>Сервис:</span><b>${escapeHtml(m.vault.service)}</b></div>` : ''}
+           ${m.vault.browser ? `<div class="vault-field"><span>Браузер:</span><b>${escapeHtml(m.vault.browser)}</b></div>` : ''}
+           ${m.vault.email   ? `<div class="vault-field"><span>Почта/Логин:</span><b>${escapeHtml(m.vault.email)}</b></div>` : ''}
+           ${m.vault.note    ? `<div class="vault-field"><span>Заметка:</span><b>${escapeHtml(m.vault.note)}</b></div>` : ''}
+         </div>`
+      : '';
+
     return `
-      <div class="msg-bubble ${m.done ? 'done' : ''}">
+      <div class="msg-bubble">
         <div class="msg-top">
           <div class="msg-badges">
-            <input type="checkbox" class="msg-chk" ${m.done ? 'checked' : ''} onchange="toggleDone('${m.id}')">
-            <span class="badge ${cInfo.cls}" onclick="cycleCat('${m.id}')">${cInfo.name}</span>
+            <span class="drag-handle" draggable="true" ondragstart="onMsgDragStart(event, '${m.id}')" ondragend="onMsgDragEnd(event)" title="Потяните, чтобы перетащить во вкладку">⋮⋮</span>
+            <span class="badge ${cInfo.cls}" onclick="cycleCat('${m.id}')" title="Сменить метку">${cInfo.name}</span>
             ${dateBadge}
           </div>
           <div class="msg-controls">
-            <button class="msg-act" onclick="sendToCanvas('${m.id}')" title="Перенести в Холст">На холст</button>
+            <button class="msg-act" onclick="openMoveModal('${m.id}')" title="Перенести в другую вкладку">Перенести</button>
+            <button class="msg-act" onclick="copySingleMsg('${m.id}')" title="Копировать сообщение">Копировать</button>
+            <button class="msg-act" onclick="sendToCanvas('${m.id}')" title="Отправить на Холст">На холст</button>
             <button class="msg-act" onclick="deleteMsg('${m.id}')" title="Удалить">×</button>
           </div>
         </div>
-        <div class="msg-body" contenteditable="true" onblur="updateMsgBody('${m.id}', this)">${m.html}</div>
+        ${vaultBlock}
+        <div class="msg-body" contenteditable="true" onblur="updateMsgBody('${m.id}', this)">${m.vault ? (m.vault.extraHtml || '') : m.html}</div>
         <div class="msg-time">${escapeHtml(m.time || '')}</div>
       </div>
     `;
@@ -1078,17 +1358,20 @@ function renderFeed() {
 function updateMsgBody(id, el) {
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
-  m.html = el.innerHTML;
-  m.plain = el.innerText.trim();
+  if (m.vault) {
+    m.vault.extraHtml = el.innerHTML;
+    m.plain = [m.vault.service, m.vault.browser, m.vault.email, m.vault.note, el.innerText.trim()].filter(Boolean).join(' | ');
+  } else {
+    m.html = el.innerHTML;
+    m.plain = el.innerText.trim();
+  }
   persist();
 }
 
-function toggleDone(id) {
+function copySingleMsg(id) {
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
-  m.done = !m.done;
-  persist();
-  renderFeed();
+  copyToClipboard(m.plain, 'Сообщение скопировано');
 }
 
 function cycleCat(id) {
@@ -1110,10 +1393,10 @@ function deleteMsg(id) {
 function toggleStructure() {
   groupByCat = !groupByCat;
   renderFeed();
-  showToast(groupByCat ? 'Группировка по категориям включена' : 'Хронологический порядок');
+  showToast(groupByCat ? 'Группировка по категориям' : 'Хронологический порядок');
 }
 
-// Форматирование выделенного текста (Ж, Ч, З, Маркер, Ссылка, Сброс, #)
+// Форматирование выделенного текста
 function applyFmt(cmd) {
   document.execCommand(cmd, false, null);
 }
@@ -1139,9 +1422,7 @@ function insertHash() {
 
 function openLinkModal() {
   const sel = window.getSelection();
-  if (sel && sel.rangeCount > 0) {
-    savedRange = sel.getRangeAt(0);
-  }
+  if (sel && sel.rangeCount > 0) savedRange = sel.getRangeAt(0);
   document.getElementById('linkUrlIn').value = 'https://';
   document.getElementById('linkModal').style.display = 'flex';
   setTimeout(() => document.getElementById('linkUrlIn').focus(), 50);
@@ -1159,7 +1440,7 @@ function confirmLink() {
   document.execCommand('createLink', false, url);
 }
 
-// Уточнение даты оплаты
+// Дата оплаты
 function openDateModal(id) {
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
@@ -1180,28 +1461,27 @@ function saveDate(apply) {
   renderFeed();
 }
 
-// Распознавание текста со скриншотов (кнопка + Ctrl+V)
+// Распознавание текста со скриншота и автоматическая отправка в чат
 async function readImg(file) {
   if (!file) return;
   const st = document.getElementById('ocrSt');
   if (typeof Tesseract === 'undefined') {
-    showToast('Модуль распознавания недоступен офлайн');
+    showToast('Модуль распознавания недоступен без сети');
     return;
   }
   st.style.display = 'block';
-  st.textContent = 'Считываю текст со скриншота (5–10 сек)...';
+  st.textContent = 'Распознаю текст со скриншота (5–10 сек)...';
   try {
     const res = await Tesseract.recognize(file, 'rus+eng');
     const txt = res.data.text.trim();
     if (txt) {
-      const comp = document.getElementById('composer');
-      comp.innerText = (comp.innerText ? comp.innerText + '\n' : '') + txt;
-      showToast('Текст со скриншота добавлен');
+      sendMessage(txt);
+      showToast('Скриншот распознан и отправлен в чат');
     } else {
       showToast('Текст на картинке не найден');
     }
   } catch (e) {
-    showToast('Не удалось распознать скриншот');
+    showToast('Ошибка распознавания скриншота');
   }
   st.style.display = 'none';
   document.getElementById('imgIn').value = '';
@@ -1216,14 +1496,14 @@ document.addEventListener('paste', e => {
   }
 });
 
-// Голосовой ввод (Web Speech API)
+// Голосовой ввод
 let recognition = null;
 let isRecording = false;
 
 function toggleVoice() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    showToast('Голосовой ввод не поддерживается этим браузером');
+    showToast('Голосовой ввод не поддерживается браузером');
     return;
   }
   if (isRecording && recognition) {
@@ -1245,7 +1525,7 @@ function toggleVoice() {
     const comp = document.getElementById('composer');
     comp.innerText = (comp.innerText ? comp.innerText + ' ' : '') + speech;
   };
-  recognition.onerror = () => showToast('Ошибка микрофона');
+  recognition.onerror = () => showToast('Ошибка доступа к микрофону');
   recognition.onend = () => {
     isRecording = false;
     btn.classList.remove('active-lav');
@@ -1254,10 +1534,14 @@ function toggleVoice() {
   recognition.start();
 }
 
-// ХОЛСТ: открытие сбоку на ПК / полноэкранно на мобильном и синхронизация
+// Управление Холстом
 function toggleCanvas() {
-  const layout = document.getElementById('layout');
-  layout.classList.toggle('canvas-open');
+  const shell = document.getElementById('appShell');
+  if (window.innerWidth >= 960) {
+    shell.classList.toggle('canvas-closed');
+  } else {
+    shell.classList.toggle('mobile-canvas-open');
+  }
   updateCanvasStats();
 }
 
@@ -1265,12 +1549,14 @@ function sendToCanvas(id) {
   const m = state.messages.find(x => x.id === id);
   if (!m) return;
   const ed = document.getElementById('canvasEditor');
-  ed.innerHTML += (ed.innerHTML ? '<br><br>' : '') + m.html;
+  const content = m.vault ? escapeHtml(m.plain) : m.html;
+  ed.innerHTML += (ed.innerHTML ? '<br><br>' : '') + content;
   saveCanvas();
-  const layout = document.getElementById('layout');
-  if (!layout.classList.contains('canvas-open')) {
-    layout.classList.add('canvas-open');
-  }
+
+  const shell = document.getElementById('appShell');
+  if (window.innerWidth >= 960) shell.classList.remove('canvas-closed');
+  else shell.classList.add('mobile-canvas-open');
+
   showToast('Добавлено на Холст');
 }
 
@@ -1289,8 +1575,7 @@ function updateCanvasStats() {
 function copyCanvas() {
   const title = document.getElementById('canvasTitle').value.trim();
   const body = document.getElementById('canvasEditor').innerText.trim();
-  const full = (title ? title + '\n\n' : '') + body;
-  copyToClipboard(full, 'Текст Холста скопирован');
+  copyToClipboard((title ? title + '\n\n' : '') + body, 'Текст Холста скопирован');
 }
 
 function clearCanvas() {
@@ -1300,27 +1585,136 @@ function clearCanvas() {
   showToast('Холст очищен');
 }
 
-// Копирование, очистка вкладки, экспорт/импорт файла
+// Экспорт в Word (.doc) — для текущей вкладки и для Холста
+function downloadWordDoc(filename, title, htmlBody) {
+  const fullHtml = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><title>${escapeHtml(title)}</title>
+    <style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5;} h1{font-size:16pt;color:#2b124c;} p{margin:0 0 10pt;}</style>
+    </head><body>
+    <h1>${escapeHtml(title)}</h1>
+    ${htmlBody}
+    </body></html>`;
+  const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename + '.doc';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Файл Word скачан');
+}
+
+function exportTabToWord() {
+  const title = document.getElementById('secTitle').textContent;
+  const bubbles = Array.from(document.querySelectorAll('#chatFeed .msg-bubble'));
+  if (!bubbles.length) {
+    showToast('В этой вкладке пока нет записей');
+    return;
+  }
+  const htmlBody = bubbles.map(b => {
+    const v = b.querySelector('.vault-card');
+    const body = b.querySelector('.msg-body');
+    return `<p>${v ? v.innerText.replace(/\n/g, ' | ') + '<br>' : ''}${body ? body.innerHTML : ''}</p><hr>`;
+  }).join('');
+  downloadWordDoc(title.replace(/\s+/g, '_'), title, htmlBody);
+}
+
+function exportCanvasToWord() {
+  const title = document.getElementById('canvasTitle').value.trim() || 'Холст_заметки';
+  const body = document.getElementById('canvasEditor').innerHTML.trim();
+  if (!body) {
+    showToast('Холст пуст');
+    return;
+  }
+  downloadWordDoc(title.replace(/\s+/g, '_'), title, body);
+}
+
+// Загрузка текстовых документов и резервных копий (только во вкладке «Редактор»)
+function importTextDocument(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const content = e.target.result;
+    if (!content) return;
+    const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const isHtml = file.name.endsWith('.html');
+    const plain = isHtml ? content.replace(/<[^>]+>/g, ' ').trim() : content.trim();
+    const html = isHtml ? content : escapeHtml(content).replace(/\n/g, '<br>');
+
+    state.messages.push({
+      id: 'm_' + Date.now(),
+      tabId: 'edit',
+      cat: 'edit',
+      html,
+      plain,
+      date: '',
+      time: now
+    });
+    persist();
+    renderFeed();
+    showToast('Документ загружен в Редактор');
+  };
+  reader.readAsText(file);
+  document.getElementById('docFileIn').value = '';
+}
+
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'antichaos-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Резервная копия скачана');
+}
+
+function importBackupJson(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.messages)) {
+        state = parsed;
+        if (!Array.isArray(state.customTabs)) state.customTabs = [];
+        persist();
+        initUI();
+        showToast('Резервная копия восстановлена');
+      } else {
+        showToast('Неверный формат резервной копии');
+      }
+    } catch (err) {
+      showToast('Ошибка чтения файла');
+    }
+  };
+  reader.readAsText(file);
+  document.getElementById('backupFileIn').value = '';
+}
+
+// Копирование и очистка вкладки
 function copyTabText() {
-  const lines = Array.from(document.querySelectorAll('#chatFeed .msg-body')).map(el => el.innerText.trim());
-  if (!lines.length) {
+  const bubbles = Array.from(document.querySelectorAll('#chatFeed .msg-bubble'));
+  if (!bubbles.length) {
     showToast('В этой вкладке пока пусто');
     return;
   }
-  copyToClipboard(lines.join('\n\n'), 'Записи вкладки скопированы');
+  const text = bubbles.map(b => {
+    const v = b.querySelector('.vault-card');
+    const body = b.querySelector('.msg-body');
+    return [v ? v.innerText.replace(/\n+/g, ' ') : '', body ? body.innerText.trim() : ''].filter(Boolean).join('\n');
+  }).join('\n\n');
+  copyToClipboard(text, 'Записи вкладки скопированы');
 }
 
 function clearCurrentTab() {
-  if (activeTabId === 'arc') {
-    state.messages = state.messages.filter(m => !m.done);
-  } else if (activeTabId === 'chat') {
-    state.messages = state.messages.filter(m => m.tabId !== 'chat' || m.done);
+  if (activeTabId === 'chat') {
+    state.messages = state.messages.filter(m => m.tabId !== 'chat');
   } else {
-    state.messages = state.messages.filter(m => m.tabId !== activeTabId || m.done);
+    state.messages = state.messages.filter(m => m.tabId !== activeTabId && !(m.tabId === 'chat' && m.cat === activeTabId));
   }
   persist();
   renderFeed();
-  showToast('Раздел очищен');
+  showToast('Текущая вкладка очищена');
 }
 
 function copyToClipboard(text, successMsg) {
@@ -1333,40 +1727,7 @@ function copyToClipboard(text, successMsg) {
   showToast(successMsg);
 }
 
-function exportFile() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'antichaos-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  showToast('Резервный файл скачан');
-}
-
-function importFile(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (parsed && Array.isArray(parsed.messages)) {
-        state = parsed;
-        if (!Array.isArray(state.customTabs)) state.customTabs = [];
-        persist();
-        initUI();
-        showToast('Данные загружены из файла');
-      } else {
-        showToast('Неверный формат файла');
-      }
-    } catch (err) {
-      showToast('Ошибка чтения файла');
-    }
-  };
-  reader.readAsText(file);
-  document.getElementById('fileIn').value = '';
-}
-
-// ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ (Firebase Realtime Database REST API — работает без сторонних SDK и офлайн-безопасно)
+// Облачная синхронизация (Firebase Realtime Database)
 function openCloudModal() {
   document.getElementById('fbUrlIn').value = cloudCfg?.url || '';
   document.getElementById('fbKeyIn').value = cloudCfg?.key || 'antichaos-main';
@@ -1416,7 +1777,7 @@ async function syncPush() {
       updateCloudBadge('Облако: ' + t);
     }
   } catch (e) {
-    updateCloudBadge('Офлайн (сохранено)');
+    updateCloudBadge('Офлайн');
   }
 }
 
@@ -1437,7 +1798,7 @@ async function syncPull() {
     const t = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     updateCloudBadge('Облако: ' + t);
   } catch (e) {
-    updateCloudBadge('Офлайн (сохранено)');
+    updateCloudBadge('Офлайн');
   }
 }
 
@@ -1469,11 +1830,6 @@ function initUI() {
   } else {
     updateCloudBadge('Локально');
   }
-}
-
-// На широком экране ПК сразу аккуратно открываем Холст сбоку
-if (window.innerWidth >= 960) {
-  document.getElementById('layout').classList.add('canvas-open');
 }
 
 initUI();
