@@ -33,6 +33,7 @@ html,body{margin:0;height:100%;height:100dvh;background:#fcfbff;color:#2b124c;ov
 .top-bar h2{margin:0;font-size:16px}
 .sv-st{font-size:12px;color:#64607d}
 .sv-st.warn{color:#b45309;font-weight:600}
+
 .fmt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 16px;background:#f9f8fe;border-bottom:1px solid #ebe7f8;position:relative;flex-shrink:0}
 .fb{background:#fff;border:1px solid #dcd6f7;color:#2b124c;border-radius:7px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer}
 .fb:hover{background:#ece8fc}
@@ -60,6 +61,7 @@ html,body{margin:0;height:100%;height:100dvh;background:#fcfbff;color:#2b124c;ov
 .rich-ed:empty:before{content:attr(data-ph);color:#9b92b0;pointer-events:none}
 .ed-new{background:#ece6ff;border-bottom:2px solid #8b7ae0;padding:1px 4px;border-radius:4px}
 .ed-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;flex-shrink:0}
+
 .map-wrap{flex:1;min-height:0;padding:14px 18px;padding-bottom:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px}
 .map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}
 .m-card{background:#fff;border:1px solid #d5cef7;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(43,18,76,.04)}
@@ -106,6 +108,7 @@ html,body{margin:0;height:100%;height:100dvh;background:#fcfbff;color:#2b124c;ov
 }
 </style>
 </head>
+
 <body>
 <div class="wrap">
   <aside class="side">
@@ -193,6 +196,7 @@ html,body{margin:0;height:100%;height:100dvh;background:#fcfbff;color:#2b124c;ov
 <input type="file" id="fIn" accept=".json,.txt" hidden onchange="lF(this.files[0])">
 <input type="file" id="iIn" accept="image/*" hidden onchange="rI(this.files[0])">
 <input type="file" id="edIn" accept=".txt,.docx" hidden onchange="loadDoc(this.files[0])">
+
 <script>
 const PR = 'https:' + '//';
 [
@@ -238,6 +242,7 @@ function addLink(){
   markDirty();
 }
 function toHtml(s){if(!s)return'';return/<[a-z][\s\S]*>/i.test(s)?s:s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')}
+function escHtml(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 
 function insertExactText(txt){
   const activeBox = document.activeElement && document.activeElement.isContentEditable ? document.activeElement : (F==='chat'?inp:(F==='ed'?edBox:pad));
@@ -306,6 +311,7 @@ function pickTag(tg){
   insertExactText(word);
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#fmtMain'))tagPop.classList.remove('open')});
+
 function toggleCvs(){
   const on=cvs.classList.toggle('open');
   document.getElementById('cvsBtn').classList.toggle('on',on);
@@ -332,7 +338,7 @@ function applySplit(id){
     const txt=r.querySelector('.sp-txt').innerText.trim();
     if(dest&&txt){
       const cur=toHtml(D.pads[dest]||'');
-      D.pads[dest]=(cur?cur+'<br><br>':'')+txt.replace(/</g,'&lt;');
+      D.pads[dest]=(cur?cur+'<br><br>':'')+escHtml(txt);
       if(dest==='canvas'&&cvs.classList.contains('open'))cvsTa.innerHTML=D.pads.canvas;
       D.padTs[dest]=Date.now();moved++;
     }
@@ -356,10 +362,27 @@ function cleanStruct(){
 }
 
 let rec=null,recOn=false;
+function resetVoiceBtns(){
+  ['vChat','vPad'].forEach(id=>{const b=document.getElementById(id);if(b){b.classList.remove('rec');b.textContent='Голос'}});
+}
+function stopVoice(){
+  recOn=false;
+  resetVoiceBtns();
+  if(rec){
+    const r=rec;
+    rec=null;
+    r.onresult=null;r.onerror=null;r.onend=null;
+    try{r.abort()}catch(e){}
+    try{r.stop()}catch(e){}
+  }
+  if(dirty)saveNow(false);
+  else if(!svSt.classList.contains('warn'))svSt.textContent='Готово';
+}
 function toggleVoice(btn){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR)return alert('Используйте микрофон на клавиатуре телефона.');
-  if(recOn){recOn=false;try{rec.stop()}catch(e){}return}
+  if(recOn){stopVoice();return}
+  stopVoice();
   rec=new SR();rec.lang='ru-RU';rec.continuous=true;rec.interimResults=false;
   recOn=true;btn.classList.add('rec');btn.textContent='Стоп';svSt.textContent='Слушаю...';
   rec.onresult=e=>{
@@ -369,9 +392,9 @@ function toggleVoice(btn){
     else if(F==='ed'){edBox.innerText=(edBox.innerText?edBox.innerText+' ':'')+said;markDirty()}
     else{pad.innerText=(pad.innerText?pad.innerText+' ':'')+said;markDirty()}
   };
-  rec.onerror=()=>{recOn=false;btn.classList.remove('rec');btn.textContent='Голос';svSt.textContent='Остановлено'};
-  rec.onend=()=>{if(recOn){try{rec.start()}catch(e){}}else{btn.classList.remove('rec');btn.textContent='Голос';if(dirty)saveNow(false);else svSt.textContent='Готово'}};
-  try{rec.start()}catch(e){recOn=false;btn.classList.remove('rec');btn.textContent='Голос'}
+  rec.onerror=()=>{stopVoice();svSt.textContent='Остановлено'};
+  rec.onend=()=>{if(recOn&&rec){try{rec.start()}catch(e){stopVoice()}}else{stopVoice()}};
+  try{rec.start()}catch(e){stopVoice()}
 }
 
 const ST_LBL=['Живой','Висит','Удалить'];
@@ -456,8 +479,9 @@ function saveNow(skipPull){
   if(TOK)syncCloud(skipPull);
 }
 setInterval(()=>{if(dirty)saveNow(false);else if(TOK)syncCloud(false)},5000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)saveNow(false);else if(document.visibilityState==='visible'&&TOK)syncCloud(false)});
-window.addEventListener('pagehide',()=>{if(dirty)saveNow(false)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){stopVoice();if(dirty)saveNow(false)}else if(document.visibilityState==='visible'&&TOK)syncCloud(false)});
+window.addEventListener('pagehide',()=>{stopVoice();if(dirty)saveNow(false)});
+window.addEventListener('beforeunload',()=>{stopVoice()});
 
 function smartMergeText(newTxt){
   const curTxt=edBox.innerText.trim();
@@ -465,7 +489,7 @@ function smartMergeText(newTxt){
   const exist=new Set(curTxt.split(/\n+/).map(s=>s.trim()).filter(Boolean));
   const added=newTxt.split(/\n+/).map(s=>s.trim()).filter(s=>s&&!exist.has(s));
   if(!added.length)return alert('Новых строк не найдено.');
-  added.forEach(line=>{const d=document.createElement('div');d.innerHTML=`<span class="ed-new">${line.replace(/</g,'&lt;')}</span>`;edBox.appendChild(d)});
+  added.forEach(line=>{const d=document.createElement('div');d.innerHTML=`<span class="ed-new">${escHtml(line)}</span>`;edBox.appendChild(d)});
   saveNow(false);alert('Добавлено новых фрагментов: '+added.length);
 }
 
@@ -486,28 +510,30 @@ const edSave=()=>{const h='<html xmlns:o="urn:schemas-microsoft-com:office:offic
 function addTab(){const n=prompt('Название новой вкладки:');if(!n||!n.trim())return;const k='c_'+Date.now();D.tabs.push({k,n:n.trim(),custom:true});F=k;saveNow(false);rn()}
 function renTab(e,k){e.stopPropagation();const t=D.tabs.find(x=>x.k===k);if(!t)return;const n=prompt('Новое название вкладки:',t.n);if(!n||!n.trim())return;t.n=n.trim();saveNow(true);rn()}
 function delTab(e,k){e.stopPropagation();if(!confirm('Удалить вкладку?'))return;D.delIds.push(k);D.tabs=D.tabs.filter(t=>t.k!==k);delete D.pads[k];if(F===k)F='chat';saveNow(true);rn()}
-function add(){let t=inp.innerText.trim();if(!t)return;let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});D.msgs.push({id:Date.now()+Math.random(),ts:Date.now(),t:inp.innerHTML,tm:now,src:cs});inp.innerHTML='';cs='';st.style.display='none';saveNow(false);rn();setTimeout(()=>chat.scrollTop=chat.scrollHeight,30)}
+function add(){stopVoice();let t=inp.innerText.trim();if(!t)return;let now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · '+new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});D.msgs.push({id:Date.now()+Math.random(),ts:Date.now(),t:inp.innerHTML,tm:now,src:cs});inp.innerHTML='';cs='';st.style.display='none';saveNow(false);rn();setTimeout(()=>chat.scrollTop=chat.scrollHeight,30)}
 function updMsg(id,el){const m=D.msgs.find(x=>x.id==id);if(!m)return;if(m.t!==el.innerHTML){m.t=el.innerHTML;m.ts=Date.now();markDirty()}}
-async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.innerText=(inp.innerText.trim()?inp.innerText.trim()+'\n':'')+x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.innerHTML=(pad.innerHTML?pad.innerHTML+'<br><br>':'')+x.replace(/</g,'&lt;').replace(/\n/g,'<br>');saveNow(false);st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
+async function rI(f){if(!f)return;if(typeof Tesseract=='undefined')return alert('Модуль не загрузился');st.style.display='block';st.textContent='Читаю скриншот...';try{const r=await Tesseract.recognize(f,'rus+eng'),x=r.data.text.trim();if(x){if(F==='chat'){inp.innerText=(inp.innerText.trim()?inp.innerText.trim()+'\n':'')+x;cs='Из скриншота';st.textContent='Текст добавлен — нажмите «Отправить».'}else{pad.innerHTML=(pad.innerHTML?pad.innerHTML+'<br><br>':'')+escHtml(x).replace(/\n/g,'<br>');saveNow(false);st.style.display='none'}}else{st.style.display='none';alert('Текст не найден')}}catch(e){st.style.display='none';alert('Ошибка чтения')}iIn.value=''}
 document.addEventListener('paste',e=>{const i=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(i){e.preventDefault();rI(i.getAsFile())}});
 
 const dl=id=>{D.delIds.push(id);D.msgs=D.msgs.filter(x=>x.id!=id);saveNow(true);rn()};
 async function clr(){
   if(!confirm('Очистить все записи на этом устройстве?'))return;
+  stopVoice();
   const delCloud=TOK&&GID&&confirm('Удалить эти данные также и из облака GitHub?');
   D={msgs:[],pads:{},padTs:{},cards:[],delIds:[],tabs:DEF};F='chat';cvsTa.innerHTML='';
   if(delCloud){try{await fetch(GH_API+'/'+GID,{method:'DELETE',headers:{'Authorization':'token '+TOK}});GID='';localStorage.removeItem('gh_gid')}catch(e){}}
   saveNow(true);rn();
 }
 function cpMsg(id){let o=D.msgs.find(x=>x.id==id);if(o){const d=document.createElement('div');d.innerHTML=o.t;navigator.clipboard?.writeText(d.innerText);svSt.textContent='Скопировано'}}
+
 function cpPad(){navigator.clipboard?.writeText(F==='ed'?edBox.innerText:pad.innerText);svSt.textContent='Скопировано'}
-function sf(k){if(dirty)saveNow(false);F=k;rn()}
+function sf(k){stopVoice();if(dirty)saveNow(false);F=k;rn()}
 
 function renderSplit(i){
   const d=document.createElement('div');d.innerHTML=toHtml(i.t);
   const parts=d.innerText.split(/\n+|(?<=[.!?])\s+/).map(s=>s.replace(/^•\s*/,'').trim()).filter(Boolean);
   const targets=[...D.tabs.filter(t=>t.k!=='chat'&&t.k!=='map'),{k:'canvas',n:'Холст'}];
-  return `<div class="split-box" id="sp_${i.id}">${parts.map(p=>{const g=guessTab(p);return `<div class="sp-row"><div class="sp-txt" contenteditable="true">${p.replace(/</g,'&lt;')}</div><select class="sp-sel"><option value="">Пропустить</option>${targets.map(t=>`<option value="${t.k}" ${t.k===g?'selected':''}>В: ${t.n}</option>`).join('')}</select></div>`}).join('')}<button class="g" onclick="applySplit(${i.id})">Разнести по вкладкам</button></div>`;
+  return `<div class="split-box" id="sp_${i.id}">${parts.map(p=>{const g=guessTab(p);return `<div class="sp-row"><div class="sp-txt" contenteditable="true">${escHtml(p)}</div><select class="sp-sel"><option value="">Пропустить</option>${targets.map(t=>`<option value="${t.k}" ${t.k===g?'selected':''}>В: ${escHtml(t.n)}</option>`).join('')}</select></div>`}).join('')}<button class="g" onclick="applySplit(${i.id})">Разнести по вкладкам</button></div>`;
 }
 
 let dragId=null;
@@ -547,15 +573,16 @@ function renderMap(){
   const grid=document.getElementById('mapGrid');
   if(!D.cards.length){grid.innerHTML='<div style="color:#9b92b0;font-size:14px">Нажмите «+ Добавить карточку», чтобы записать браузер, почту и привязанные каналы.</div>';return}
   grid.innerHTML=D.cards.map(c=>{
-    const rowsHtml=(c.rows||[]).map((r,idx)=>`<div class="m-row"><div class="m-info"><div class="m-name" contenteditable="true" data-ph="Сервис или канал ТГ..." onblur="updCardRow(${c.id},${idx},'name',this)">${(r.name||'').replace(/</g,'&lt;')}</div><div class="m-note" contenteditable="true" data-ph="Короткая пометка..." onblur="updCardRow(${c.id},${idx},'note',this)">${(r.note||'').replace(/</g,'&lt;')}</div></div><button class="m-st st-${r.st||0}" onclick="cycleCardSt(${c.id},${idx})">${ST_LBL[r.st||0]}</button><span class="t-ic" onclick="delCardRow(${c.id},${idx})" title="Удалить строку">&#215;</span></div>`).join('');
-    return `<div class="m-card"><div class="m-head"><div class="m-title" contenteditable="true" onblur="updCardTitle(${c.id},this)">${(c.title||'').replace(/</g,'&lt;')}</div><span class="t-ic" onclick="delCard(${c.id})" title="Удалить карточку">&#215;</span></div><div class="m-rows">${rowsHtml}</div><button class="g" style="align-self:flex-start" onclick="addCardRow(${c.id})">+ Добавить строку</button></div>`;
+    const rowsHtml=(c.rows||[]).map((r,idx)=>`<div class="m-row"><div class="m-info"><div class="m-name" contenteditable="true" data-ph="Сервис или канал ТГ..." onblur="updCardRow(${c.id},${idx},'name',this)">${escHtml(r.name)}</div><div class="m-note" contenteditable="true" data-ph="Короткая пометка..." onblur="updCardRow(${c.id},${idx},'note',this)">${escHtml(r.note)}</div></div><button class="m-st st-${r.st||0}" onclick="cycleCardSt(${c.id},${idx})">${ST_LBL[r.st||0]}</button><span class="t-ic" onclick="delCardRow(${c.id},${idx})" title="Удалить строку">&#215;</span></div>`).join('');
+    return `<div class="m-card"><div class="m-head"><div class="m-title" contenteditable="true" onblur="updCardTitle(${c.id},this)">${escHtml(c.title)}</div><span class="t-ic" onclick="delCard(${c.id})" title="Удалить карточку">&#215;</span></div><div class="m-rows">${rowsHtml}</div><button class="g" style="align-self:flex-start" onclick="addCardRow(${c.id})">+ Добавить строку</button></div>`;
   }).join('');
 }
+
 function rn(){
   const q=document.getElementById('srch').value.trim().toLowerCase();
   const cur=D.tabs.find(c=>c.k===F)||D.tabs[0];F=cur.k;
   let cIdx=0;
-  document.getElementById('nav').innerHTML=D.tabs.map(c=>{const st=c.custom?(p=>`style="background:${p[0]};border-color:${p[1]}"`)(C_PAL[cIdx++%C_PAL.length]):'';return `<button class="tab ${F===c.k?'act':''}" data-f="${c.k}" ${st} onclick="sf('${c.k}')"><span>${c.n}</span>${c.custom?`<span class="t-acts"><span class="t-ic" onclick="renTab(event,'${c.k}')" title="Переименовать">&#9998;</span><span class="t-ic" onclick="delTab(event,'${c.k}')" title="Удалить">&#215;</span></span>`:''}</button>`}).join('');
+  document.getElementById('nav').innerHTML=D.tabs.map(c=>{const st=c.custom?(p=>`style="background:${p[0]};border-color:${p[1]}"`)(C_PAL[cIdx++%C_PAL.length]):'';return `<button class="tab ${F===c.k?'act':''}" data-f="${c.k}" ${st} onclick="sf('${c.k}')"><span>${escHtml(c.n)}</span>${c.custom?`<span class="t-acts"><span class="t-ic" onclick="renTab(event,'${c.k}')" title="Переименовать">&#9998;</span><span class="t-ic" onclick="delTab(event,'${c.k}')" title="Удалить">&#215;</span></span>`:''}</button>`}).join('');
   const tBar=document.getElementById('tagBar');tBar.style.display='none';
   if(q){
     document.getElementById('title').textContent='Поиск: '+q;
@@ -565,7 +592,7 @@ function rn(){
     D.tabs.forEach(tb=>{if(tb.k!=='chat'&&tb.k!=='map'){const d=document.createElement('div');d.innerHTML=toHtml(D.pads[tb.k]||'');if(d.innerText.toLowerCase().includes(q))res.push({w:'Вкладка: '+tb.n,t:d.innerText.trim()})}});
     (D.cards||[]).forEach(c=>{const rowsTxt=(c.rows||[]).map(r=>r.name+' '+r.note).join(' ');if((c.title+' '+rowsTxt).toLowerCase().includes(q))res.push({w:'Карта: '+c.title,t:(c.rows||[]).map(r=>'• '+r.name+(r.note?' ('+r.note+')':'')).join('\n')})});
     const cd=document.createElement('div');cd.innerHTML=toHtml(D.pads.canvas||'');if(cd.innerText.toLowerCase().includes(q))res.push({w:'Холст',t:cd.innerText.trim()});
-    chat.innerHTML=res.length?res.map(r=>`<div class="s-res"><div class="s-tag">${r.w}</div><div class="tx">${r.t}</div></div>`).join(''):'<div style="margin:auto;color:#9b92b0">Ничего не найдено</div>';
+    chat.innerHTML=res.length?res.map(r=>`<div class="s-res"><div class="s-tag">${escHtml(r.w)}</div><div class="tx">${escHtml(r.t)}</div></div>`).join(''):'<div style="margin:auto;color:#9b92b0">Ничего не найдено</div>';
     return;
   }
   document.getElementById('title').textContent=cur.n;
@@ -599,3 +626,4 @@ rn();if(TOK)syncCloud(false);
 </script>
 </body>
 </html>
+
