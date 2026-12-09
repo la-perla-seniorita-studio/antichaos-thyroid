@@ -4,82 +4,78 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Хаб-антихаос</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236355d8'/%3E%3Ctext x='32' y='40' font-family='system-ui,-apple-system,sans-serif' font-size='22' font-weight='800' fill='%23ffffff' text-anchor='middle' letter-spacing='0.5'%3EХАБ%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c6cf0'/%3E%3Ctext x='32' y='40' font-family='Arial,sans-serif' font-size='22' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E%D0%A5%D0%90%D0%91%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
   :root {
-    --bg: #f4f5fa;
+    --bg: #f4f5f9;
     --card: #ffffff;
-    --border: #e5e7f0;
+    --border: #e5e7ef;
     --text: #1f2329;
-    --muted: #788091;
-    --primary: #5e50d6;
-    --primary-hover: #4e40c4;
-    --danger: #d9534f;
-    --danger-bg: #fff5f5;
-    --danger-border: #f5c6cb;
-    --ok-bg: #eafaf1;
-    --ok-text: #1e8449;
-    --ok-border: #c3e6cb;
+    --muted: #7a8194;
+    --primary: #6c63ff;
+    --primary-soft: #eeecff;
+    --danger: #e55353;
+    --danger-soft: #fff0f0;
+    --green: #1fa968;
+    --green-soft: #eaf9f1;
     --radius: 16px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
-
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0;
     padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
     font-size: 15px;
     line-height: 1.45;
+    min-height: 100%;
   }
-
   body {
-    padding-top: calc(12px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-    padding-left: calc(12px + env(safe-area-inset-left, 0px));
-    padding-right: calc(12px + env(safe-area-inset-right, 0px));
+    padding: calc(10px + var(--safe-top)) 12px calc(18px + var(--safe-bottom)) 12px;
   }
 
-  .app-wrap {
-    max-width: 1120px;
+  .app-shell {
+    max-width: 1280px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
-  .card-box {
+  /* Верхняя карточка */
+  .top-card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px;
-    box-shadow: 0 2px 8px rgba(24, 32, 60, 0.03);
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(24, 30, 50, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-
-  /* Верхняя шапка */
-  .header-top {
+  .top-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 10px;
   }
-
-  .brand-title {
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .app-title {
     font-size: 19px;
     font-weight: 700;
-    color: var(--text);
     margin: 0;
     letter-spacing: -0.2px;
   }
-
   .cloud-badge {
     display: inline-flex;
     align-items: center;
@@ -87,242 +83,202 @@
     padding: 4px 10px;
     border-radius: 999px;
     font-size: 12.5px;
-    font-weight: 500;
-    background: var(--ok-bg);
-    color: var(--ok-text);
-    border: 1px solid var(--ok-border);
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .cloud-badge.local {
+    font-weight: 600;
     background: #f1f3f8;
-    color: #5b6275;
-    border-color: #dde1ec;
+    color: var(--muted);
+    border: 1px solid var(--border);
   }
-
+  .cloud-badge.online {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: #c8eedb;
+  }
   .cloud-badge.error {
-    background: #fff5f5;
-    color: #c0392b;
-    border-color: #f5c6cb;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: #f9d0d0;
   }
-
   .cloud-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #27ae60;
+    background: currentColor;
     flex-shrink: 0;
   }
-
-  .cloud-badge.local .cloud-dot { background: #8c95a6; }
-  .cloud-badge.error .cloud-dot { background: #e74c3c; }
-
-  .header-actions {
+  .top-actions {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
   }
-
   .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 7px 13px;
-    border-radius: 10px;
     border: 1px solid var(--border);
     background: #fff;
     color: var(--text);
-    font-size: 13.5px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-    user-select: none;
-  }
-
-  .btn:hover { background: #f8f9fc; }
-  .btn:active { transform: scale(0.99); }
-
-  .btn-primary {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #fff;
-  }
-  .btn-primary:hover { background: var(--primary-hover); }
-
-  .btn-danger-outline {
-    background: var(--danger-bg);
-    border-color: var(--danger-border);
-    color: var(--danger);
-  }
-  .btn-danger-outline:hover { background: #ffeaea; }
-
-  .btn-mint {
-    background: #e9f7ef;
-    border-color: #c8ebd6;
-    color: #1e8449;
-  }
-  .btn-mint:hover { background: #dcf3e6; }
-
-  .btn-sm {
-    padding: 5px 10px;
-    font-size: 12.5px;
-    border-radius: 8px;
-  }
-
-  .search-input {
-    width: 100%;
-    padding: 9px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: #f8f9fc;
-    font-size: 14px;
-    color: var(--text);
-    outline: none;
-  }
-  .search-input:focus {
-    background: #fff;
-    border-color: var(--primary);
-  }
-
-  /* Вкладки: на ПК компактная строка, на телефоне сетка в 3 колонки как на скриншоте */
-  .tabs-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .tab-pill {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 9px 11px;
     border-radius: 11px;
-    border: 1.5px solid transparent;
+    padding: 7px 13px;
     font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
-    text-align: left;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: 0.15s ease;
+    font-family: inherit;
   }
-
-  .tab-pill.active {
+  .btn:active { transform: scale(0.98); }
+  .btn-danger-outline {
+    color: var(--danger);
+    border-color: #f3c6c6;
+    background: #fffafa;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
     border-color: var(--primary);
-    box-shadow: 0 1px 4px rgba(94, 80, 214, 0.15);
+  }
+  .btn-soft-green {
+    background: #eaf8f0;
+    color: #1f8f58;
+    border-color: #cdecd9;
+  }
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12.5px;
+    border-radius: 9px;
+  }
+  .search-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: #f8f9fc;
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+  }
+  .search-input:focus {
+    border-color: var(--primary);
+    background: #fff;
   }
 
-  .tab-pill.drag-over {
-    outline: 2px dashed var(--primary);
-    outline-offset: -2px;
+  /* Основной каркас: на ПК вкладки СЛЕВА, рабочая область СПРАВА */
+  .workspace-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
   }
 
-  /* Цвета вкладок со скриншота */
-  .tab-c-main   { background: #ecebff; color: #3d339e; }
-  .tab-c-ideas  { background: #f2e8ff; color: #673ab7; }
-  .tab-c-pay    { background: #fff6db; color: #8a6400; }
-  .tab-c-map    { background: #e6f6ec; color: #1b6e3c; }
-  .tab-c-editor { background: #e6f1ff; color: #1a5ca8; }
-  .tab-c-files  { background: #e6f5f0; color: #176950; }
-  .tab-c-save   { background: #fdeaea; color: #a62c2b; }
-  .tab-c-arch   { background: #eef0f6; color: #464d61; }
-  .tab-c-custom { background: #f3effe; color: #533ea8; }
-
-  .tab-del-btn {
-    margin-left: auto;
-    padding-left: 6px;
+  /* Карточка вкладок */
+  .tabs-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    box-shadow: 0 2px 8px rgba(24, 30, 50, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tabs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .tab-btn {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    transition: 0.15s ease;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    border-color: #7c73ff;
+    box-shadow: 0 2px 6px rgba(108, 99, 255, 0.14);
+  }
+  .tab-count {
+    font-size: 11.5px;
+    opacity: 0.78;
+    font-weight: 700;
+  }
+  .tab-del-mini {
     font-size: 12px;
-    opacity: 0.6;
+    opacity: 0.65;
+    padding: 0 4px;
+    border-radius: 6px;
   }
-  .tab-del-btn:hover { opacity: 1; color: var(--danger); }
+  .tab-del-mini:hover { opacity: 1; background: rgba(0,0,0,0.06); }
 
-  .add-tab-row {
-    margin-top: 8px;
-  }
+  /* Цвета вкладок в точности как на скриншотах */
+  .tab-c-main   { background: #ecebff; color: #4a43b5; }
+  .tab-c-ideas  { background: #f2e8ff; color: #6e3fb5; }
+  .tab-c-pay    { background: #fff4d8; color: #9c6b12; }
+  .tab-c-map    { background: #e6f6ec; color: #247849; }
+  .tab-c-editor { background: #e8f1ff; color: #2b64b8; }
+  .tab-c-files  { background: #e6f5ee; color: #257551; }
+  .tab-c-save   { background: #fdeaea; color: #b53838; }
+  .tab-c-arch   { background: #eff1f6; color: #4d5466; }
+  .tab-c-custom { background: #f3efff; color: #5b46b8; }
 
   .add-tab-btn {
     width: 100%;
-    padding: 8px 12px;
-    border-radius: 11px;
-    border: 1.5px dashed #cfd5e6;
+    border: 1.5px dashed #cfd4e2;
     background: #fafbfe;
-    color: #5b6378;
+    color: var(--muted);
+    border-radius: 12px;
+    padding: 9px 12px;
     font-size: 13.5px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
+    font-family: inherit;
     text-align: center;
   }
-  .add-tab-btn:hover {
-    border-color: var(--primary);
-    color: var(--primary);
-  }
+  .add-tab-btn:hover { border-color: var(--primary); color: var(--primary); }
 
-  @media (min-width: 769px) {
-    .header-card-inner {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .header-top { margin-bottom: 0; }
-    .header-actions { margin-bottom: 0; }
-    .search-wrap-desktop { flex: 1; min-width: 200px; }
-    .tabs-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .tab-pill {
-      padding: 6px 12px;
-      font-size: 13px;
-    }
-    .add-tab-row {
-      margin-top: 0;
-      display: inline-block;
-    }
-    .tabs-desktop-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .add-tab-btn {
-      width: auto;
-      padding: 6px 12px;
-      font-size: 13px;
-    }
+  /* Правая рабочая карточка */
+  .main-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(24, 30, 50, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: calc(100vh - 135px);
   }
-
-  /* Рабочая карточка */
-  .work-header {
+  .section-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--border);
-    margin-bottom: 10px;
   }
-
-  .work-title {
+  .section-title {
     font-size: 17px;
     font-weight: 700;
     margin: 0;
   }
-
-  .work-tools {
+  .section-tools {
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
   }
+  .mobile-top-jump { display: none; }
 
   /* Панель форматирования */
   .fmt-bar {
@@ -330,375 +286,254 @@
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 10px;
   }
-
   .fmt-btn {
-    min-width: 34px;
-    height: 32px;
-    padding: 0 9px;
-    border-radius: 8px;
     border: 1px solid var(--border);
     background: #fff;
-    color: var(--text);
-    font-size: 13.5px;
-    font-weight: 600;
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
+    color: var(--text);
   }
-  .fmt-btn:hover { background: #f4f5fa; }
-  .fmt-marker { background: #fff4b8; border-color: #ead77a; }
+  .fmt-btn.marker { background: #fff4b8; border-color: #ebd675; }
 
   /* Лента сообщений */
   .chat-feed {
+    flex: 1;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    max-height: 460px;
-    overflow-y: auto;
-    padding-right: 2px;
-    margin-bottom: 10px;
+    gap: 9px;
+    padding: 4px 2px;
+    max-height: calc(100vh - 335px);
+    min-height: 240px;
   }
-
-  @media (max-width: 768px) {
-    .chat-feed {
-      max-height: 52vh;
-      min-height: 180px;
-    }
-  }
-
   .msg-card {
-    background: #fff;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    background: #fcfcfe;
+    border-radius: 13px;
     padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     position: relative;
   }
-
-  .msg-card.dragging { opacity: 0.45; }
-
-  .msg-meta {
+  .msg-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     font-size: 12px;
     color: var(--muted);
-    margin-bottom: 6px;
   }
-
-  .msg-left-meta {
+  .msg-meta {
     display: flex;
     align-items: center;
     gap: 6px;
   }
-
-  .drag-handle {
+  .drag-dots {
     cursor: grab;
-    color: #a0a8ba;
     font-weight: 700;
-    padding: 0 3px;
+    color: #aab0c0;
     user-select: none;
   }
-
   .msg-actions {
     display: flex;
     align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
+    gap: 6px;
   }
-
   .msg-move-sel {
-    font-size: 11.5px;
-    padding: 2px 6px;
-    border-radius: 6px;
     border: 1px solid var(--border);
-    background: #f8f9fc;
-    color: #4f566b;
+    background: #fff;
+    border-radius: 8px;
+    padding: 2px 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+    max-width: 135px;
   }
-
   .msg-del {
     width: 24px;
     height: 24px;
-    border-radius: 6px;
-    border: 1px solid #f3d1d1;
-    background: #fff7f7;
-    color: #d9534f;
-    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid #f4d2d2;
+    background: #fff6f6;
+    color: var(--danger);
+    font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    line-height: 1;
   }
-
   .msg-body {
     font-size: 14.5px;
-    color: var(--text);
     word-break: break-word;
     white-space: pre-wrap;
   }
-
   .msg-body mark {
-    background: #fff199;
-    padding: 0 2px;
-    border-radius: 3px;
+    background: #fff099;
+    padding: 0 3px;
+    border-radius: 4px;
   }
-
   .msg-img {
     max-width: 100%;
     max-height: 260px;
     border-radius: 10px;
-    margin-top: 6px;
-    display: block;
     border: 1px solid var(--border);
+    object-fit: contain;
+    margin-top: 4px;
   }
 
-  /* Поле ввода внизу чата */
+  /* Поле ввода в чатах */
   .composer-box {
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 8px;
-    background: #fcfcfe;
+    background: #fff;
+    border-radius: 14px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
-
-  .composer-editor {
-    min-height: 82px;
-    max-height: 200px;
+  .composer-input {
+    width: 100%;
+    min-height: 68px;
+    max-height: 180px;
     overflow-y: auto;
-    padding: 6px 8px;
-    font-size: 15px;
-    line-height: 1.45;
     outline: none;
+    font-size: 14.5px;
     color: var(--text);
-    word-break: break-word;
+    line-height: 1.45;
   }
-
-  @media (max-width: 768px) {
-    .composer-editor {
-      min-height: 96px;
-      font-size: 16px;
-    }
-  }
-
-  .composer-editor:empty::before {
+  .composer-input:empty:before {
     content: attr(data-placeholder);
-    color: #9aa2b4;
+    color: #9aa1b2;
     pointer-events: none;
   }
-
-  .composer-footer {
+  .composer-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-top: 8px;
     flex-wrap: wrap;
   }
-
-  .composer-left-btns {
+  .composer-left {
     display: flex;
     align-items: center;
     gap: 6px;
   }
 
-  .btn-rec {
-    background: #ffe8e8;
-    border-color: #f5b7b7;
-    color: #c0392b;
+  /* Карта / Save карточки */
+  .board-area {
+    position: relative;
+    flex: 1;
+    min-height: 420px;
+    background: #fafbfe;
+    border: 1px dashed #d8ddeb;
+    border-radius: 14px;
+    overflow: auto;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    align-content: start;
+  }
+  .pin-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    box-shadow: 0 2px 6px rgba(20, 25, 45, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 135px;
+    resize: both;
+    overflow: auto;
+  }
+  .pin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .pin-title {
+    border: none;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text);
+    background: transparent;
+    width: 100%;
+    outline: none;
+  }
+  .pin-text {
+    border: none;
+    resize: none;
+    flex: 1;
+    width: 100%;
+    min-height: 85px;
+    font-size: 13.5px;
+    color: var(--text);
+    background: transparent;
+    outline: none;
+    font-family: inherit;
   }
 
-  /* Раздел Save (Сейф) */
-  .save-lock-card {
+  /* Редактор */
+  .editor-area {
+    width: 100%;
+    flex: 1;
+    min-height: 360px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+  }
+  .editor-area:focus { border-color: var(--primary); }
+
+  /* Вход в Save */
+  .save-lock-box {
     max-width: 400px;
-    margin: 16px auto;
-    padding: 20px;
+    margin: 24px auto;
+    width: 100%;
     border: 1px solid var(--border);
     border-radius: 16px;
-    background: #fff;
+    padding: 18px;
+    background: #fcfcfe;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
     text-align: center;
   }
-
-  .save-lock-card h3 {
-    margin: 0 0 6px 0;
-    font-size: 18px;
-  }
-
-  .save-lock-card p {
-    margin: 0 0 14px 0;
-    font-size: 13.5px;
-    color: var(--muted);
-  }
-
-  .pass-field-wrap {
+  .pass-row {
     position: relative;
-    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
   }
-
   .pass-input {
     width: 100%;
-    padding: 11px 40px 11px 12px;
-    border-radius: 11px;
     border: 1px solid var(--border);
-    font-size: 16px;
+    border-radius: 11px;
+    padding: 10px 40px 10px 12px;
+    font-size: 15px;
     outline: none;
   }
   .pass-input:focus { border-color: var(--primary); }
-
   .eye-btn {
     position: absolute;
     right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    border: none;
     background: transparent;
-    color: #6c7489;
-    cursor: pointer;
-    padding: 4px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .save-err {
-    color: var(--danger);
-    font-size: 13px;
-    margin: 6px 0 10px 0;
-    min-height: 18px;
-  }
-
-  .save-full-btn {
-    width: 100%;
-    padding: 11px;
-    border-radius: 11px;
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  .save-reset-btn {
-    width: 100%;
-    margin-top: 8px;
-    padding: 10px;
-    border-radius: 11px;
-    font-size: 13.5px;
-  }
-
-  /* Свободная доска (Карта / Save) */
-  .board-area {
-    position: relative;
-    min-height: 440px;
-    background-color: #fafbfe;
-    background-image: radial-gradient(#dce1ee 1px, transparent 1px);
-    background-size: 18px 18px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: auto;
-  }
-
-  .board-node {
-    position: absolute;
-    background: #fff;
-    border: 1px solid #d8deec;
-    border-radius: 12px;
-    box-shadow: 0 3px 10px rgba(20, 28, 55, 0.06);
-    display: flex;
-    flex-direction: column;
-    min-width: 190px;
-    min-height: 110px;
-    resize: both;
-    overflow: hidden;
-  }
-
-  .node-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 10px;
-    background: #f3f5fb;
-    border-bottom: 1px solid var(--border);
-    cursor: move;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #4b5267;
-    user-select: none;
-  }
-
-  .node-body {
-    flex: 1;
-    width: 100%;
     border: none;
-    padding: 8px 10px;
-    font-family: inherit;
-    font-size: 14px;
-    resize: none;
-    outline: none;
-    color: var(--text);
-  }
-
-  /* Редактор текста */
-  .editor-textarea {
-    width: 100%;
-    min-height: 360px;
-    padding: 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    font-family: inherit;
-    font-size: 15px;
-    line-height: 1.55;
-    resize: vertical;
-    outline: none;
-    color: var(--text);
-  }
-  .editor-textarea:focus { border-color: var(--primary); }
-
-  .editor-stats {
-    font-size: 12.5px;
+    cursor: pointer;
     color: var(--muted);
-    margin-top: 6px;
     display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  /* Файлы */
-  .files-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 10px;
-  }
-
-  .file-card {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-    background: #fcfcfe;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .file-card-title {
-    font-weight: 600;
-    font-size: 14px;
-    word-break: break-word;
-  }
-
-  .file-preview {
-    font-size: 13px;
-    color: #4f566b;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px;
-    max-height: 140px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  .file-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
+    align-items: center;
+    padding: 4px;
   }
 
   /* Модальное окно */
@@ -710,1309 +545,1516 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    z-index: 9999;
+    z-index: 999;
   }
   .modal-backdrop.open { display: flex; }
-
   .modal-box {
     background: #fff;
     border-radius: 16px;
-    padding: 18px;
+    max-width: 430px;
     width: 100%;
-    max-width: 420px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(15, 20, 40, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-title { margin: 0; font-size: 17px; font-weight: 700; }
+  .modal-hint { margin: 0; font-size: 13px; color: var(--muted); }
+  .token-status-pill {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #f4f6fb;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .token-status-pill.saved {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: #c8eedb;
   }
 
-  .modal-box h3 { margin: 0 0 8px 0; font-size: 17px; }
-  .modal-box p { margin: 0 0 12px 0; font-size: 13.5px; color: var(--muted); }
-
-  .empty-hint {
-    text-align: center;
-    color: var(--muted);
-    padding: 28px 12px;
-    font-size: 14px;
-  }
-
-  /* Режим Холста (развёрнутый экран) */
-  .canvas-fullscreen .top-header-card,
-  .canvas-fullscreen .tabs-card {
-    display: none;
+  /* Адаптив для телефона: вкладки сеткой в 3 колонки сверху, просторная лента и поле ввода */
+  @media (max-width: 820px) {
+    .workspace-layout {
+      grid-template-columns: 1fr;
+    }
+    .tabs-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .tab-btn {
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+    .main-card {
+      min-height: 78vh;
+    }
+    .chat-feed {
+      max-height: 52vh;
+      min-height: 220px;
+    }
+    .composer-input {
+      min-height: 92px;
+      font-size: 16px; /* исключает автозум iPhone */
+    }
+    .pass-input, .search-input, .editor-area, .pin-text, .pin-title {
+      font-size: 16px;
+    }
+    .mobile-top-jump { display: inline-flex; }
   }
 </style>
 </head>
 <body>
-
-<div class="app-wrap" id="appWrap">
+<div class="app-shell">
   <!-- Верхняя карточка -->
-  <div class="card-box top-header-card">
-    <div class="header-card-inner">
-      <div class="header-top">
-        <h1 class="brand-title">Хаб-антихаос</h1>
-        <div class="cloud-badge local" id="cloudBadge" onclick="openCloudModal()">
+  <header class="top-card">
+    <div class="top-row">
+      <div class="brand-wrap">
+        <h1 class="app-title">Хаб-антихаос</h1>
+        <div id="cloudBadge" class="cloud-badge" title="Статус синхронизации">
           <span class="cloud-dot"></span>
-          <span id="cloudText">Локальный режим</span>
+          <span id="cloudBadgeText">Локальный режим</span>
         </div>
       </div>
-
-      <div class="header-actions">
-        <button class="btn" onclick="openCloudModal()">Облако</button>
-        <button class="btn btn-danger-outline" onclick="clearCurrentTab()">Очистить</button>
-      </div>
-
-      <div class="search-wrap-desktop">
-        <input type="text" class="search-input" id="searchInput" placeholder="Поиск по слову..." oninput="renderWorkArea()">
+      <div class="top-actions">
+        <button type="button" class="btn" id="openCloudBtn">Облако</button>
+        <button type="button" class="btn btn-danger-outline" id="clearCurrentBtn">Очистить</button>
       </div>
     </div>
-  </div>
+    <input type="search" id="searchInput" class="search-input" placeholder="Поиск по слову...">
+  </header>
 
-  <!-- Карточка вкладок -->
-  <div class="card-box tabs-card">
-    <div class="tabs-desktop-wrap">
-      <div class="tabs-grid" id="tabsGrid"></div>
-      <div class="add-tab-row">
-        <button class="add-tab-btn" onclick="addCustomTab()">+ Добавить вкладку</button>
-      </div>
-    </div>
-  </div>
+  <!-- Основной каркас: на ПК вкладки СЛЕВА, на телефоне СВЕРХУ сеткой -->
+  <div class="workspace-layout">
+    <aside class="tabs-card" id="tabsCard">
+      <div class="tabs-list" id="tabsList"></div>
+      <button type="button" class="add-tab-btn" id="addTabBtn">+ Добавить вкладку</button>
+    </aside>
 
-  <!-- Рабочая область -->
-  <div class="card-box" id="workCard"></div>
+    <main class="main-card" id="mainCard"></main>
+  </div>
 </div>
 
-<!-- Модальное окно Облака -->
+<!-- Модальное окно Облака (токен скрыт и не подставляется в поле) -->
 <div class="modal-backdrop" id="cloudModal">
   <div class="modal-box">
-    <h3>Синхронизация через GitHub Gist</h3>
-    <p>Вставьте ваш токен GitHub (с правом <b>gist</b>). Введите <b>0</b>, чтобы отключить облако и перейти в локальный режим.</p>
-    <input type="text" class="search-input" id="tokenInput" placeholder="ghp_... или 0" style="margin-bottom:12px;">
-    <div style="display:flex; gap:8px; justify-content:flex-end;">
-      <button class="btn" onclick="closeCloudModal()">Отмена</button>
-      <button class="btn btn-primary" onclick="saveCloudToken()">Сохранить</button>
+    <h3 class="modal-title">Синхронизация через GitHub Gist</h3>
+    <div id="tokenSavedStatus" class="token-status-pill">Токен не подключён (локальный режим)</div>
+    <p class="modal-hint">Введите новый персональный токен GitHub (с правом <b>gist</b>) для подключения или замены. Чтобы отключить облако и перейти в локальный режим, введите <b>0</b> и нажмите «Сохранить».</p>
+    <div class="pass-row">
+      <input type="password" id="ghTokenInput" class="pass-input" placeholder="Введите новый токен или 0..." autocomplete="off">
+      <button type="button" class="eye-btn" id="toggleTokenEye" title="Показать/скрыть ввод">
+        <svg id="tokenEyeSvg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <div id="cloudModalMsg" style="font-size:13px; color:#b53838; display:none;"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:4px;">
+      <button type="button" class="btn" id="closeCloudModalBtn">Закрыть</button>
+      <button type="button" class="btn btn-primary" id="saveCloudTokenBtn">Сохранить</button>
     </div>
   </div>
 </div>
 
-<input type="file" id="imgPicker" accept="image/*" style="display:none" onchange="handleImagePick(event)">
-<input type="file" id="editorFilePicker" accept=".txt,.doc,.docx,.md,.csv,.json" style="display:none" onchange="handleEditorFilePick(event)">
-<input type="file" id="filesTabPicker" accept=".txt,.doc,.docx,.md,.csv,.json,image/*" style="display:none" onchange="handleFilesTabPick(event)">
+<input type="file" id="imgFileInput" accept="image/*" style="display:none">
+<input type="file" id="editorFileInput" accept=".txt,.md,.doc,.docx,text/plain" style="display:none">
+<input type="file" id="vaultFileInput" accept=".txt,.md,.doc,.docx,.pdf,image/*" style="display:none">
 
 <script>
-const STORAGE_KEY = 'hub_antichaos_v9';
-const TOKEN_KEY = 'hub_antichaos_gh_token';
-const GIST_ID_KEY = 'hub_antichaos_gist_id';
-const GIST_FILENAME = 'antichaos_diary_sync_v7.json';
+(function() {
+  const STORAGE_KEY = 'hub_antichaos_v9';
+  const TOKEN_KEY = 'hub_antichaos_gh_token';
+  const GIST_ID_KEY = 'hub_antichaos_gist_id';
+  const GIST_FILENAME = 'antichaos_diary_sync_v7.json';
 
-const BASE_TABS = [
-  { id: 'main',   name: 'Главный чат', cls: 'tab-c-main',   type: 'chat' },
-  { id: 'ideas',  name: 'Идеи',        cls: 'tab-c-ideas',  type: 'chat' },
-  { id: 'pay',    name: 'Оплаты',      cls: 'tab-c-pay',    type: 'chat' },
-  { id: 'map',    name: 'Карта',       cls: 'tab-c-map',    type: 'board' },
-  { id: 'editor', name: 'Редактор',    cls: 'tab-c-editor', type: 'editor' },
-  { id: 'files',  name: 'Файлы',       cls: 'tab-c-files',  type: 'files' },
-  { id: 'save',   name: 'Save',        cls: 'tab-c-save',   type: 'save' },
-  { id: 'arch',   name: 'Архив',       cls: 'tab-c-arch',   type: 'chat' }
-];
+  const BASE_TABS = [
+    { id: 'main',   name: 'Главный чат', cls: 'tab-c-main',   type: 'chat' },
+    { id: 'ideas',  name: 'Идеи',        cls: 'tab-c-ideas',  type: 'chat' },
+    { id: 'pay',    name: 'Оплаты',      cls: 'tab-c-pay',    type: 'chat' },
+    { id: 'map',    name: 'Карта',       cls: 'tab-c-map',    type: 'map'  },
+    { id: 'editor', name: 'Редактор',    cls: 'tab-c-editor', type: 'editor' },
+    { id: 'files',  name: 'Файлы',       cls: 'tab-c-files',  type: 'files' },
+    { id: 'save',   name: 'Save',        cls: 'tab-c-save',   type: 'save' },
+    { id: 'arch',   name: 'Архив',       cls: 'tab-c-arch',   type: 'chat' }
+  ];
 
-let activeTab = 'main';
-let isCanvasFull = false;
-let ghToken = '';
-let gistId = '';
-let initialCloudLoaded = false;
-let isSyncing = false;
-let saveUnlockedKey = null;
-let saveUnlockedItems = [];
-let saveEyeOpen = false;
-let recognition = null;
-let isRecording = false;
+  let activeTab = 'main';
+  let searchQuery = '';
+  let ghToken = '';
+  let gistId = '';
+  let cloudConnected = false;
+  let initialRemotePulled = false;
+  let syncInProgress = false;
+  let saveUnlocked = false;
+  let saveSessionPass = '';
+  let saveNodesCache = [];
 
-let state = {
-  messages: [],
-  customTabs: [],
-  deletedIds: [],
-  mapNodes: [],
-  editorText: '',
-  editorUpdatedAt: 0,
-  files: [],
-  saveCipher: null,
-  saveUpdatedAt: 0
-};
+  let state = {
+    messages: [],
+    deletedIds: [],
+    customTabs: [],
+    mapNodes: [],
+    filesNodes: [],
+    editorText: '',
+    editorUpdatedAt: 0,
+    saveCipher: null,
+    saveVerifier: null,
+    saveUpdatedAt: 0,
+    updatedAt: 0
+  };
 
-/* --- IndexedDB дублирование токена для iPhone и Android --- */
-function idbSetToken(val) {
-  try {
-    const req = indexedDB.open('HubAntichaosAuthDB', 1);
-    req.onupgradeneeded = e => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains('auth')) db.createObjectStore('auth');
-    };
-    req.onsuccess = e => {
-      const db = e.target.result;
-      const tx = db.transaction('auth', 'readwrite');
-      tx.objectStore('auth').put(val || '', 'gh_token');
-    };
-  } catch (e) {}
-}
+  /* --- Дублирование токена в localStorage и IndexedDB для надёжности на iPhone и Android --- */
+  function idbSet(k, v) {
+    return new Promise(resolve => {
+      try {
+        const req = indexedDB.open('HubAntichaosAuthDB', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('kv');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(v, k);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        };
+        req.onerror = () => resolve();
+      } catch (e) { resolve(); }
+    });
+  }
+  function idbGet(k) {
+    return new Promise(resolve => {
+      try {
+        const req = indexedDB.open('HubAntichaosAuthDB', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('kv');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('kv', 'readonly');
+          const g = tx.objectStore('kv').get(k);
+          g.onsuccess = () => resolve(g.result || '');
+          g.onerror = () => resolve('');
+        };
+        req.onerror = () => resolve('');
+      } catch (e) { resolve(''); }
+    });
+  }
 
-function idbGetToken() {
-  return new Promise(resolve => {
+  async function loadTokenEverywhere() {
+    let t = '';
+    try { t = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+    if (!t) {
+      t = await idbGet(TOKEN_KEY);
+      if (t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
+    }
+    let gid = '';
+    try { gid = localStorage.getItem(GIST_ID_KEY) || ''; } catch (e) {}
+    if (!gid) {
+      gid = await idbGet(GIST_ID_KEY);
+      if (gid) { try { localStorage.setItem(GIST_ID_KEY, gid); } catch (e) {} }
+    }
+    ghToken = (t || '').trim();
+    gistId = (gid || '').trim();
+  }
+
+  async function saveTokenEverywhere(newToken) {
+    ghToken = (newToken || '').trim();
     try {
-      const req = indexedDB.open('HubAntichaosAuthDB', 1);
-      req.onupgradeneeded = e => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains('auth')) db.createObjectStore('auth');
-      };
-      req.onsuccess = e => {
-        const db = e.target.result;
-        const tx = db.transaction('auth', 'readonly');
-        const getReq = tx.objectStore('auth').get('gh_token');
-        getReq.onsuccess = () => resolve(getReq.result || '');
-        getReq.onerror = () => resolve('');
-      };
-      req.onerror = () => resolve('');
-    } catch (e) { resolve(''); }
-  });
-}
+      if (ghToken) localStorage.setItem(TOKEN_KEY, ghToken);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch (e) {}
+    await idbSet(TOKEN_KEY, ghToken);
+  }
 
-/* --- Локальное сохранение и загрузка --- */
-function saveLocal() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
-}
+  async function saveGistIdEverywhere(id) {
+    gistId = (id || '').trim();
+    try {
+      if (gistId) localStorage.setItem(GIST_ID_KEY, gistId);
+      else localStorage.removeItem(GIST_ID_KEY);
+    } catch (e) {}
+    await idbSet(GIST_ID_KEY, gistId);
+  }
 
-function loadLocal() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        state = Object.assign(state, parsed);
+  /* --- Локальное сохранение состояния --- */
+  function loadLocalState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = Object.assign({}, state, parsed);
+        }
+      }
+    } catch (e) {}
+    normalizeState(state);
+  }
+
+  function saveLocalState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function normalizeState(st) {
+    if (!Array.isArray(st.messages)) st.messages = [];
+    if (!Array.isArray(st.deletedIds)) st.deletedIds = [];
+    if (!Array.isArray(st.customTabs)) st.customTabs = [];
+    if (!Array.isArray(st.mapNodes)) st.mapNodes = [];
+    if (!Array.isArray(st.filesNodes)) st.filesNodes = [];
+    if (typeof st.editorText !== 'string') st.editorText = '';
+    st.editorUpdatedAt = Number(st.editorUpdatedAt || 0);
+    st.saveUpdatedAt = Number(st.saveUpdatedAt || 0);
+    st.updatedAt = Number(st.updatedAt || 0);
+
+    const knownIds = new Set([...BASE_TABS.map(t => t.id), ...st.customTabs.map(t => t.id)]);
+    st.messages.forEach(m => {
+      if (!m.tab) m.tab = 'main';
+      if (!knownIds.has(m.tab)) {
+        st.customTabs.push({ id: m.tab, name: m.tabName || m.tab, cls: 'tab-c-custom', type: 'chat' });
+        knownIds.add(m.tab);
+      }
+    });
+  }
+
+  /* --- Слияние локального и облачного состояний --- */
+  function mergeStates(localSt, remoteSt) {
+    normalizeState(localSt);
+    normalizeState(remoteSt);
+
+    const delSet = new Set([...localSt.deletedIds, ...remoteSt.deletedIds]);
+    const msgMap = new Map();
+    [...remoteSt.messages, ...localSt.messages].forEach(m => {
+      if (!m || !m.id || delSet.has(m.id)) return;
+      const prev = msgMap.get(m.id);
+      if (!prev || Number(m.updatedAt || m.ts || 0) >= Number(prev.updatedAt || prev.ts || 0)) {
+        msgMap.set(m.id, m);
+      }
+    });
+    const mergedMessages = Array.from(msgMap.values()).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+
+    const tabMap = new Map();
+    [...remoteSt.customTabs, ...localSt.customTabs].forEach(t => {
+      if (t && t.id && !BASE_TABS.some(b => b.id === t.id)) {
+        tabMap.set(t.id, Object.assign({ cls: 'tab-c-custom', type: 'chat' }, t));
+      }
+    });
+
+    function mergeNodes(arrA, arrB) {
+      const map = new Map();
+      [...arrA, ...arrB].forEach(n => {
+        if (!n || !n.id || delSet.has(n.id)) return;
+        const prev = map.get(n.id);
+        if (!prev || Number(n.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
+          map.set(n.id, n);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    const useLocalEditor = localSt.editorUpdatedAt >= remoteSt.editorUpdatedAt;
+    const useLocalSave = localSt.saveUpdatedAt >= remoteSt.saveUpdatedAt;
+
+    return {
+      messages: mergedMessages,
+      deletedIds: Array.from(delSet).slice(-500),
+      customTabs: Array.from(tabMap.values()),
+      mapNodes: mergeNodes(remoteSt.mapNodes, localSt.mapNodes),
+      filesNodes: mergeNodes(remoteSt.filesNodes, localSt.filesNodes),
+      editorText: useLocalEditor ? localSt.editorText : remoteSt.editorText,
+      editorUpdatedAt: Math.max(localSt.editorUpdatedAt, remoteSt.editorUpdatedAt),
+      saveCipher: useLocalSave ? localSt.saveCipher : remoteSt.saveCipher,
+      saveVerifier: useLocalSave ? localSt.saveVerifier : remoteSt.saveVerifier,
+      saveUpdatedAt: Math.max(localSt.saveUpdatedAt, remoteSt.saveUpdatedAt),
+      updatedAt: Math.max(localSt.updatedAt, remoteSt.updatedAt)
+    };
+  }
+
+  /* --- Работа с GitHub Gist API --- */
+  function setCloudBadge(mode, text) {
+    const badge = document.getElementById('cloudBadge');
+    const label = document.getElementById('cloudBadgeText');
+    if (!badge || !label) return;
+    badge.className = 'cloud-badge' + (mode === 'online' ? ' online' : mode === 'error' ? ' error' : '');
+    label.textContent = text;
+  }
+
+  function formatNowTime() {
+    const d = new Date();
+    return d.toTimeString().slice(0, 8);
+  }
+
+  async function ghFetch(url, options = {}, retries = 2) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      try {
+        const res = await fetch(url, Object.assign({}, options, {
+          signal: controller.signal,
+          headers: Object.assign({
+            'Authorization': 'Bearer ' + ghToken,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          }, options.headers || {})
+        }));
+        clearTimeout(timer);
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        if (attempt === retries) throw err;
+        await new Promise(r => setTimeout(r, 700));
       }
     }
-  } catch (e) {}
-  recoverCustomTabsFromMessages();
-}
+  }
 
-function recoverCustomTabsFromMessages() {
-  if (!Array.isArray(state.customTabs)) state.customTabs = [];
-  if (!Array.isArray(state.messages)) state.messages = [];
-  if (!Array.isArray(state.deletedIds)) state.deletedIds = [];
-  const knownIds = new Set([...BASE_TABS.map(t => t.id), ...state.customTabs.map(t => t.id)]);
-  state.messages.forEach(m => {
-    if (!m.tab) m.tab = 'main';
-    if (!knownIds.has(m.tab)) {
-      knownIds.add(m.tab);
-      state.customTabs.push({
-        id: m.tab,
-        name: m.tabName || m.tab.replace(/^custom_/, 'Вкладка '),
-        cls: 'tab-c-custom',
-        type: 'chat'
+  async function findOrCreateGist() {
+    if (gistId) {
+      const res = await ghFetch('https://api.github.com/gists/' + encodeURIComponent(gistId));
+      if (res.ok) {
+        const data = await res.json();
+        return data;
+      }
+      if (res.status === 401 || res.status === 403) throw new Error('AUTH_ERROR');
+      await saveGistIdEverywhere('');
+    }
+
+    const listRes = await ghFetch('https://api.github.com/gists?per_page=100');
+    if (!listRes.ok) {
+      if (listRes.status === 401 || listRes.status === 403) throw new Error('AUTH_ERROR');
+      throw new Error('NET_ERROR');
+    }
+    const gists = await listRes.json();
+    const existing = Array.isArray(gists) ? gists.find(g => g.files && g.files[GIST_FILENAME]) : null;
+    if (existing) {
+      await saveGistIdEverywhere(existing.id);
+      const fullRes = await ghFetch('https://api.github.com/gists/' + existing.id);
+      if (fullRes.ok) return await fullRes.json();
+      return existing;
+    }
+
+    const createRes = await ghFetch('https://api.github.com/gists', {
+      method: 'POST',
+      body: JSON.stringify({
+        description: 'Хаб-антихаос — синхронизация данных',
+        public: false,
+        files: {
+          [GIST_FILENAME]: { content: JSON.stringify(state) }
+        }
+      })
+    });
+    if (!createRes.ok) throw new Error('CREATE_ERROR');
+    const created = await createRes.json();
+    await saveGistIdEverywhere(created.id);
+    return created;
+  }
+
+  async function pushStateToCloud() {
+    if (!ghToken || !gistId) return;
+    const res = await ghFetch('https://api.github.com/gists/' + encodeURIComponent(gistId), {
+      method: 'PATCH',
+      body: JSON.stringify({
+        files: {
+          [GIST_FILENAME]: { content: JSON.stringify(state) }
+        }
+      })
+    });
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) throw new Error('AUTH_ERROR');
+      throw new Error('PATCH_ERROR');
+    }
+  }
+
+  async function syncWithCloud(forcePush = false) {
+    if (!ghToken) {
+      cloudConnected = false;
+      setCloudBadge('local', 'Локальный режим');
+      return false;
+    }
+    if (syncInProgress && !forcePush) return cloudConnected;
+    syncInProgress = true;
+    try {
+      const gist = await findOrCreateGist();
+      let remoteSt = null;
+      const fileObj = gist && gist.files && gist.files[GIST_FILENAME];
+      if (fileObj && fileObj.content) {
+        try { remoteSt = JSON.parse(fileObj.content); } catch (e) {}
+      }
+      const beforeJson = JSON.stringify(state);
+      if (remoteSt && typeof remoteSt === 'object') {
+        state = mergeStates(state, remoteSt);
+        saveLocalState();
+      }
+      initialRemotePulled = true;
+      const afterJson = JSON.stringify(state);
+      if (forcePush || !remoteSt || afterJson !== JSON.stringify(remoteSt)) {
+        await pushStateToCloud();
+      }
+      cloudConnected = true;
+      setCloudBadge('online', 'Облако: ' + formatNowTime());
+      if (beforeJson !== afterJson) {
+        renderTabs();
+        renderActiveView(true);
+      }
+      return true;
+    } catch (err) {
+      if (err && err.message === 'AUTH_ERROR') {
+        cloudConnected = false;
+        setCloudBadge('error', 'Неверный токен');
+      } else if (!cloudConnected) {
+        setCloudBadge('error', 'Ошибка облака');
+      }
+      return false;
+    } finally {
+      syncInProgress = false;
+    }
+  }
+
+  function commitChange() {
+    state.updatedAt = Date.now();
+    saveLocalState();
+    if (ghToken && initialRemotePulled) {
+      syncWithCloud(true);
+    }
+  }
+
+  /* --- Шифрование раздела Save (AES-GCM + совместимость) --- */
+  function bufToB64(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64ToBuf(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  async function deriveAesKey(pass, saltBuf, iterations = 150000) {
+    const enc = new TextEncoder();
+    const keyMat = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBuf, iterations, hash: 'SHA-256' },
+      keyMat,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptVaultData(pass, nodesArr) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(pass, salt.buffer, 150000);
+    const payload = JSON.stringify({ check: 'HUB_SAVE_OK', nodes: nodesArr });
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
+    return {
+      s: bufToB64(salt.buffer),
+      iv: bufToB64(iv.buffer),
+      c: bufToB64(ct)
+    };
+  }
+
+  async function decryptVaultData(pass, packed) {
+    if (!packed) return [];
+    const obj = typeof packed === 'string' ? JSON.parse(packed) : packed;
+    const sB64 = obj.s || obj.salt;
+    const ivB64 = obj.iv;
+    const cB64 = obj.c || obj.cipher || obj.data;
+    if (!sB64 || !ivB64 || !cB64) throw new Error('INVALID_PACK');
+    const saltBuf = b64ToBuf(sB64);
+    const ivBuf = new Uint8Array(b64ToBuf(ivB64));
+    const cBuf = b64ToBuf(cB64);
+
+    for (const iters of [150000, 100000, 120000]) {
+      try {
+        const key = await deriveAesKey(pass, saltBuf, iters);
+        const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ivBuf }, key, cBuf);
+        const text = new TextDecoder().decode(ptBuf);
+        if (text === 'HUB_SAVE_OK') return [];
+        const parsed = JSON.parse(text);
+        if (parsed && parsed.check === 'HUB_SAVE_OK' && Array.isArray(parsed.nodes)) {
+          return parsed.nodes;
+        }
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {}
+    }
+    throw new Error('WRONG_PASS');
+  }
+
+  /* --- Отрисовка вкладок --- */
+  function getAllTabs() {
+    return [...BASE_TABS, ...state.customTabs];
+  }
+
+  function renderTabs() {
+    const list = document.getElementById('tabsList');
+    if (!list) return;
+    const tabs = getAllTabs();
+    list.innerHTML = '';
+
+    tabs.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab-btn ' + (t.cls || 'tab-c-custom') + (activeTab === t.id ? ' active' : '');
+
+      let countText = '';
+      if (t.type === 'chat') {
+        const cnt = state.messages.filter(m => m.tab === t.id).length;
+        if (cnt > 0) countText = String(cnt);
+      } else if (t.type === 'map' && state.mapNodes.length > 0) {
+        countText = String(state.mapNodes.length);
+      } else if (t.type === 'files' && state.filesNodes.length > 0) {
+        countText = String(state.filesNodes.length);
+      }
+
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = t.name;
+      titleSpan.style.overflow = 'hidden';
+      titleSpan.style.textOverflow = 'ellipsis';
+      titleSpan.style.whiteSpace = 'nowrap';
+      btn.appendChild(titleSpan);
+
+      const rightWrap = document.createElement('span');
+      rightWrap.style.display = 'inline-flex';
+      rightWrap.style.alignItems = 'center';
+      rightWrap.style.gap = '4px';
+
+      if (countText) {
+        const cEl = document.createElement('span');
+        cEl.className = 'tab-count';
+        cEl.textContent = countText;
+        rightWrap.appendChild(cEl);
+      }
+
+      if (!BASE_TABS.some(b => b.id === t.id)) {
+        const delSpan = document.createElement('span');
+        delSpan.className = 'tab-del-mini';
+        delSpan.textContent = '×';
+        delSpan.title = 'Удалить вкладку';
+        delSpan.onclick = (e) => {
+          e.stopPropagation();
+          if (!confirm('Удалить вкладку «' + t.name + '»? Записи перенесутся в Главный чат.')) return;
+          state.messages.forEach(m => { if (m.tab === t.id) m.tab = 'main'; });
+          state.customTabs = state.customTabs.filter(ct => ct.id !== t.id);
+          if (activeTab === t.id) activeTab = 'main';
+          commitChange();
+          renderTabs();
+          renderActiveView();
+        };
+        rightWrap.appendChild(delSpan);
+      }
+
+      btn.appendChild(rightWrap);
+
+      btn.onclick = () => {
+        activeTab = t.id;
+        renderTabs();
+        renderActiveView();
+      };
+
+      /* Поддержка перетаскивания сообщения на вкладку */
+      btn.ondragover = (e) => {
+        if (t.type === 'chat') e.preventDefault();
+      };
+      btn.ondrop = (e) => {
+        e.preventDefault();
+        const msgId = e.dataTransfer.getData('text/plain');
+        if (msgId && t.type === 'chat') {
+          moveMessageToTab(msgId, t.id);
+        }
+      };
+
+      list.appendChild(btn);
+    });
+  }
+
+  function moveMessageToTab(msgId, targetTabId) {
+    const msg = state.messages.find(m => m.id === msgId);
+    if (!msg || msg.tab === targetTabId) return;
+    msg.tab = targetTabId;
+    msg.updatedAt = Date.now();
+    commitChange();
+    renderTabs();
+    renderActiveView(true);
+  }
+
+  function getMsgDisplayHtml(m) {
+    if (typeof m.html === 'string' && m.html.trim() !== '') return m.html;
+    const raw = m.text || m.content || '';
+    return escapeHtml(String(raw)).replace(/\n/g, '<br>');
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function formatMsgDate(ts) {
+    if (!ts) return '';
+    const d = new Date(Number(ts));
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return dd + '.' + mm + ' ' + hh + ':' + mi;
+  }
+
+  /* --- Экспорт в Word (.doc) --- */
+  function downloadWordDoc(filename, htmlBody) {
+    const docHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body>' + htmlBody + '</body></html>';
+    const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  /* --- Извлечение текста из .docx / .txt --- */
+  async function extractTextFromFile(file) {
+    const name = (file.name || '').toLowerCase();
+    if (name.endsWith('.docx') && window.JSZip) {
+      const buf = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(buf);
+      const docXml = zip.file('word/document.xml');
+      if (docXml) {
+        const xmlStr = await docXml.async('string');
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+        const paras = xmlDoc.getElementsByTagName('w:p');
+        const lines = [];
+        for (let i = 0; i < paras.length; i++) {
+          const texts = paras[i].getElementsByTagName('w:t');
+          let line = '';
+          for (let j = 0; j < texts.length; j++) line += texts[j].textContent || '';
+          lines.push(line);
+        }
+        return lines.join('\n').trim();
+      }
+    }
+    return await file.text();
+  }
+
+  /* --- Отрисовка активной вкладки --- */
+  function renderActiveView(preserveScroll = false) {
+    const main = document.getElementById('mainCard');
+    if (!main) return;
+    const tabObj = getAllTabs().find(t => t.id === activeTab) || BASE_TABS[0];
+
+    if (tabObj.type === 'chat') {
+      renderChatView(main, tabObj, preserveScroll);
+    } else if (tabObj.type === 'map') {
+      renderMapView(main, tabObj);
+    } else if (tabObj.type === 'editor') {
+      renderEditorView(main, tabObj);
+    } else if (tabObj.type === 'files') {
+      renderFilesView(main, tabObj);
+    } else if (tabObj.type === 'save') {
+      renderSaveView(main, tabObj);
+    }
+  }
+
+  /* 1. ЧАТЫ */
+  function renderChatView(container, tabObj, preserveScroll) {
+    const oldFeed = document.getElementById('chatFeed');
+    const prevScrollTop = oldFeed ? oldFeed.scrollTop : 0;
+
+    const q = searchQuery.trim().toLowerCase();
+    const items = state.messages.filter(m => {
+      if (q) {
+        const plain = (m.text || m.html || '').replace(/<[^>]+>/g, ' ').toLowerCase();
+        return plain.includes(q);
+      }
+      return m.tab === tabObj.id;
+    });
+
+    const chatTabs = getAllTabs().filter(t => t.type === 'chat');
+
+    container.innerHTML = `
+      <div class="section-head">
+        <h2 class="section-title">${q ? 'Поиск: «' + escapeHtml(searchQuery) + '»' : escapeHtml(tabObj.name)}</h2>
+        <div class="section-tools">
+          <button type="button" class="btn btn-sm mobile-top-jump" id="jumpTabsBtn">↑ Вкладки</button>
+          <button type="button" class="btn btn-sm" id="exportChatWordBtn">В Word</button>
+        </div>
+      </div>
+      <div class="fmt-bar">
+        <button type="button" class="fmt-btn" data-cmd="bold">Ж</button>
+        <button type="button" class="fmt-btn" data-cmd="underline"><u>Ч</u></button>
+        <button type="button" class="fmt-btn" data-cmd="italic"><i>К</i></button>
+        <button type="button" class="fmt-btn marker" id="markerFmtBtn">Маркер</button>
+        <button type="button" class="fmt-btn" data-cmd="removeFormat">Сброс</button>
+      </div>
+      <div class="chat-feed" id="chatFeed"></div>
+      <div class="composer-box">
+        <div id="composerInput" class="composer-input" contenteditable="true" data-placeholder="Напишите заметку или вставьте скриншот (Ctrl+V)..."></div>
+        <div class="composer-foot">
+          <div class="composer-left">
+            <button type="button" class="btn btn-sm" id="voiceBtn">Голос</button>
+            <button type="button" class="btn btn-sm" id="picBtn">Картинка</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="sendMsgBtn">Отправить</button>
+        </div>
+      </div>
+    `;
+
+    const feed = document.getElementById('chatFeed');
+    if (items.length === 0) {
+      feed.innerHTML = `<div style="text-align:center; color:#8d94a5; padding:28px 12px; font-size:14px;">Пока пусто. Напишите первую заметку ниже — она останется здесь, пока вы сами не перенесёте её.</div>`;
+    } else {
+      items.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'msg-card';
+        card.draggable = true;
+        card.ondragstart = (e) => e.dataTransfer.setData('text/plain', m.id);
+
+        const head = document.createElement('div');
+        head.className = 'msg-head';
+
+        const meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        const tabLabel = q ? ' • ' + ((getAllTabs().find(t => t.id === m.tab) || {}).name || '') : '';
+        meta.innerHTML = `<span class="drag-dots">⋮⋮</span><span>${formatMsgDate(m.ts)}${escapeHtml(tabLabel)}</span>`;
+
+        const acts = document.createElement('div');
+        acts.className = 'msg-actions';
+
+        const sel = document.createElement('select');
+        sel.className = 'msg-move-sel';
+        sel.title = 'Перенести во вкладку';
+        chatTabs.forEach(ct => {
+          const opt = document.createElement('option');
+          opt.value = ct.id;
+          opt.textContent = ct.name;
+          if (ct.id === m.tab) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = () => moveMessageToTab(m.id, sel.value);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'msg-del';
+        delBtn.textContent = '×';
+        delBtn.title = 'Удалить запись';
+        delBtn.onclick = () => {
+          state.deletedIds.push(m.id);
+          state.messages = state.messages.filter(x => x.id !== m.id);
+          commitChange();
+          renderTabs();
+          renderActiveView(true);
+        };
+
+        acts.appendChild(sel);
+        acts.appendChild(delBtn);
+        head.appendChild(meta);
+        head.appendChild(acts);
+        card.appendChild(head);
+
+        const body = document.createElement('div');
+        body.className = 'msg-body';
+        body.innerHTML = getMsgDisplayHtml(m);
+        card.appendChild(body);
+
+        if (m.image) {
+          const img = document.createElement('img');
+          img.src = m.image;
+          img.className = 'msg-img';
+          card.appendChild(img);
+        }
+
+        feed.appendChild(card);
       });
     }
-  });
-}
 
-function getAllTabs() {
-  return [...BASE_TABS, ...(state.customTabs || [])];
-}
-
-/* --- Слияние локального и облачного состояния --- */
-function mergeStates(localSt, remoteSt) {
-  if (!remoteSt || typeof remoteSt !== 'object') return localSt;
-  const delSet = new Set([...(localSt.deletedIds || []), ...(remoteSt.deletedIds || [])]);
-
-  const msgMap = new Map();
-  [...(remoteSt.messages || []), ...(localSt.messages || [])].forEach(m => {
-    if (!m || !m.id || delSet.has(m.id)) return;
-    const prev = msgMap.get(m.id);
-    if (!prev || (m.updatedAt || m.ts || 0) >= (prev.updatedAt || prev.ts || 0)) {
-      msgMap.set(m.id, m);
-    }
-  });
-  const mergedMessages = Array.from(msgMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-
-  const tabMap = new Map();
-  [...(remoteSt.customTabs || []), ...(localSt.customTabs || [])].forEach(t => {
-    if (t && t.id && !delSet.has(t.id)) tabMap.set(t.id, t);
-  });
-
-  const nodeMap = new Map();
-  [...(remoteSt.mapNodes || []), ...(localSt.mapNodes || [])].forEach(n => {
-    if (!n || !n.id || delSet.has(n.id)) return;
-    const prev = nodeMap.get(n.id);
-    if (!prev || (n.updatedAt || 0) >= (prev.updatedAt || 0)) {
-      nodeMap.set(n.id, n);
-    }
-  });
-
-  const fileMap = new Map();
-  [...(remoteSt.files || []), ...(localSt.files || [])].forEach(f => {
-    if (!f || !f.id || delSet.has(f.id)) return;
-    const prev = fileMap.get(f.id);
-    if (!prev || (f.updatedAt || 0) >= (prev.updatedAt || 0)) {
-      fileMap.set(f.id, f);
-    }
-  });
-
-  const useLocalEditor = (localSt.editorUpdatedAt || 0) >= (remoteSt.editorUpdatedAt || 0);
-  const useLocalSave = (localSt.saveUpdatedAt || 0) >= (remoteSt.saveUpdatedAt || 0);
-
-  return {
-    messages: mergedMessages,
-    customTabs: Array.from(tabMap.values()),
-    deletedIds: Array.from(delSet).slice(-500),
-    mapNodes: Array.from(nodeMap.values()),
-    editorText: useLocalEditor ? (localSt.editorText || '') : (remoteSt.editorText || ''),
-    editorUpdatedAt: Math.max(localSt.editorUpdatedAt || 0, remoteSt.editorUpdatedAt || 0),
-    files: Array.from(fileMap.values()),
-    saveCipher: useLocalSave ? localSt.saveCipher : remoteSt.saveCipher,
-    saveUpdatedAt: Math.max(localSt.saveUpdatedAt || 0, remoteSt.saveUpdatedAt || 0)
-  };
-}
-
-/* --- Работа с GitHub Gist (Облако) --- */
-function setCloudBadge(mode, text) {
-  const badge = document.getElementById('cloudBadge');
-  const label = document.getElementById('cloudText');
-  if (!badge || !label) return;
-  badge.className = 'cloud-badge' + (mode === 'local' ? ' local' : mode === 'error' ? ' error' : '');
-  label.textContent = text;
-}
-
-function formatTimeNow() {
-  const d = new Date();
-  return d.toTimeString().slice(0, 8);
-}
-
-async function fetchWithRetry(url, options, retries = 2) {
-  for (let i = 0; i <= retries; i++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    try {
-      const res = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
-      clearTimeout(timer);
-      return res;
-    } catch (err) {
-      clearTimeout(timer);
-      if (i === retries) throw err;
-      await new Promise(r => setTimeout(r, 800));
-    }
-  }
-}
-
-async function findOrCreateGist() {
-  if (!ghToken) return null;
-  if (gistId) {
-    const check = await fetchWithRetry(`https://api.github.com/gists/${gistId}`, {
-      headers: { Authorization: `token ${ghToken}`, Accept: 'application/vnd.github.v3+json' }
-    }, 1);
-    if (check.ok) return await check.json();
-    gistId = '';
-    localStorage.removeItem(GIST_ID_KEY);
-  }
-
-  const listRes = await fetchWithRetry('https://api.github.com/gists?per_page=100', {
-    headers: { Authorization: `token ${ghToken}`, Accept: 'application/vnd.github.v3+json' }
-  }, 2);
-  if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
-  const gists = await listRes.json();
-  const found = gists.find(g => g.files && g.files[GIST_FILENAME]);
-  if (found) {
-    gistId = found.id;
-    localStorage.setItem(GIST_ID_KEY, gistId);
-    const fullRes = await fetchWithRetry(`https://api.github.com/gists/${gistId}`, {
-      headers: { Authorization: `token ${ghToken}`, Accept: 'application/vnd.github.v3+json' }
-    }, 1);
-    if (fullRes.ok) return await fullRes.json();
-  }
-
-  const createRes = await fetchWithRetry('https://api.github.com/gists', {
-    method: 'POST',
-    headers: {
-      Authorization: `token ${ghToken}`,
-      Accept: 'application/vnd.github.v3+json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      description: 'Hub Antichaos Sync',
-      public: false,
-      files: { [GIST_FILENAME]: { content: JSON.stringify(state) } }
-    })
-  }, 1);
-  if (!createRes.ok) throw new Error('HTTP ' + createRes.status);
-  const created = await createRes.json();
-  gistId = created.id;
-  localStorage.setItem(GIST_ID_KEY, gistId);
-  return created;
-}
-
-async function syncWithCloud(forcePush = false) {
-  if (!ghToken) {
-    setCloudBadge('local', 'Локальный режим');
-    return;
-  }
-  if (isSyncing) return;
-  isSyncing = true;
-  try {
-    const gist = await findOrCreateGist();
-    if (!gist || !gist.files || !gist.files[GIST_FILENAME]) throw new Error('No file');
-    const rawContent = gist.files[GIST_FILENAME].content;
-    let remoteState = null;
-    try { remoteState = JSON.parse(rawContent); } catch (e) {}
-
-    if (remoteState) {
-      const beforeJson = JSON.stringify(state);
-      state = mergeStates(state, remoteState);
-      recoverCustomTabsFromMessages();
-      saveLocal();
-      const afterJson = JSON.stringify(state);
-      if (beforeJson !== afterJson || !initialCloudLoaded) {
-        renderTabs();
-        renderWorkArea(true);
-      }
-    }
-    initialCloudLoaded = true;
-
-    if (forcePush || JSON.stringify(state) !== rawContent) {
-      const patchRes = await fetchWithRetry(`https://api.github.com/gists/${gistId}`, {
-        method: 'PATCH',
-        headers: {
-          Authorization: `token ${ghToken}`,
-          Accept: 'application/vnd.github.v3+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          files: { [GIST_FILENAME]: { content: JSON.stringify(state) } }
-        })
-      }, 1);
-      if (!patchRes.ok) throw new Error('Patch failed');
-    }
-
-    setCloudBadge('ok', 'Облако: ' + formatTimeNow());
-  } catch (err) {
-    if (!initialCloudLoaded) {
-      setCloudBadge('error', 'Ошибка облака');
-    }
-  } finally {
-    isSyncing = false;
-  }
-}
-
-function pushChanges() {
-  saveLocal();
-  if (ghToken && initialCloudLoaded) {
-    syncWithCloud(true);
-  }
-}
-
-function openCloudModal() {
-  document.getElementById('tokenInput').value = ghToken || '';
-  document.getElementById('cloudModal').classList.add('open');
-}
-
-function closeCloudModal() {
-  document.getElementById('cloudModal').classList.remove('open');
-}
-
-function saveCloudToken() {
-  const val = document.getElementById('tokenInput').value.trim();
-  if (val === '0' || val === '') {
-    ghToken = '';
-    gistId = '';
-    initialCloudLoaded = false;
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(GIST_ID_KEY);
-    idbSetToken('');
-    setCloudBadge('local', 'Локальный режим');
-  } else {
-    ghToken = val;
-    localStorage.setItem(TOKEN_KEY, ghToken);
-    idbSetToken(ghToken);
-    syncWithCloud(false);
-  }
-  closeCloudModal();
-}
-
-/* --- Вкладки --- */
-function renderTabs() {
-  const grid = document.getElementById('tabsGrid');
-  const tabs = getAllTabs();
-  grid.innerHTML = tabs.map(t => {
-    const isCustom = !BASE_TABS.some(b => b.id === t.id);
-    const activeCls = t.id === activeTab ? ' active' : '';
-    return `<div class="tab-pill ${t.cls || 'tab-c-custom'}${activeCls}"
-      onclick="switchTab('${t.id}')"
-      ondragover="handleTabDragOver(event, '${t.id}')"
-      ondragleave="handleTabDragLeave(event)"
-      ondrop="handleTabDrop(event, '${t.id}')">
-      <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.name)}</span>
-      ${isCustom ? `<span class="tab-del-btn" onclick="deleteCustomTab(event, '${t.id}')">✕</span>` : ''}
-    </div>`;
-  }).join('');
-}
-
-function switchTab(id) {
-  activeTab = id;
-  renderTabs();
-  renderWorkArea();
-}
-
-function addCustomTab() {
-  const name = prompt('Название новой вкладки:');
-  if (!name || !name.trim()) return;
-  const id = 'custom_' + Date.now();
-  state.customTabs.push({ id, name: name.trim(), cls: 'tab-c-custom', type: 'chat' });
-  activeTab = id;
-  renderTabs();
-  renderWorkArea();
-  pushChanges();
-}
-
-function deleteCustomTab(e, id) {
-  e.stopPropagation();
-  if (!confirm('Удалить эту вкладку и её записи?')) return;
-  state.deletedIds.push(id);
-  state.customTabs = state.customTabs.filter(t => t.id !== id);
-  state.messages = state.messages.filter(m => {
-    if (m.tab === id) { state.deletedIds.push(m.id); return false; }
-    return true;
-  });
-  if (activeTab === id) activeTab = 'main';
-  renderTabs();
-  renderWorkArea();
-  pushChanges();
-}
-
-function clearCurrentTab() {
-  const tab = getAllTabs().find(t => t.id === activeTab);
-  if (!tab) return;
-  if (!confirm(`Очистить все данные во вкладке «${tab.name}»?`)) return;
-  if (tab.type === 'chat') {
-    state.messages = state.messages.filter(m => {
-      if (m.tab === tab.id) { state.deletedIds.push(m.id); return false; }
-      return true;
-    });
-  } else if (tab.id === 'map') {
-    state.mapNodes.forEach(n => state.deletedIds.push(n.id));
-    state.mapNodes = [];
-  } else if (tab.id === 'editor') {
-    state.editorText = '';
-    state.editorUpdatedAt = Date.now();
-  } else if (tab.id === 'files') {
-    state.files.forEach(f => state.deletedIds.push(f.id));
-    state.files = [];
-  } else if (tab.id === 'save') {
-    resetSaveVault(true);
-    return;
-  }
-  renderWorkArea();
-  pushChanges();
-}
-
-function toggleCanvasFull() {
-  isCanvasFull = !isCanvasFull;
-  document.getElementById('appWrap').classList.toggle('canvas-fullscreen', isCanvasFull);
-  renderWorkArea(true);
-}
-
-/* --- Отрисовка рабочей зоны --- */
-function renderWorkArea(preserveScroll = false) {
-  const card = document.getElementById('workCard');
-  const tab = getAllTabs().find(t => t.id === activeTab) || BASE_TABS[0];
-  const oldFeed = document.getElementById('chatFeed');
-  const savedScrollTop = oldFeed ? oldFeed.scrollTop : 0;
-
-  if (tab.type === 'chat') {
-    renderChatTab(card, tab, preserveScroll, savedScrollTop);
-  } else if (tab.id === 'map') {
-    renderBoardTab(card, tab, false);
-  } else if (tab.id === 'editor') {
-    renderEditorTab(card, tab);
-  } else if (tab.id === 'files') {
-    renderFilesTab(card, tab);
-  } else if (tab.id === 'save') {
-    renderSaveTab(card, tab);
-  }
-}
-
-/* --- Чат-вкладки (Главный чат, Идеи, Оплаты, Архив, пользовательские) --- */
-function getMsgDisplayHtml(m) {
-  if (m.html) return m.html;
-  if (m.text) return escapeHtml(m.text);
-  if (m.content) return escapeHtml(m.content);
-  return '';
-}
-
-function renderChatTab(card, tab, preserveScroll, savedScrollTop) {
-  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-  const chatTabs = getAllTabs().filter(t => t.type === 'chat');
-  const list = (state.messages || []).filter(m => {
-    const mTab = m.tab || 'main';
-    if (q) {
-      const plain = (m.text || m.content || (m.html || '').replace(/<[^>]+>/g, '')).toLowerCase();
-      return plain.includes(q);
-    }
-    return mTab === tab.id;
-  });
-
-  const msgsHtml = list.length ? list.map(m => {
-    const dt = new Date(m.ts || Date.now());
-    const timeStr = dt.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + dt.toTimeString().slice(0, 5);
-    const options = chatTabs.map(ct => `<option value="${ct.id}" ${ct.id === (m.tab || 'main') ? 'selected' : ''}>${escapeHtml(ct.name)}</option>`).join('');
-    return `<div class="msg-card" draggable="true" ondragstart="handleMsgDragStart(event, '${m.id}')" ondragend="handleMsgDragEnd(event)">
-      <div class="msg-meta">
-        <div class="msg-left-meta">
-          <span class="drag-handle" title="Перетащить во вкладку">⋮⋮</span>
-          <span>${timeStr}</span>
-        </div>
-        <div class="msg-actions">
-          <select class="msg-move-sel" onchange="moveMessage('${m.id}', this.value)" title="Перенести во вкладку">${options}</select>
-          <button class="msg-del" onclick="deleteMessage('${m.id}')" title="Удалить">✕</button>
-        </div>
-      </div>
-      <div class="msg-body">${getMsgDisplayHtml(m)}</div>
-      ${m.image ? `<img src="${m.image}" class="msg-img" alt="Изображение">` : ''}
-    </div>`;
-  }).join('') : `<div class="empty-hint">${q ? 'Ничего не найдено по запросу.' : 'Пока пусто. Напишите первую заметку ниже — она останется здесь, пока вы сами не перенесёте её.'}</div>`;
-
-  card.innerHTML = `
-    <div class="work-header">
-      <h2 class="work-title">${escapeHtml(tab.name)}</h2>
-      <div class="work-tools">
-        <button class="btn btn-sm" onclick="exportChatWord()">B Word</button>
-        <button class="btn btn-sm btn-mint" onclick="toggleCanvasFull()">${isCanvasFull ? 'Свернуть' : 'Холст'}</button>
-      </div>
-    </div>
-
-    <div class="fmt-bar">
-      <button class="fmt-btn" onclick="applyFmt('bold')" title="Жирный"><b>Ж</b></button>
-      <button class="fmt-btn" onclick="applyFmt('underline')" title="Подчёркнутый"><u>Ч</u></button>
-      <button class="fmt-btn" onclick="applyFmt('strikeThrough')" title="Зачёркнутый"><s>Э</s></button>
-      <button class="fmt-btn fmt-marker" onclick="applyMarker()" title="Маркер">Маркер</button>
-      <button class="fmt-btn" onclick="clearFmt()">Сброс</button>
-    </div>
-
-    <div class="chat-feed" id="chatFeed">${msgsHtml}</div>
-
-    <div class="composer-box">
-      <div class="composer-editor" id="composerEditor" contenteditable="true"
-        data-placeholder="Напишите заметку или вставьте скриншот (Ctrl+V)..."
-        onkeydown="handleComposerKey(event)"
-        onpaste="handleComposerPaste(event)"
-        onfocus="scrollComposerIntoView()"></div>
-      <div class="composer-footer">
-        <div class="composer-left-btns">
-          <button class="btn btn-sm" id="voiceBtn" onclick="toggleVoiceInput()">Голос</button>
-          <button class="btn btn-sm" onclick="document.getElementById('imgPicker').click()">Картинка</button>
-        </div>
-        <button class="btn btn-primary" onclick="sendChatMessage()">Отправить</button>
-      </div>
-    </div>
-  `;
-
-  const feed = document.getElementById('chatFeed');
-  if (feed) {
     if (preserveScroll) {
-      feed.scrollTop = savedScrollTop;
+      feed.scrollTop = prevScrollTop;
     } else {
       feed.scrollTop = feed.scrollHeight;
     }
-  }
-}
 
-function applyFmt(cmd) {
-  document.getElementById('composerEditor').focus();
-  document.execCommand(cmd, false, null);
-}
+    const jumpBtn = document.getElementById('jumpTabsBtn');
+    if (jumpBtn) {
+      jumpBtn.onclick = () => document.getElementById('tabsCard').scrollIntoView({ behavior: 'smooth' });
+    }
 
-function applyMarker() {
-  document.getElementById('composerEditor').focus();
-  document.execCommand('hiliteColor', false, '#fff199');
-}
-
-function clearFmt() {
-  const ed = document.getElementById('composerEditor');
-  ed.focus();
-  document.execCommand('removeFormat', false, null);
-}
-
-function handleComposerKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 768) {
-    e.preventDefault();
-    sendChatMessage();
-  }
-}
-
-function sendChatMessage(imgData = null) {
-  const ed = document.getElementById('composerEditor');
-  const html = ed ? ed.innerHTML.trim() : '';
-  const text = ed ? ed.innerText.trim() : '';
-  if (!text && !imgData) return;
-
-  const tabObj = getAllTabs().find(t => t.id === activeTab);
-  state.messages.push({
-    id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    tab: activeTab,
-    tabName: tabObj ? tabObj.name : activeTab,
-    html: html,
-    text: text,
-    image: imgData || null,
-    ts: Date.now(),
-    updatedAt: Date.now()
-  });
-
-  if (ed) ed.innerHTML = '';
-  renderWorkArea(false);
-  pushChanges();
-}
-
-function deleteMessage(id) {
-  state.deletedIds.push(id);
-  state.messages = state.messages.filter(m => m.id !== id);
-  renderWorkArea(true);
-  pushChanges();
-}
-
-function moveMessage(id, targetTabId) {
-  const msg = state.messages.find(m => m.id === id);
-  const targetTab = getAllTabs().find(t => t.id === targetTabId);
-  if (!msg || !targetTab) return;
-  msg.tab = targetTabId;
-  msg.tabName = targetTab.name;
-  msg.updatedAt = Date.now();
-  renderWorkArea(true);
-  pushChanges();
-}
-
-/* Перетаскивание заметок на вкладки */
-let draggedMsgId = null;
-function handleMsgDragStart(e, id) {
-  draggedMsgId = id;
-  e.currentTarget.classList.add('dragging');
-}
-function handleMsgDragEnd(e) {
-  e.currentTarget.classList.remove('dragging');
-  draggedMsgId = null;
-}
-function handleTabDragOver(e, tabId) {
-  const t = getAllTabs().find(x => x.id === tabId);
-  if (t && t.type === 'chat' && draggedMsgId) {
-    e.preventDefault();
-    e.currentTarget.classList.add('drag-over');
-  }
-}
-function handleTabDragLeave(e) {
-  e.currentTarget.classList.remove('drag-over');
-}
-function handleTabDrop(e, tabId) {
-  e.preventDefault();
-  e.currentTarget.classList.remove('drag-over');
-  if (draggedMsgId) {
-    moveMessage(draggedMsgId, tabId);
-    draggedMsgId = null;
-  }
-}
-
-/* Картинки и скриншоты */
-function compressImage(file, callback) {
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const maxW = 900;
-      let w = img.width, h = img.height;
-      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
-      canvas.width = w;
-      canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      callback(canvas.toDataURL('image/jpeg', 0.78));
+    document.getElementById('exportChatWordBtn').onclick = () => {
+      const html = items.map(m => `<p><b>[${formatMsgDate(m.ts)}]</b><br>${getMsgDisplayHtml(m)}</p>`).join('<hr>');
+      downloadWordDoc(tabObj.name + '.doc', `<h2>${escapeHtml(tabObj.name)}</h2>` + html);
     };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-}
 
-function handleImagePick(e) {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  compressImage(file, dataUrl => sendChatMessage(dataUrl));
-}
+    container.querySelectorAll('.fmt-btn[data-cmd]').forEach(b => {
+      b.onclick = () => {
+        document.getElementById('composerInput').focus();
+        document.execCommand(b.dataset.cmd, false, null);
+      };
+    });
+    document.getElementById('markerFmtBtn').onclick = () => {
+      const inp = document.getElementById('composerInput');
+      inp.focus();
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        const range = sel.getRangeAt(0);
+        const mark = document.createElement('mark');
+        mark.appendChild(range.extractContents());
+        range.insertNode(mark);
+      }
+    };
 
-function handleComposerPaste(e) {
-  const items = (e.clipboardData || e.originalEvent.clipboardData).items;
-  for (let i = 0; i < items.length; i++) {
-    if (items[i].type.indexOf('image') === 0) {
-      e.preventDefault();
-      compressImage(items[i].getAsFile(), dataUrl => sendChatMessage(dataUrl));
+    const composer = document.getElementById('composerInput');
+    function sendCurrentMessage(imgData = null) {
+      const html = composer.innerHTML.trim();
+      const text = composer.innerText.trim();
+      if (!text && !imgData) return;
+      const now = Date.now();
+      state.messages.push({
+        id: 'm_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        tab: tabObj.id,
+        text: text,
+        html: html,
+        image: imgData || null,
+        ts: now,
+        updatedAt: now
+      });
+      composer.innerHTML = '';
+      commitChange();
+      renderTabs();
+      renderActiveView(false);
+    }
+
+    document.getElementById('sendMsgBtn').onclick = () => sendCurrentMessage();
+    composer.onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 820) {
+        e.preventDefault();
+        sendCurrentMessage();
+      }
+    };
+    composer.onpaste = (e) => {
+      const clipItems = (e.clipboardData || {}).items || [];
+      for (let i = 0; i < clipItems.length; i++) {
+        if (clipItems[i].type.indexOf('image') !== -1) {
+          e.preventDefault();
+          const f = clipItems[i].getAsFile();
+          const r = new FileReader();
+          r.onload = () => sendCurrentMessage(r.result);
+          r.readAsDataURL(f);
+          return;
+        }
+      }
+    };
+
+    document.getElementById('picBtn').onclick = () => {
+      const inp = document.getElementById('imgFileInput');
+      inp.value = '';
+      inp.onchange = () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => sendCurrentMessage(r.result);
+        r.readAsDataURL(f);
+      };
+      inp.click();
+    };
+
+    document.getElementById('voiceBtn').onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        alert('Голосовой ввод не поддерживается этим браузером.');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'ru-RU';
+      const btn = document.getElementById('voiceBtn');
+      btn.textContent = 'Слушаю...';
+      rec.onresult = (ev) => {
+        const spoken = ev.results[0][0].transcript;
+        composer.innerText = (composer.innerText ? composer.innerText + ' ' : '') + spoken;
+      };
+      rec.onend = () => { btn.textContent = 'Голос'; };
+      rec.onerror = () => { btn.textContent = 'Голос'; };
+      rec.start();
+    };
+  }
+
+  /* 2. КАРТА */
+  function renderMapView(container, tabObj) {
+    container.innerHTML = `
+      <div class="section-head">
+        <h2 class="section-title">${escapeHtml(tabObj.name)}</h2>
+        <div class="section-tools">
+          <button type="button" class="btn btn-sm mobile-top-jump" id="jumpTabsBtn">↑ Вкладки</button>
+          <button type="button" class="btn btn-primary btn-sm" id="addMapNodeBtn">+ Создать поле</button>
+        </div>
+      </div>
+      <div class="board-area" id="mapBoard"></div>
+    `;
+    const jumpBtn = document.getElementById('jumpTabsBtn');
+    if (jumpBtn) jumpBtn.onclick = () => document.getElementById('tabsCard').scrollIntoView({ behavior: 'smooth' });
+
+    const board = document.getElementById('mapBoard');
+    if (state.mapNodes.length === 0) {
+      board.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#8d94a5; padding:32px;">Нажмите «+ Создать поле», чтобы добавить карточку на карту.</div>`;
+    } else {
+      state.mapNodes.forEach(node => {
+        const card = document.createElement('div');
+        card.className = 'pin-card';
+        card.innerHTML = `
+          <div class="pin-head">
+            <input type="text" class="pin-title" value="${escapeHtml(node.title || 'Заметка')}" placeholder="Заголовок...">
+            <button type="button" class="msg-del" title="Удалить">×</button>
+          </div>
+          <textarea class="pin-text" placeholder="Текст карточки...">${escapeHtml(node.text || '')}</textarea>
+        `;
+        const titleInp = card.querySelector('.pin-title');
+        const textInp = card.querySelector('.pin-text');
+        const delBtn = card.querySelector('.msg-del');
+
+        titleInp.oninput = () => {
+          node.title = titleInp.value;
+          node.updatedAt = Date.now();
+          commitChange();
+        };
+        textInp.oninput = () => {
+          node.text = textInp.value;
+          node.updatedAt = Date.now();
+          commitChange();
+        };
+        delBtn.onclick = () => {
+          state.deletedIds.push(node.id);
+          state.mapNodes = state.mapNodes.filter(x => x.id !== node.id);
+          commitChange();
+          renderTabs();
+          renderMapView(container, tabObj);
+        };
+        board.appendChild(card);
+      });
+    }
+
+    document.getElementById('addMapNodeBtn').onclick = () => {
+      const now = Date.now();
+      state.mapNodes.push({
+        id: 'map_' + now + '_' + Math.random().toString(36).slice(2, 5),
+        title: 'Поле ' + (state.mapNodes.length + 1),
+        text: '',
+        updatedAt: now
+      });
+      commitChange();
+      renderTabs();
+      renderMapView(container, tabObj);
+    };
+  }
+
+  /* 3. РЕДАКТОР */
+  function renderEditorView(container, tabObj) {
+    container.innerHTML = `
+      <div class="section-head">
+        <h2 class="section-title">${escapeHtml(tabObj.name)}</h2>
+        <div class="section-tools">
+          <button type="button" class="btn btn-sm mobile-top-jump" id="jumpTabsBtn">↑ Вкладки</button>
+          <button type="button" class="btn btn-sm" id="loadEditorFileBtn">Загрузить файл</button>
+          <button type="button" class="btn btn-sm" id="dedupeEditorBtn">Удалить дубли</button>
+          <button type="button" class="btn btn-sm" id="saveEditorWordBtn">В Word</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="clearEditorBtn">Очистить всё</button>
+        </div>
+      </div>
+      <textarea id="editorTextarea" class="editor-area" placeholder="Вставьте текст или загрузите файл Word (.docx) / Блокнот (.txt)...">${escapeHtml(state.editorText || '')}</textarea>
+    `;
+    const jumpBtn = document.getElementById('jumpTabsBtn');
+    if (jumpBtn) jumpBtn.onclick = () => document.getElementById('tabsCard').scrollIntoView({ behavior: 'smooth' });
+
+    const ta = document.getElementById('editorTextarea');
+    ta.oninput = () => {
+      state.editorText = ta.value;
+      state.editorUpdatedAt = Date.now();
+      commitChange();
+    };
+
+    document.getElementById('clearEditorBtn').onclick = () => {
+      ta.value = '';
+      state.editorText = '';
+      state.editorUpdatedAt = Date.now();
+      commitChange();
+    };
+
+    document.getElementById('loadEditorFileBtn').onclick = () => {
+      const inp = document.getElementById('editorFileInput');
+      inp.value = '';
+      inp.onchange = async () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        const extracted = await extractTextFromFile(f);
+        if (ta.value.trim()) {
+          ta.value = ta.value.trim() + '\n\n--- ' + f.name + ' ---\n\n' + extracted;
+        } else {
+          ta.value = extracted;
+        }
+        state.editorText = ta.value;
+        state.editorUpdatedAt = Date.now();
+        commitChange();
+      };
+      inp.click();
+    };
+
+    document.getElementById('dedupeEditorBtn').onclick = () => {
+      const lines = ta.value.split(/\r?\n/);
+      const seen = new Set();
+      const unique = [];
+      let removed = 0;
+      lines.forEach(line => {
+        const norm = line.trim();
+        if (!norm) {
+          unique.push(line);
+          return;
+        }
+        if (seen.has(norm)) {
+          removed++;
+        } else {
+          seen.add(norm);
+          unique.push(line);
+        }
+      });
+      ta.value = unique.join('\n');
+      state.editorText = ta.value;
+      state.editorUpdatedAt = Date.now();
+      commitChange();
+      alert('Удалено повторяющихся строк: ' + removed);
+    };
+
+    document.getElementById('saveEditorWordBtn').onclick = () => {
+      const html = escapeHtml(ta.value).replace(/\n/g, '<br>');
+      downloadWordDoc('Редактор_Хаб.doc', html);
+    };
+  }
+
+  /* 4. ФАЙЛЫ */
+  function renderFilesView(container, tabObj) {
+    container.innerHTML = `
+      <div class="section-head">
+        <h2 class="section-title">${escapeHtml(tabObj.name)}</h2>
+        <div class="section-tools">
+          <button type="button" class="btn btn-sm mobile-top-jump" id="jumpTabsBtn">↑ Вкладки</button>
+          <button type="button" class="btn btn-primary btn-sm" id="addFileCardBtn">+ Загрузить файл</button>
+        </div>
+      </div>
+      <div class="board-area" id="filesBoard"></div>
+    `;
+    const jumpBtn = document.getElementById('jumpTabsBtn');
+    if (jumpBtn) jumpBtn.onclick = () => document.getElementById('tabsCard').scrollIntoView({ behavior: 'smooth' });
+
+    const board = document.getElementById('filesBoard');
+    if (state.filesNodes.length === 0) {
+      board.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#8d94a5; padding:32px;">Нажмите «+ Загрузить файл», чтобы добавить документ Word (.docx), текст или картинку.</div>`;
+    } else {
+      state.filesNodes.forEach(fNode => {
+        const card = document.createElement('div');
+        card.className = 'pin-card';
+        card.innerHTML = `
+          <div class="pin-head">
+            <input type="text" class="pin-title" value="${escapeHtml(fNode.title || 'Документ')}">
+            <button type="button" class="msg-del" title="Удалить">×</button>
+          </div>
+          ${fNode.image ? `<img src="${fNode.image}" class="msg-img">` : `<textarea class="pin-text">${escapeHtml(fNode.text || '')}</textarea>`}
+        `;
+        const titleInp = card.querySelector('.pin-title');
+        const textInp = card.querySelector('.pin-text');
+        const delBtn = card.querySelector('.msg-del');
+
+        titleInp.oninput = () => {
+          fNode.title = titleInp.value;
+          fNode.updatedAt = Date.now();
+          commitChange();
+        };
+        if (textInp) {
+          textInp.oninput = () => {
+            fNode.text = textInp.value;
+            fNode.updatedAt = Date.now();
+            commitChange();
+          };
+        }
+        delBtn.onclick = () => {
+          state.deletedIds.push(fNode.id);
+          state.filesNodes = state.filesNodes.filter(x => x.id !== fNode.id);
+          commitChange();
+          renderTabs();
+          renderFilesView(container, tabObj);
+        };
+        board.appendChild(card);
+      });
+    }
+
+    document.getElementById('addFileCardBtn').onclick = () => {
+      const inp = document.getElementById('vaultFileInput');
+      inp.value = '';
+      inp.onchange = async () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        const now = Date.now();
+        if ((f.type || '').startsWith('image/')) {
+          const r = new FileReader();
+          r.onload = () => {
+            state.filesNodes.push({
+              id: 'file_' + now,
+              title: f.name,
+              image: r.result,
+              text: '',
+              updatedAt: now
+            });
+            commitChange();
+            renderTabs();
+            renderFilesView(container, tabObj);
+          };
+          r.readAsDataURL(f);
+        } else {
+          const text = await extractTextFromFile(f);
+          state.filesNodes.push({
+            id: 'file_' + now,
+            title: f.name,
+            text: text,
+            image: null,
+            updatedAt: now
+          });
+          commitChange();
+          renderTabs();
+          renderFilesView(container, tabObj);
+        }
+      };
+      inp.click();
+    };
+  }
+
+  /* 5. SAVE (ЗАШИФРОВАННЫЙ СЕЙФ) */
+  function eyeSvgHtml(isOpen) {
+    if (isOpen) {
+      return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    }
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
+
+  function renderSaveView(container, tabObj) {
+    const hasVault = Boolean(state.saveCipher || state.saveVerifier);
+
+    if (!saveUnlocked) {
+      container.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">Save</h2>
+          <div class="section-tools">
+            <button type="button" class="btn btn-sm mobile-top-jump" id="jumpTabsBtn">↑ Вкладки</button>
+          </div>
+        </div>
+        <div class="save-lock-box">
+          <h3 style="margin:0; font-size:17px;">${hasVault ? 'Вход в раздел Save' : 'Создание мастер-пароля Save'}</h3>
+          <p class="modal-hint">${hasVault ? 'Введите ваш мастер-пароль для расшифровки записей.' : 'Придумайте надёжный мастер-пароль для защиты этого раздела.'}</p>
+          <div class="pass-row">
+            <input type="password" id="savePass1" class="pass-input" placeholder="Мастер-пароль...">
+            <button type="button" class="eye-btn" id="eyeBtn1">${eyeSvgHtml(false)}</button>
+          </div>
+          ${!hasVault ? `
+          <div class="pass-row">
+            <input type="password" id="savePass2" class="pass-input" placeholder="Повторите мастер-пароль...">
+            <button type="button" class="eye-btn" id="eyeBtn2">${eyeSvgHtml(false)}</button>
+          </div>` : ''}
+          <div id="saveErrBox" style="color:#b53838; font-size:13px; display:none;"></div>
+          <button type="button" class="btn btn-primary" id="unlockSaveBtn">${hasVault ? 'Открыть Save' : 'Создать и войти'}</button>
+          ${hasVault ? `<button type="button" class="btn btn-danger-outline btn-sm" id="resetSaveBtn">Сбросить пароль Save (создать заново)</button>` : ''}
+        </div>
+      `;
+
+      const jumpBtn = document.getElementById('jumpTabsBtn');
+      if (jumpBtn) jumpBtn.onclick = () => document.getElementById('tabsCard').scrollIntoView({ behavior: 'smooth' });
+
+      function bindEye(btnId, inpId) {
+        const b = document.getElementById(btnId);
+        const i = document.getElementById(inpId);
+        if (!b || !i) return;
+        b.onclick = () => {
+          const show = i.type === 'password';
+          i.type = show ? 'text' : 'password';
+          b.innerHTML = eyeSvgHtml(show);
+        };
+      }
+      bindEye('eyeBtn1', 'savePass1');
+      bindEye('eyeBtn2', 'savePass2');
+
+      const resetBtn = document.getElementById('resetSaveBtn');
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          if (!confirm('Сбросить старый мастер-пароль Save и очистить зашифрованный сейф, чтобы создать новый пароль?')) return;
+          state.saveCipher = null;
+          state.saveVerifier = null;
+          state.saveUpdatedAt = Date.now();
+          saveUnlocked = false;
+          saveSessionPass = '';
+          saveNodesCache = [];
+          commitChange();
+          renderSaveView(container, tabObj);
+        };
+      }
+
+      document.getElementById('unlockSaveBtn').onclick = async () => {
+        const p1 = (document.getElementById('savePass1').value || '').trim();
+        const errBox = document.getElementById('saveErrBox');
+        errBox.style.display = 'none';
+
+        if (!p1) {
+          errBox.textContent = 'Введите мастер-пароль.';
+          errBox.style.display = 'block';
+          return;
+        }
+
+        if (!hasVault) {
+          const p2 = (document.getElementById('savePass2').value || '').trim();
+          if (p1 !== p2) {
+            errBox.textContent = 'Пароли не совпадают.';
+            errBox.style.display = 'block';
+            return;
+          }
+          const packed = await encryptVaultData(p1, []);
+          state.saveCipher = packed;
+          state.saveVerifier = packed;
+          state.saveUpdatedAt = Date.now();
+          saveSessionPass = p1;
+          saveNodesCache = [];
+          saveUnlocked = true;
+          commitChange();
+          renderSaveView(container, tabObj);
+        } else {
+          try {
+            const nodes = await decryptVaultData(p1, state.saveCipher || state.saveVerifier);
+            saveSessionPass = p1;
+            saveNodesCache = nodes;
+            saveUnlocked = true;
+            const refreshed = await encryptVaultData(p1, nodes);
+            state.saveCipher = refreshed;
+            state.saveVerifier = refreshed;
+            state.saveUpdatedAt = Date.now();
+            commitChange();
+            renderSaveView(container, tabObj);
+          } catch (e) {
+            errBox.textContent = 'Неверный мастер-пароль.';
+            errBox.style.display = 'block';
+          }
+        }
+      };
       return;
     }
-  }
-}
 
-/* Голосовой ввод */
-function toggleVoiceInput() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    alert('Голосовой ввод не поддерживается в этом браузере.');
-    return;
-  }
-  const btn = document.getElementById('voiceBtn');
-  if (isRecording && recognition) {
-    recognition.stop();
-    isRecording = false;
-    btn.classList.remove('btn-rec');
-    btn.textContent = 'Голос';
-    return;
-  }
-  recognition = new SR();
-  recognition.lang = 'ru-RU';
-  recognition.continuous = false;
-  recognition.onstart = () => {
-    isRecording = true;
-    btn.classList.add('btn-rec');
-    btn.textContent = 'Слушаю...';
-  };
-  recognition.onresult = ev => {
-    const transcript = ev.results[0][0].transcript;
-    const ed = document.getElementById('composerEditor');
-    if (ed) ed.innerText = (ed.innerText ? ed.innerText + ' ' : '') + transcript;
-  };
-  recognition.onend = () => {
-    isRecording = false;
-    if (btn) { btn.classList.remove('btn-rec'); btn.textContent = 'Голос'; }
-  };
-  recognition.start();
-}
-
-/* Экспорт чата в Word */
-function exportChatWord() {
-  const tab = getAllTabs().find(t => t.id === activeTab) || BASE_TABS[0];
-  const list = state.messages.filter(m => (m.tab || 'main') === tab.id);
-  const bodyHtml = list.map(m => `<p><b>${new Date(m.ts).toLocaleString('ru-RU')}</b><br>${getMsgDisplayHtml(m)}</p><hr>`).join('');
-  const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body><h2>${escapeHtml(tab.name)}</h2>${bodyHtml}</body></html>`;
-  const blob = new Blob([docHtml], { type: 'application/msword' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `${tab.name}.doc`;
-  a.click();
-}
-
-/* --- Раздел Карта (и внутренняя доска Save) --- */
-function renderBoardTab(card, tab, isSaveMode) {
-  const nodes = isSaveMode ? saveUnlockedItems : (state.mapNodes || []);
-  const nodesHtml = nodes.map(n => `
-    <div class="board-node" id="node_${n.id}"
-      style="left:${n.x || 20}px; top:${n.y || 20}px; width:${n.w || 220}px; height:${n.h || 140}px;"
-      onmouseup="saveNodeSize('${n.id}', ${isSaveMode})">
-      <div class="node-head" onmousedown="startDragNode(event, '${n.id}', ${isSaveMode})" ontouchstart="startDragNode(event, '${n.id}', ${isSaveMode})">
-        <span>Карточка</span>
-        <span style="cursor:pointer;color:#d9534f;" onclick="deleteBoardNode('${n.id}', ${isSaveMode})">✕</span>
+    /* Открытый сейф */
+    container.innerHTML = `
+      <div class="section-head">
+        <h2 class="section-title">Save (защищено)</h2>
+        <div class="section-tools">
+          <button type="button" class="btn btn-sm mobile-top-jump" id="jumpTabsBtn">↑ Вкладки</button>
+          <button type="button" class="btn btn-primary btn-sm" id="addSaveCardBtn">+ Добавить запись</button>
+          <button type="button" class="btn btn-sm" id="lockSaveBtn">Закрыть сейф</button>
+        </div>
       </div>
-      <textarea class="node-body" placeholder="Текст карточки..." oninput="updateBoardNodeText('${n.id}', this.value, ${isSaveMode})">${escapeHtml(n.text || '')}</textarea>
-    </div>
-  `).join('');
+      <div class="board-area" id="saveBoard"></div>
+    `;
+    const jumpBtn = document.getElementById('jumpTabsBtn');
+    if (jumpBtn) jumpBtn.onclick = () => document.getElementById('tabsCard').scrollIntoView({ behavior: 'smooth' });
 
-  card.innerHTML = `
-    <div class="work-header">
-      <h2 class="work-title">${escapeHtml(tab.name)}</h2>
-      <div class="work-tools">
-        <button class="btn btn-sm btn-primary" onclick="addBoardNode(${isSaveMode})">+ Создать поле</button>
-        ${isSaveMode ? `<button class="btn btn-sm" onclick="lockSaveVault()">Закрыть сейф</button>` : ''}
-        <button class="btn btn-sm btn-mint" onclick="toggleCanvasFull()">${isCanvasFull ? 'Свернуть' : 'Холст'}</button>
-      </div>
-    </div>
-    <div class="board-area" id="boardArea">${nodesHtml}</div>
-  `;
-}
-
-function addBoardNode(isSaveMode) {
-  const list = isSaveMode ? saveUnlockedItems : state.mapNodes;
-  const offset = (list.length % 6) * 24 + 20;
-  list.push({
-    id: 'node_' + Date.now(),
-    x: offset,
-    y: offset,
-    w: 220,
-    h: 145,
-    text: '',
-    updatedAt: Date.now()
-  });
-  if (isSaveMode) { persistSaveVault(); } else { pushChanges(); }
-  renderWorkArea();
-}
-
-function updateBoardNodeText(id, val, isSaveMode) {
-  const list = isSaveMode ? saveUnlockedItems : state.mapNodes;
-  const n = list.find(x => x.id === id);
-  if (!n) return;
-  n.text = val;
-  n.updatedAt = Date.now();
-  if (isSaveMode) { persistSaveVault(); } else { pushChanges(); }
-}
-
-function saveNodeSize(id, isSaveMode) {
-  const el = document.getElementById('node_' + id);
-  if (!el) return;
-  const list = isSaveMode ? saveUnlockedItems : state.mapNodes;
-  const n = list.find(x => x.id === id);
-  if (!n) return;
-  n.w = el.offsetWidth;
-  n.h = el.offsetHeight;
-  n.updatedAt = Date.now();
-  if (isSaveMode) { persistSaveVault(); } else { pushChanges(); }
-}
-
-function deleteBoardNode(id, isSaveMode) {
-  if (isSaveMode) {
-    saveUnlockedItems = saveUnlockedItems.filter(x => x.id !== id);
-    persistSaveVault();
-  } else {
-    state.deletedIds.push(id);
-    state.mapNodes = state.mapNodes.filter(x => x.id !== id);
-    pushChanges();
-  }
-  renderWorkArea();
-}
-
-function startDragNode(e, id, isSaveMode) {
-  const el = document.getElementById('node_' + id);
-  if (!el) return;
-  const pt = e.touches ? e.touches[0] : e;
-  const startX = pt.clientX - el.offsetLeft;
-  const startY = pt.clientY - el.offsetTop;
-
-  function onMove(ev) {
-    const p = ev.touches ? ev.touches[0] : ev;
-    el.style.left = Math.max(0, p.clientX - startX) + 'px';
-    el.style.top = Math.max(0, p.clientY - startY) + 'px';
-  }
-  function onUp() {
-    document.removeEventListener('mousemove', onMove);
-    document.removeEventListener('mouseup', onUp);
-    document.removeEventListener('touchmove', onMove);
-    document.removeEventListener('touchend', onUp);
-    const list = isSaveMode ? saveUnlockedItems : state.mapNodes;
-    const n = list.find(x => x.id === id);
-    if (n) {
-      n.x = el.offsetLeft;
-      n.y = el.offsetTop;
-      n.updatedAt = Date.now();
-      if (isSaveMode) { persistSaveVault(); } else { pushChanges(); }
+    async function persistVault() {
+      const packed = await encryptVaultData(saveSessionPass, saveNodesCache);
+      state.saveCipher = packed;
+      state.saveVerifier = packed;
+      state.saveUpdatedAt = Date.now();
+      commitChange();
     }
+
+    const board = document.getElementById('saveBoard');
+    if (saveNodesCache.length === 0) {
+      board.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#8d94a5; padding:32px;">Внутри сейфа пока пусто. Нажмите «+ Добавить запись».</div>`;
+    } else {
+      saveNodesCache.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'pin-card';
+        card.innerHTML = `
+          <div class="pin-head">
+            <input type="text" class="pin-title" value="${escapeHtml(item.title || 'Секрет')}">
+            <button type="button" class="msg-del" title="Удалить">×</button>
+          </div>
+          <textarea class="pin-text">${escapeHtml(item.text || '')}</textarea>
+        `;
+        const titleInp = card.querySelector('.pin-title');
+        const textInp = card.querySelector('.pin-text');
+        const delBtn = card.querySelector('.msg-del');
+
+        titleInp.oninput = () => { item.title = titleInp.value; persistVault(); };
+        textInp.oninput = () => { item.text = textInp.value; persistVault(); };
+        delBtn.onclick = () => {
+          saveNodesCache = saveNodesCache.filter(x => x.id !== item.id);
+          persistVault();
+          renderSaveView(container, tabObj);
+        };
+        board.appendChild(card);
+      });
+    }
+
+    document.getElementById('addSaveCardBtn').onclick = async () => {
+      saveNodesCache.push({
+        id: 'sv_' + Date.now(),
+        title: 'Запись ' + (saveNodesCache.length + 1),
+        text: ''
+      });
+      await persistVault();
+      renderSaveView(container, tabObj);
+    };
+
+    document.getElementById('lockSaveBtn').onclick = () => {
+      saveUnlocked = false;
+      saveSessionPass = '';
+      saveNodesCache = [];
+      renderSaveView(container, tabObj);
+    };
   }
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('mouseup', onUp);
-  document.addEventListener('touchmove', onMove, { passive: false });
-  document.addEventListener('touchend', onUp);
-}
 
-/* --- Раздел Редактор (с чтением .docx, очисткой и сравнением дублей) --- */
-function renderEditorTab(card, tab) {
-  const txt = state.editorText || '';
-  const chars = txt.length;
-  const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+  /* --- Обработчики верхней панели и модального окна Облака --- */
+  function setupGlobalEvents() {
+    document.getElementById('searchInput').oninput = (e) => {
+      searchQuery = e.target.value || '';
+      renderActiveView();
+    };
 
-  card.innerHTML = `
-    <div class="work-header">
-      <h2 class="work-title">${escapeHtml(tab.name)}</h2>
-      <div class="work-tools">
-        <button class="btn btn-sm" onclick="document.getElementById('editorFilePicker').click()">Загрузить файл</button>
-        <button class="btn btn-sm" onclick="highlightEditorDupes()">Найти дубли</button>
-        <button class="btn btn-sm" onclick="removeEditorDupes()">Удалить дубли</button>
-        <button class="btn btn-sm btn-danger-outline" onclick="clearEditorAll()">Очистить всё</button>
-        <button class="btn btn-sm btn-mint" onclick="toggleCanvasFull()">${isCanvasFull ? 'Свернуть' : 'Холст'}</button>
-      </div>
-    </div>
-    <textarea class="editor-textarea" id="editorArea" placeholder="Вставьте текст или загрузите файл (.txt, .docx)..." oninput="onEditorInput(this.value)">${escapeHtml(txt)}</textarea>
-    <div class="editor-stats">
-      <span id="editorStats">Символов: ${chars} | Слов: ${words}</span>
-      <span id="dupeInfo"></span>
-    </div>
-  `;
-}
+    document.getElementById('addTabBtn').onclick = () => {
+      const name = prompt('Введите название новой вкладки:');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      const id = 'tab_' + Date.now();
+      state.customTabs.push({ id, name: clean, cls: 'tab-c-custom', type: 'chat' });
+      activeTab = id;
+      commitChange();
+      renderTabs();
+      renderActiveView();
+    };
 
-function onEditorInput(val) {
-  state.editorText = val;
-  state.editorUpdatedAt = Date.now();
-  const chars = val.length;
-  const words = val.trim() ? val.trim().split(/\s+/).length : 0;
-  const st = document.getElementById('editorStats');
-  if (st) st.textContent = `Символов: ${chars} | Слов: ${words}`;
-  pushChanges();
-}
-
-function clearEditorAll() {
-  state.editorText = '';
-  state.editorUpdatedAt = Date.now();
-  renderWorkArea();
-  pushChanges();
-}
-
-async function extractTextFromFile(file) {
-  const name = file.name.toLowerCase();
-  if (name.endsWith('.docx') && window.JSZip) {
-    const buf = await file.arrayBuffer();
-    const zip = await JSZip.loadAsync(buf);
-    const docXml = zip.file('word/document.xml');
-    if (docXml) {
-      const xmlStr = await docXml.async('string');
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
-      const paras = xmlDoc.getElementsByTagName('w:p');
-      const lines = [];
-      for (let i = 0; i < paras.length; i++) {
-        const texts = paras[i].getElementsByTagName('w:t');
-        let line = '';
-        for (let j = 0; j < texts.length; j++) line += texts[j].textContent;
-        lines.push(line);
+    document.getElementById('clearCurrentBtn').onclick = () => {
+      const tabObj = getAllTabs().find(t => t.id === activeTab) || BASE_TABS[0];
+      if (!confirm('Очистить содержимое текущей вкладки «' + tabObj.name + '»?')) return;
+      if (tabObj.type === 'chat') {
+        state.messages.filter(m => m.tab === tabObj.id).forEach(m => state.deletedIds.push(m.id));
+        state.messages = state.messages.filter(m => m.tab !== tabObj.id);
+      } else if (tabObj.type === 'map') {
+        state.mapNodes.forEach(n => state.deletedIds.push(n.id));
+        state.mapNodes = [];
+      } else if (tabObj.type === 'editor') {
+        state.editorText = '';
+        state.editorUpdatedAt = Date.now();
+      } else if (tabObj.type === 'files') {
+        state.filesNodes.forEach(n => state.deletedIds.push(n.id));
+        state.filesNodes = [];
+      } else if (tabObj.type === 'save' && saveUnlocked) {
+        saveNodesCache = [];
       }
-      return lines.join('\n');
-    }
-  }
-  return await file.text();
-}
+      commitChange();
+      renderTabs();
+      renderActiveView();
+    };
 
-async function handleEditorFilePick(e) {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  try {
-    const text = await extractTextFromFile(file);
-    const sep = state.editorText && state.editorText.trim() ? `\n\n--- ${file.name} ---\n\n` : '';
-    state.editorText = (state.editorText || '') + sep + text;
-    state.editorUpdatedAt = Date.now();
-    renderWorkArea();
-    pushChanges();
-  } catch (err) {
-    alert('Не удалось прочитать файл: ' + err.message);
-  }
-}
+    /* Модальное окно Облако: токен НИКОГДА не подставляется в поле input */
+    const cloudModal = document.getElementById('cloudModal');
+    const tokenInput = document.getElementById('ghTokenInput');
+    const tokenStatus = document.getElementById('tokenSavedStatus');
+    const modalMsg = document.getElementById('cloudModalMsg');
 
-function highlightEditorDupes() {
-  const lines = (state.editorText || '').split('\n');
-  const seen = new Set();
-  let dupes = 0;
-  lines.forEach(l => {
-    const clean = l.trim();
-    if (!clean) return;
-    if (seen.has(clean)) dupes++;
-    else seen.add(clean);
-  });
-  const info = document.getElementById('dupeInfo');
-  if (info) info.textContent = dupes ? `Найдено повторяющихся строк: ${dupes}` : 'Повторяющихся строк не найдено';
-}
+    document.getElementById('openCloudBtn').onclick = () => {
+      tokenInput.value = '';
+      tokenInput.type = 'password';
+      document.getElementById('tokenEyeSvg').innerHTML = eyeSvgHtml(false);
+      modalMsg.style.display = 'none';
+      if (ghToken) {
+        tokenStatus.textContent = 'Токен сохранён в памяти устройства (скрыт в целях безопасности)';
+        tokenStatus.className = 'token-status-pill saved';
+      } else {
+        tokenStatus.textContent = 'Токен не подключён (локальный режим)';
+        tokenStatus.className = 'token-status-pill';
+      }
+      cloudModal.classList.add('open');
+    };
 
-function removeEditorDupes() {
-  const lines = (state.editorText || '').split('\n');
-  const seen = new Set();
-  const unique = [];
-  lines.forEach(l => {
-    const clean = l.trim();
-    if (!clean) { unique.push(l); return; }
-    if (!seen.has(clean)) {
-      seen.add(clean);
-      unique.push(l);
-    }
-  });
-  state.editorText = unique.join('\n');
-  state.editorUpdatedAt = Date.now();
-  renderWorkArea();
-  pushChanges();
-}
+    document.getElementById('closeCloudModalBtn').onclick = () => {
+      tokenInput.value = '';
+      cloudModal.classList.remove('open');
+    };
 
-/* --- Раздел Файлы --- */
-function renderFilesTab(card, tab) {
-  const list = state.files || [];
-  const html = list.length ? `<div class="files-grid">${list.map(f => `
-    <div class="file-card">
-      <div class="file-card-title">${escapeHtml(f.name)}</div>
-      ${f.image ? `<img src="${f.image}" class="msg-img" alt="">` : `<div class="file-preview">${escapeHtml((f.text || '').slice(0, 800))}</div>`}
-      <div class="file-actions">
-        ${!f.image ? `<button class="btn btn-sm" onclick="sendFileToEditor('${f.id}')">В редактор</button>` : ''}
-        <button class="btn btn-sm btn-danger-outline" onclick="deleteFileItem('${f.id}')">Удалить</button>
-      </div>
-    </div>
-  `).join('')}</div>` : `<div class="empty-hint">Загрузите текстовые файлы (.txt, .docx) или изображения для быстрого доступа.</div>`;
+    document.getElementById('toggleTokenEye').onclick = () => {
+      const show = tokenInput.type === 'password';
+      tokenInput.type = show ? 'text' : 'password';
+      document.getElementById('tokenEyeSvg').innerHTML = eyeSvgHtml(show);
+    };
 
-  card.innerHTML = `
-    <div class="work-header">
-      <h2 class="work-title">${escapeHtml(tab.name)}</h2>
-      <div class="work-tools">
-        <button class="btn btn-sm btn-primary" onclick="document.getElementById('filesTabPicker').click()">+ Загрузить файл</button>
-        <button class="btn btn-sm btn-mint" onclick="toggleCanvasFull()">${isCanvasFull ? 'Свернуть' : 'Холст'}</button>
-      </div>
-    </div>
-    ${html}
-  `;
-}
+    document.getElementById('saveCloudTokenBtn').onclick = async () => {
+      const val = (tokenInput.value || '').trim();
+      modalMsg.style.display = 'none';
 
-async function handleFilesTabPick(e) {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  if (file.type.startsWith('image/')) {
-    compressImage(file, dataUrl => {
-      state.files.push({ id: 'file_' + Date.now(), name: file.name, image: dataUrl, updatedAt: Date.now() });
-      renderWorkArea();
-      pushChanges();
-    });
-  } else {
-    try {
-      const text = await extractTextFromFile(file);
-      state.files.push({ id: 'file_' + Date.now(), name: file.name, text, updatedAt: Date.now() });
-      renderWorkArea();
-      pushChanges();
-    } catch (err) {
-      alert('Ошибка чтения файла');
-    }
-  }
-}
+      if (!val) {
+        modalMsg.textContent = 'Введите новый токен GitHub или цифру 0 для отключения облака.';
+        modalMsg.style.display = 'block';
+        return;
+      }
 
-function sendFileToEditor(id) {
-  const f = state.files.find(x => x.id === id);
-  if (!f) return;
-  state.editorText = f.text || '';
-  state.editorUpdatedAt = Date.now();
-  switchTab('editor');
-  pushChanges();
-}
+      if (val === '0') {
+        await saveTokenEverywhere('');
+        await saveGistIdEverywhere('');
+        cloudConnected = false;
+        initialRemotePulled = false;
+        tokenInput.value = '';
+        cloudModal.classList.remove('open');
+        setCloudBadge('local', 'Локальный режим');
+        return;
+      }
 
-function deleteFileItem(id) {
-  state.deletedIds.push(id);
-  state.files = state.files.filter(x => x.id !== id);
-  renderWorkArea();
-  pushChanges();
-}
+      const saveBtn = document.getElementById('saveCloudTokenBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Проверка...';
 
-/* --- Раздел Save (Сейф с шифрованием и рабочим сбросом пароля) --- */
-const EYE_OPEN_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
-const EYE_CLOSED_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+      await saveTokenEverywhere(val);
+      await saveGistIdEverywhere('');
+      initialRemotePulled = false;
+      const ok = await syncWithCloud(false);
 
-function renderSaveTab(card, tab) {
-  if (saveUnlockedKey) {
-    renderBoardTab(card, tab, true);
-    return;
-  }
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Сохранить';
 
-  const hasExistingVault = Boolean(state.saveCipher);
-  const inputType = saveEyeOpen ? 'text' : 'password';
-  const eyeSvg = saveEyeOpen ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+      if (ok) {
+        tokenInput.value = '';
+        cloudModal.classList.remove('open');
+      } else {
+        modalMsg.textContent = 'Не удалось подключиться: проверьте правильность токена (право gist) и интернет.';
+        modalMsg.style.display = 'block';
+      }
+    };
 
-  if (!hasExistingVault) {
-    card.innerHTML = `
-      <div class="work-header">
-        <h2 class="work-title">Save</h2>
-        <div class="work-tools">
-          <button class="btn btn-sm btn-mint" onclick="toggleCanvasFull()">${isCanvasFull ? 'Свернуть' : 'Холст'}</button>
-        </div>
-      </div>
-      <div class="save-lock-card">
-        <h3>Создание мастер-пароля</h3>
-        <p>Придумайте пароль для защиты ваших закрытых записей в разделе Save.</p>
-        <div class="pass-field-wrap">
-          <input type="${inputType}" class="pass-input" id="saveNewPass1" placeholder="Новый мастер-пароль" onfocus="scrollComposerIntoView()">
-          <button type="button" class="eye-btn" onclick="toggleSaveEye()">${eyeSvg}</button>
-        </div>
-        <div class="pass-field-wrap">
-          <input type="${inputType}" class="pass-input" id="saveNewPass2" placeholder="Повторите мастер-пароль" onfocus="scrollComposerIntoView()">
-        </div>
-        <div class="save-err" id="saveErrBox"></div>
-        <button class="btn btn-primary save-full-btn" onclick="createSaveVault()">Создать и открыть</button>
-      </div>
-    `;
-  } else {
-    card.innerHTML = `
-      <div class="work-header">
-        <h2 class="work-title">Save</h2>
-        <div class="work-tools">
-          <button class="btn btn-sm btn-mint" onclick="toggleCanvasFull()">${isCanvasFull ? 'Свернуть' : 'Холст'}</button>
-        </div>
-      </div>
-      <div class="save-lock-card">
-        <h3>Вход в раздел Save</h3>
-        <p>Введите ваш мастер-пароль для доступа к записям.</p>
-        <div class="pass-field-wrap">
-          <input type="${inputType}" class="pass-input" id="saveUnlockPass" placeholder="Мастер-пароль"
-            onkeydown="if(event.key==='Enter') unlockSaveVault()"
-            onfocus="scrollComposerIntoView()">
-          <button type="button" class="eye-btn" onclick="toggleSaveEye()">${eyeSvg}</button>
-        </div>
-        <div class="save-err" id="saveErrBox"></div>
-        <button class="btn btn-primary save-full-btn" onclick="unlockSaveVault()">Разблокировать</button>
-        <button class="btn btn-danger-outline save-reset-btn" onclick="resetSaveVault(false)">Сбросить пароль Save (создать заново)</button>
-      </div>
-    `;
-  }
-}
-
-function toggleSaveEye() {
-  saveEyeOpen = !saveEyeOpen;
-  renderWorkArea();
-}
-
-async function deriveAesKey(password, saltBytes, iterations = 150000) {
-  const enc = new TextEncoder();
-  const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
-  return await crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
-    baseKey,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt']
-  );
-}
-
-function bufToB64(buf) {
-  return btoa(String.fromCharCode(...new Uint8Array(buf)));
-}
-function b64ToBuf(b64) {
-  const bin = atob(b64);
-  const arr = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  return arr;
-}
-
-async function encryptSaveData(password, items) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveAesKey(password, salt, 150000);
-  const payload = JSON.stringify({ check: 'HUB_SAVE_OK', items });
-  const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
-  return {
-    v: 2,
-    s: bufToB64(salt),
-    iv: bufToB64(iv),
-    c: bufToB64(cipherBuf)
-  };
-}
-
-async function decryptSaveData(password, packed) {
-  const saltB64 = packed.s || packed.salt;
-  const ivB64 = packed.iv;
-  const cipherB64 = packed.c || packed.cipher || packed.data;
-  if (!saltB64 || !ivB64 || !cipherB64) throw new Error('Invalid format');
-
-  const salt = b64ToBuf(saltB64);
-  const iv = b64ToBuf(ivB64);
-  const cipher = b64ToBuf(cipherB64);
-
-  const iterCandidates = [150000, 100000, 120000];
-  for (const iters of iterCandidates) {
-    try {
-      const key = await deriveAesKey(password, salt, iters);
-      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-      const decoded = JSON.parse(new TextDecoder().decode(plainBuf));
-      if (Array.isArray(decoded)) return decoded;
-      if (decoded && Array.isArray(decoded.items)) return decoded.items;
-    } catch (e) {}
-  }
-  throw new Error('Wrong password');
-}
-
-async function createSaveVault() {
-  const p1 = (document.getElementById('saveNewPass1')?.value || '').trim();
-  const p2 = (document.getElementById('saveNewPass2')?.value || '').trim();
-  const errBox = document.getElementById('saveErrBox');
-  if (!p1) { errBox.textContent = 'Введите пароль'; return; }
-  if (p1 !== p2) { errBox.textContent = 'Пароли не совпадают'; return; }
-
-  saveUnlockedKey = p1;
-  saveUnlockedItems = [];
-  state.saveCipher = await encryptSaveData(p1, []);
-  state.saveUpdatedAt = Date.now();
-  renderWorkArea();
-  pushChanges();
-}
-
-async function unlockSaveVault() {
-  const pass = (document.getElementById('saveUnlockPass')?.value || '').trim();
-  const errBox = document.getElementById('saveErrBox');
-  if (!pass) { errBox.textContent = 'Введите мастер-пароль'; return; }
-
-  try {
-    const items = await decryptSaveData(pass, state.saveCipher);
-    saveUnlockedKey = pass;
-    saveUnlockedItems = items;
-    state.saveCipher = await encryptSaveData(pass, items);
-    state.saveUpdatedAt = Date.now();
-    renderWorkArea();
-    pushChanges();
-  } catch (e) {
-    if (errBox) errBox.textContent = 'Неверный мастер-пароль';
-  }
-}
-
-async function persistSaveVault() {
-  if (!saveUnlockedKey) return;
-  state.saveCipher = await encryptSaveData(saveUnlockedKey, saveUnlockedItems);
-  state.saveUpdatedAt = Date.now();
-  pushChanges();
-}
-
-function lockSaveVault() {
-  saveUnlockedKey = null;
-  saveUnlockedItems = [];
-  renderWorkArea();
-}
-
-function resetSaveVault(skipConfirm = false) {
-  if (!skipConfirm && !confirm('Сбросить старый пароль и очистить раздел Save, чтобы создать новый пароль?')) return;
-  saveUnlockedKey = null;
-  saveUnlockedItems = [];
-  state.saveCipher = null;
-  state.saveUpdatedAt = Date.now();
-  renderWorkArea();
-  pushChanges();
-}
-
-/* --- Помощник прокрутки на телефоне при открытии клавиатуры --- */
-function scrollComposerIntoView() {
-  setTimeout(() => {
-    const active = document.activeElement;
-    if (active && typeof active.scrollIntoView === 'function') {
-      active.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, 260);
-}
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-/* --- Запуск приложения --- */
-async function initApp() {
-  loadLocal();
-  gistId = localStorage.getItem(GIST_ID_KEY) || '';
-  ghToken = localStorage.getItem(TOKEN_KEY) || '';
-  if (!ghToken) {
-    const backupToken = await idbGetToken();
-    if (backupToken) {
-      ghToken = backupToken;
-      localStorage.setItem(TOKEN_KEY, ghToken);
+    /* Подстройка под клавиатуру на телефоне */
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        const active = document.activeElement;
+        if (active && (active.id === 'composerInput' || active.tagName === 'TEXTAREA' || active.tagName === 'INPUT')) {
+          setTimeout(() => active.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80);
+        }
+      });
     }
   }
 
-  renderTabs();
-  renderWorkArea();
+  /* --- Старт приложения --- */
+  async function init() {
+    loadLocalState();
+    await loadTokenEverywhere();
+    setupGlobalEvents();
+    renderTabs();
+    renderActiveView();
 
-  if (ghToken) {
-    await syncWithCloud(false);
-  } else {
-    setCloudBadge('local', 'Локальный режим');
+    if (ghToken) {
+      await syncWithCloud(false);
+    } else {
+      setCloudBadge('local', 'Локальный режим');
+    }
+
+    setInterval(() => {
+      if (ghToken && !document.hidden) {
+        syncWithCloud(false);
+      }
+    }, 5000);
   }
 
-  setInterval(() => {
-    if (ghToken && !isSyncing) syncWithCloud(false);
-  }, 5000);
-}
-
-initApp();
+  init();
+})();
 </script>
 </body>
 </html>
