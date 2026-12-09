@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Хаб-антихаос</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238b7ae8'/%3E%3Ctext x='32' y='40' font-family='system-ui, -apple-system, sans-serif' font-size='22' font-weight='800' fill='%23ffffff' text-anchor='middle' letter-spacing='0.5'%3E%D0%A5%D0%90%D0%91%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -37,13 +37,19 @@
   html, body {
     margin: 0;
     padding: 0;
-    height: 100%;
+    min-height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
     background-color: var(--bg);
     background-image: radial-gradient(#dce0ec 1px, transparent 1px);
     background-size: 18px 18px;
     color: var(--text);
     overflow-x: hidden;
+  }
+
+  @media (min-width: 768px) {
+    html, body {
+      height: 100%;
+    }
   }
 
   button {
@@ -107,11 +113,18 @@
   .app-shell {
     display: flex;
     flex-direction: column;
-    height: 100dvh;
+    min-height: 100dvh;
     max-width: 1480px;
     margin: 0 auto;
-    padding: 10px 12px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
     gap: 10px;
+  }
+
+  @media (min-width: 768px) {
+    .app-shell {
+      height: 100dvh;
+      padding: 10px 12px;
+    }
   }
 
   /* Верхняя шапка */
@@ -197,17 +210,18 @@
 
   /* Основная рабочая сетка */
   .workspace {
-    display: grid;
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 10px;
     flex: 1;
-    min-height: 0;
     min-width: 0;
   }
 
   @media (min-width: 768px) {
     .workspace {
+      display: grid;
       grid-template-columns: 225px minmax(0, 1fr);
+      min-height: 0;
     }
     .workspace.canvas-open {
       grid-template-columns: 225px minmax(0, 1fr) 390px;
@@ -338,9 +352,15 @@
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    min-height: 0;
+    min-height: 76dvh;
     min-width: 0;
-    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .main-pane {
+      min-height: 0;
+      overflow: hidden;
+    }
   }
 
   .pane-header {
@@ -352,12 +372,33 @@
     padding: 10px 14px;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
+    border-top-left-radius: var(--radius);
+    border-top-right-radius: var(--radius);
     flex-shrink: 0;
+  }
+
+  .pane-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .pane-title {
     font-size: 16px;
     font-weight: 700;
+  }
+
+  .mobile-top-btn {
+    padding: 4px 8px;
+    font-size: 11.5px;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 768px) {
+    .mobile-top-btn {
+      display: none;
+    }
   }
 
   .pane-controls {
@@ -399,7 +440,13 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    min-height: 0;
+    min-height: 260px;
+  }
+
+  @media (min-width: 768px) {
+    .feed-area {
+      min-height: 0;
+    }
   }
 
   .empty-hint {
@@ -470,13 +517,13 @@
   }
 
   .msg-body {
-    font-size: 14px;
+    font-size: 14.5px;
     line-height: 1.5;
     color: var(--text);
     outline: none;
     white-space: pre-wrap;
     word-break: break-word;
-    min-height: 20px;
+    min-height: 22px;
     padding: 2px 4px;
     border-radius: 6px;
   }
@@ -495,33 +542,49 @@
   /* Нижнее окно ввода */
   .composer {
     border-top: 1px solid var(--border);
-    padding: 8px 12px;
+    padding: 10px 12px;
     background: var(--surface);
+    border-bottom-left-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
   }
 
   .composer-input {
     width: 100%;
-    min-height: 44px;
-    max-height: 150px;
+    min-height: 92px;
+    max-height: 220px;
     resize: vertical;
     border: 1px solid var(--border);
     border-radius: 11px;
-    padding: 9px 12px;
+    padding: 10px 12px;
     font-family: inherit;
-    font-size: 14px;
-    line-height: 1.4;
+    font-size: 16px;
+    line-height: 1.45;
     color: var(--text);
     background: var(--surface-soft);
     outline: none;
   }
 
+  @media (min-width: 768px) {
+    .composer-input {
+      min-height: 54px;
+      font-size: 14px;
+    }
+  }
+
   .composer-input:focus {
     background: #fff;
     border-color: var(--accent);
+    min-height: 116px;
+  }
+
+  @media (min-width: 768px) {
+    .composer-input:focus {
+      min-height: 64px;
+    }
   }
 
   .composer-actions {
@@ -546,8 +609,16 @@
     background-color: #fafbfe;
     background-image: radial-gradient(#d5d9e8 1px, transparent 1px);
     background-size: 20px 20px;
-    min-height: 0;
+    min-height: 440px;
     min-width: 0;
+    border-bottom-left-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+  }
+
+  @media (min-width: 768px) {
+    .board-wrapper {
+      min-height: 0;
+    }
   }
 
   .board-canvas {
@@ -628,12 +699,19 @@
     width: 100%;
     border: 1px solid var(--border);
     border-radius: 7px;
-    padding: 5px 8px;
-    font-size: 12.5px;
+    padding: 6px 8px;
+    font-size: 16px;
     font-family: inherit;
     color: var(--text);
     background: var(--surface-soft);
     outline: none;
+  }
+
+  @media (min-width: 768px) {
+    .field-input {
+      font-size: 12.5px;
+      padding: 5px 8px;
+    }
   }
 
   .field-input:focus {
@@ -694,22 +772,36 @@
     flex-direction: column;
     padding: 12px;
     gap: 8px;
-    min-height: 0;
+    min-height: 360px;
+  }
+
+  @media (min-width: 768px) {
+    .editor-wrap {
+      min-height: 0;
+    }
   }
 
   .editor-textarea {
     flex: 1;
     width: 100%;
+    min-height: 320px;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 12px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.55;
     resize: none;
     outline: none;
     background: var(--surface-soft);
     color: var(--text);
+  }
+
+  @media (min-width: 768px) {
+    .editor-textarea {
+      min-height: 0;
+      font-size: 14px;
+    }
   }
 
   .editor-textarea:focus {
@@ -721,7 +813,7 @@
   .save-lock-box {
     margin: auto;
     max-width: 360px;
-    width: 92%;
+    width: 96%;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -741,11 +833,18 @@
 
   .pw-input-wrap input {
     width: 100%;
-    padding: 9px 38px 9px 12px;
+    padding: 10px 40px 10px 12px;
     border-radius: 10px;
     border: 1px solid var(--border);
-    font-size: 14px;
+    font-size: 16px;
     outline: none;
+  }
+
+  @media (min-width: 768px) {
+    .pw-input-wrap input {
+      padding: 9px 38px 9px 12px;
+      font-size: 14px;
+    }
   }
 
   .pw-input-wrap input:focus {
@@ -785,7 +884,7 @@
     }
     .workspace.canvas-open .canvas-pane {
       position: fixed;
-      inset: 8px;
+      inset: calc(8px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
       z-index: 50;
     }
   }
@@ -796,12 +895,18 @@
     border: none;
     padding: 14px;
     font-family: inherit;
-    font-size: 14.5px;
+    font-size: 16px;
     line-height: 1.6;
     resize: none;
     outline: none;
     color: var(--text);
     background: #fff;
+  }
+
+  @media (min-width: 768px) {
+    .canvas-textarea {
+      font-size: 14.5px;
+    }
   }
 
   /* Модальные окна */
@@ -863,7 +968,7 @@
 <body>
 
 <div class="app-shell">
-  <header class="topbar">
+  <header class="topbar" id="topHeader">
     <div class="topbar-left">
       <div class="brand-title">Хаб-антихаос</div>
       <div class="cloud-badge" id="cloudStatusBadge">
@@ -880,7 +985,7 @@
 
   <div class="workspace" id="workspace">
     <!-- Левая колонка вкладок -->
-    <aside class="tabs-panel">
+    <aside class="tabs-panel" id="tabsPanel">
       <div class="tabs-list" id="tabsList"></div>
       <button type="button" class="add-tab-btn" onclick="openTabModal()">+ Добавить вкладку</button>
     </aside>
@@ -996,7 +1101,7 @@ let state = {
   deletedIds: []
 };
 
-/* Сессионные переменные для вкладки Save (в память браузера не пишутся) */
+/* Сессионные переменные для вкладки Save */
 let saveSessionKey = null;
 let saveSessionSalt = null;
 let saveNodes = [];
@@ -1007,6 +1112,7 @@ let movingMsgId = null;
 let viewingFileId = null;
 let syncTimer = null;
 let isSyncing = false;
+let initialCloudPullDone = false;
 let recognition = null;
 let isRecording = false;
 
@@ -1024,6 +1130,66 @@ function showToast(text) {
 
 function isTouchMobile() {
   return ('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.innerWidth < 900;
+}
+
+function scrollToTabsTop() {
+  const panel = document.getElementById('tabsPanel') || document.getElementById('topHeader');
+  if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* Дублирование токена в IndexedDB для защиты от сброса на iPhone */
+function idbTokenOp(mode, value) {
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open('hub_antichaos_meta_db', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('kv', mode === 'get' ? 'readonly' : 'readwrite');
+        const store = tx.objectStore('kv');
+        if (mode === 'get') {
+          const g = store.get('gh_token');
+          g.onsuccess = () => resolve(g.result || '');
+          g.onerror = () => resolve('');
+        } else if (mode === 'set') {
+          store.put(value, 'gh_token');
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } else {
+          store.delete('gh_token');
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        }
+      };
+      req.onerror = () => resolve('');
+    } catch (e) {
+      resolve('');
+    }
+  });
+}
+
+async function getSavedToken() {
+  let tok = (localStorage.getItem(TOKEN_KEY) || '').trim();
+  if (!tok) {
+    tok = ((await idbTokenOp('get')) || '').trim();
+    if (tok) {
+      try { localStorage.setItem(TOKEN_KEY, tok); } catch (e) {}
+    }
+  }
+  return tok;
+}
+
+async function setSavedToken(tok) {
+  if (tok) {
+    try { localStorage.setItem(TOKEN_KEY, tok); } catch (e) {}
+    await idbTokenOp('set', tok);
+  } else {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    await idbTokenOp('del');
+  }
 }
 
 /* Извлечение текста сообщения из любых полей (html, text, content) */
@@ -1047,6 +1213,35 @@ function htmlToPlainText(html) {
   return tmp.innerText || tmp.textContent || '';
 }
 
+/* Нормализация старых и новых записей/вкладок */
+function normalizeStateObject(obj) {
+  if (!obj || typeof obj !== 'object') return;
+  if (!Array.isArray(obj.customTabs)) obj.customTabs = [];
+  if (!Array.isArray(obj.messages)) obj.messages = [];
+  if (!Array.isArray(obj.mapNodes)) obj.mapNodes = [];
+  if (!Array.isArray(obj.files)) obj.files = [];
+  if (!Array.isArray(obj.deletedIds)) obj.deletedIds = [];
+
+  const knownTabIds = new Set([...SYSTEM_IDS, ...obj.customTabs.map(t => t && t.id).filter(Boolean)]);
+
+  obj.messages.forEach(m => {
+    if (!m || typeof m !== 'object') return;
+    if (!m.tab || typeof m.tab !== 'string') {
+      m.tab = 'main';
+    } else if (!knownTabIds.has(m.tab)) {
+      /* Восстанавливаем пользовательскую вкладку, если у сообщения сохранился её ID или имя */
+      const newTabObj = {
+        id: m.tab,
+        name: m.tabName || m.tabTitle || 'Раздел',
+        createdAt: m.createdAt || Date.now(),
+        updatedAt: m.updatedAt || Date.now()
+      };
+      obj.customTabs.push(newTabObj);
+      knownTabIds.add(m.tab);
+    }
+  });
+}
+
 /* Загрузка и сохранение локально */
 function loadLocalState() {
   try {
@@ -1055,11 +1250,7 @@ function loadLocalState() {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
         state = Object.assign({}, state, parsed);
-        if (!Array.isArray(state.customTabs)) state.customTabs = [];
-        if (!Array.isArray(state.messages)) state.messages = [];
-        if (!Array.isArray(state.mapNodes)) state.mapNodes = [];
-        if (!Array.isArray(state.files)) state.files = [];
-        if (!Array.isArray(state.deletedIds)) state.deletedIds = [];
+        normalizeStateObject(state);
         if (!Array.isArray(state.fileFolders) || state.fileFolders.length === 0) {
           state.fileFolders = [
             { id: 'fld_general', name: 'Общая' },
@@ -1085,7 +1276,7 @@ function scheduleSync() {
   persistLocal();
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
-    syncWithCloud();
+    syncWithCloud(true);
   }, 5000);
 }
 
@@ -1115,6 +1306,9 @@ function mergeById(localArr, remoteArr, deletedSet) {
 
 function mergeStates(localSt, remoteSt) {
   if (!remoteSt || typeof remoteSt !== 'object') return localSt;
+  normalizeStateObject(localSt);
+  normalizeStateObject(remoteSt);
+
   const delSet = new Set([...(localSt.deletedIds || []), ...(remoteSt.deletedIds || [])]);
 
   const mergedCustomTabs = mergeById(localSt.customTabs, remoteSt.customTabs, delSet)
@@ -1137,7 +1331,7 @@ function mergeStates(localSt, remoteSt) {
   const useRemoteEditor = (remoteSt.editorUpdatedAt || 0) > (localSt.editorUpdatedAt || 0);
   const useRemoteSave = (remoteSt.saveUpdatedAt || 0) > (localSt.saveUpdatedAt || 0) || (!localSt.saveCipher && remoteSt.saveCipher);
 
-  return {
+  const merged = {
     activeTab: localSt.activeTab,
     canvasOpen: localSt.canvasOpen,
     canvasText: useRemoteCanvas ? (remoteSt.canvasText || '') : (localSt.canvasText || ''),
@@ -1155,6 +1349,8 @@ function mergeStates(localSt, remoteSt) {
     saveUpdatedAt: Math.max(localSt.saveUpdatedAt || 0, remoteSt.saveUpdatedAt || 0),
     deletedIds: Array.from(delSet).slice(-500)
   };
+  normalizeStateObject(merged);
+  return merged;
 }
 
 /* Синхронизация через GitHub Gist */
@@ -1170,8 +1366,8 @@ function formatNowTime() {
   return d.toTimeString().slice(0, 8);
 }
 
-async function syncWithCloud() {
-  const token = (localStorage.getItem(TOKEN_KEY) || '').trim();
+async function syncWithCloud(allowPush) {
+  const token = await getSavedToken();
   if (!token) {
     setCloudBadge('', 'Локальный режим');
     return;
@@ -1225,35 +1421,40 @@ async function syncWithCloud() {
       }
     }
 
-    const payload = {
-      description: 'Hub Antichaos Sync Storage',
-      public: false,
-      files: {
-        [GIST_FILENAME]: {
-          content: JSON.stringify(state)
-        }
-      }
-    };
+    initialCloudPullDone = true;
 
-    if (gistId) {
-      const patchRes = await fetch('https://api.github.com/gists/' + gistId, {
-        method: 'PATCH',
-        headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
-        body: JSON.stringify(payload),
-        cache: 'no-store'
-      });
-      if (!patchRes.ok) throw new Error('HTTP ' + patchRes.status);
-    } else {
-      const createRes = await fetch('https://api.github.com/gists', {
-        method: 'POST',
-        headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
-        body: JSON.stringify(payload),
-        cache: 'no-store'
-      });
-      if (!createRes.ok) throw new Error('HTTP ' + createRes.status);
-      const created = await createRes.json();
-      if (created && created.id) {
-        localStorage.setItem(GIST_ID_KEY, created.id);
+    const hasLocalData = state.messages.length > 0 || state.customTabs.length > 0 || state.mapNodes.length > 0 || state.files.length > 0 || Boolean(state.saveCipher) || Boolean(state.editorText) || Boolean(state.canvasText);
+    if (allowPush || hasLocalData || !gistId) {
+      const payload = {
+        description: 'Hub Antichaos Sync Storage',
+        public: false,
+        files: {
+          [GIST_FILENAME]: {
+            content: JSON.stringify(state)
+          }
+        }
+      };
+
+      if (gistId) {
+        const patchRes = await fetch('https://api.github.com/gists/' + gistId, {
+          method: 'PATCH',
+          headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify(payload),
+          cache: 'no-store'
+        });
+        if (!patchRes.ok) throw new Error('HTTP ' + patchRes.status);
+      } else {
+        const createRes = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify(payload),
+          cache: 'no-store'
+        });
+        if (!createRes.ok) throw new Error('HTTP ' + createRes.status);
+        const created = await createRes.json();
+        if (created && created.id) {
+          localStorage.setItem(GIST_ID_KEY, created.id);
+        }
       }
     }
 
@@ -1269,8 +1470,8 @@ async function syncWithCloud() {
 }
 
 /* Управление модалкой Облака */
-function openCloudModal() {
-  const token = localStorage.getItem(TOKEN_KEY) || '';
+async function openCloudModal() {
+  const token = await getSavedToken();
   document.getElementById('tokenInput').value = '';
   document.getElementById('cloudModalHint').textContent = token
     ? 'Статус: токен подключён. Введите новый токен для замены или 0 для отключения.'
@@ -1278,10 +1479,10 @@ function openCloudModal() {
   document.getElementById('cloudModal').classList.add('open');
 }
 
-function saveCloudToken() {
+async function saveCloudToken() {
   const val = document.getElementById('tokenInput').value.trim();
   if (val === '0') {
-    localStorage.removeItem(TOKEN_KEY);
+    await setSavedToken('');
     localStorage.removeItem(GIST_ID_KEY);
     setCloudBadge('', 'Локальный режим');
     closeModal('cloudModal');
@@ -1292,11 +1493,11 @@ function saveCloudToken() {
     closeModal('cloudModal');
     return;
   }
-  localStorage.setItem(TOKEN_KEY, val);
+  await setSavedToken(val);
   localStorage.removeItem(GIST_ID_KEY);
   closeModal('cloudModal');
   showToast('Токен сохранён, подключаем...');
-  syncWithCloud();
+  syncWithCloud(false);
 }
 
 function closeModal(id) {
@@ -1493,7 +1694,7 @@ function renderChatView(pane, tabId) {
   const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
 
   const filtered = (state.messages || []).filter(m => {
-    if (m.tab !== tabId) return false;
+    if ((m.tab || 'main') !== tabId) return false;
     if (!query) return true;
     const plain = htmlToPlainText(getMsgDisplayHtml(m)).toLowerCase();
     return plain.includes(query);
@@ -1501,7 +1702,10 @@ function renderChatView(pane, tabId) {
 
   pane.innerHTML = `
     <div class="pane-header">
-      <div class="pane-title">${escapeHtml(tabObj.name)}</div>
+      <div class="pane-title-group">
+        <div class="pane-title">${escapeHtml(tabObj.name)}</div>
+        <button type="button" class="mobile-top-btn" onclick="scrollToTabsTop()">↑ Вкладки</button>
+      </div>
       <div class="pane-controls">
         <button type="button" onclick="exportTabToWord('${tabId}')">В Word</button>
         <button type="button" class="btn-mint" onclick="toggleCanvas()">Холст</button>
@@ -1618,7 +1822,6 @@ function renderChatView(pane, tabId) {
   input.onkeydown = (e) => {
     if (e.key === 'Enter') {
       if (isTouchMobile()) {
-        /* На телефоне Enter всегда переносит на новую строку */
         return;
       }
       if (!e.shiftKey) {
@@ -1657,10 +1860,12 @@ function sendMessage(customText) {
 
   const now = Date.now();
   const targetTab = ['map', 'editor', 'files', 'save'].includes(state.activeTab) ? 'main' : state.activeTab;
+  const tabObj = getAllTabs().find(t => t.id === targetTab);
 
   state.messages.push({
     id: uid('msg'),
     tab: targetTab,
+    tabName: tabObj ? tabObj.name : '',
     text: text,
     html: escapeHtml(text).replace(/\n/g, '<br>'),
     createdAt: now,
@@ -1684,9 +1889,10 @@ function deleteMessage(id) {
 function moveMessageToTab(msgId, targetTabId) {
   const m = state.messages.find(x => x.id === msgId);
   if (!m) return;
-  m.tab = targetTabId;
-  m.updatedAt = Date.now();
   const tabObj = getAllTabs().find(t => t.id === targetTabId);
+  m.tab = targetTabId;
+  m.tabName = tabObj ? tabObj.name : '';
+  m.updatedAt = Date.now();
   renderMainPane();
   scheduleSync();
   showToast('Перенесено в «' + (tabObj ? tabObj.name : '') + '»');
@@ -1815,7 +2021,10 @@ async function runOcrOnBlob(blob) {
 function renderMapView(pane) {
   pane.innerHTML = `
     <div class="pane-header">
-      <div class="pane-title">Карта</div>
+      <div class="pane-title-group">
+        <div class="pane-title">Карта</div>
+        <button type="button" class="mobile-top-btn" onclick="scrollToTabsTop()">↑ Вкладки</button>
+      </div>
       <div class="pane-controls">
         <button type="button" class="btn-primary" onclick="createMapNode()">+ Создать поле</button>
         <button type="button" class="btn-mint" onclick="toggleCanvas()">Холст</button>
@@ -2029,7 +2238,10 @@ function buildDraggableCard(node, mode, onDelete) {
 function renderEditorView(pane) {
   pane.innerHTML = `
     <div class="pane-header">
-      <div class="pane-title">Редактор</div>
+      <div class="pane-title-group">
+        <div class="pane-title">Редактор</div>
+        <button type="button" class="mobile-top-btn" onclick="scrollToTabsTop()">↑ Вкладки</button>
+      </div>
       <div class="pane-controls">
         <button type="button" onclick="document.getElementById('editorFileInp').click()">Загрузить файл</button>
         <input type="file" id="editorFileInp" accept=".txt,.doc,.docx" style="display:none" onchange="handleEditorFile(this)">
@@ -2159,7 +2371,7 @@ function downloadEditorWord() {
 
 function exportTabToWord(tabId) {
   const tabObj = getAllTabs().find(t => t.id === tabId) || { name: 'Раздел' };
-  const msgs = (state.messages || []).filter(m => m.tab === tabId);
+  const msgs = (state.messages || []).filter(m => (m.tab || 'main') === tabId);
   const text = msgs.map(m => `[${formatMsgDate(m.createdAt)}]\n${htmlToPlainText(getMsgDisplayHtml(m))}`).join('\n\n');
   downloadDocFile(`${tabObj.name}.doc`, text);
 }
@@ -2192,7 +2404,10 @@ function renderFilesView(pane) {
 
   pane.innerHTML = `
     <div class="pane-header">
-      <div class="pane-title">Файлы</div>
+      <div class="pane-title-group">
+        <div class="pane-title">Файлы</div>
+        <button type="button" class="mobile-top-btn" onclick="scrollToTabsTop()">↑ Вкладки</button>
+      </div>
       <div class="pane-controls">
         <button type="button" onclick="createFileFolder()">+ Папка</button>
         <button type="button" class="btn-primary" onclick="document.getElementById('filesUploadInp').click()">+ Загрузить файл</button>
@@ -2461,13 +2676,11 @@ function downloadStoredFile(f) {
   URL.revokeObjectURL(url);
 }
 
-/* 5. Защищённая вкладка Save (Web Crypto API AES-GCM 256) */
+/* 5. Защищённая вкладка Save (Web Crypto API AES-GCM 256 с совместимостью старых версий) */
 function eyeIconSvg(isOpen) {
   if (isOpen) {
-    /* Перечёркнутый глаз (пароль открыт) */
     return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
   }
-  /* Обычный глаз (пароль скрыт точками) */
   return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
 }
 
@@ -2479,11 +2692,11 @@ function togglePwVisibility(inputId, btnEl) {
   btnEl.innerHTML = eyeIconSvg(show);
 }
 
-async function deriveCryptoKey(password, saltBytes) {
+async function deriveCryptoKey(password, saltBytes, iterations) {
   const enc = new TextEncoder();
   const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: saltBytes, iterations: 150000, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt: saltBytes, iterations: iterations || 150000, hash: 'SHA-256' },
     baseKey,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -2517,17 +2730,33 @@ async function encryptSavePayload(key, saltBytes, nodesArr) {
   });
 }
 
-async function decryptSavePayload(password, packedStr) {
-  const packed = JSON.parse(packedStr);
-  const salt = b64ToBuf(packed.s);
-  const iv = b64ToBuf(packed.iv);
-  const cipher = b64ToBuf(packed.c);
-  const key = await deriveCryptoKey(password, salt);
-  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
-  const dec = new TextDecoder();
-  const obj = JSON.parse(dec.decode(plainBuf));
-  if (!obj || obj.check !== 'HUB_SAVE_OK') throw new Error('Invalid');
-  return { key, salt, nodes: Array.isArray(obj.nodes) ? obj.nodes : [] };
+async function decryptSavePayload(password, packedInput) {
+  const packed = typeof packedInput === 'string' ? JSON.parse(packedInput) : packedInput;
+  const sB64 = packed.s || packed.salt;
+  const ivB64 = packed.iv;
+  const cB64 = packed.c || packed.cipher || packed.data;
+  if (!sB64 || !ivB64 || !cB64) throw new Error('Bad format');
+
+  const salt = b64ToBuf(sB64);
+  const iv = b64ToBuf(ivB64);
+  const cipher = b64ToBuf(cB64);
+
+  const iterCandidates = [150000, 100000, 120000, 200000, 60000];
+  for (let i = 0; i < iterCandidates.length; i++) {
+    try {
+      const key = await deriveCryptoKey(password, salt, iterCandidates[i]);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      const dec = new TextDecoder();
+      const obj = JSON.parse(dec.decode(plainBuf));
+      if (Array.isArray(obj)) {
+        return { key, salt, nodes: obj, upgraded: iterCandidates[i] !== 150000 };
+      }
+      if (obj && (obj.check === 'HUB_SAVE_OK' || Array.isArray(obj.nodes))) {
+        return { key, salt, nodes: Array.isArray(obj.nodes) ? obj.nodes : [], upgraded: iterCandidates[i] !== 150000 };
+      }
+    } catch (e) {}
+  }
+  throw new Error('Invalid password');
 }
 
 function renderSaveView(pane) {
@@ -2536,7 +2765,10 @@ function renderSaveView(pane) {
   if (!saveSessionKey) {
     pane.innerHTML = `
       <div class="pane-header">
-        <div class="pane-title">Save</div>
+        <div class="pane-title-group">
+          <div class="pane-title">Save</div>
+          <button type="button" class="mobile-top-btn" onclick="scrollToTabsTop()">↑ Вкладки</button>
+        </div>
         <div class="pane-controls">
           <button type="button" class="btn-mint" onclick="toggleCanvas()">Холст</button>
         </div>
@@ -2560,6 +2792,10 @@ function renderSaveView(pane) {
           <button type="button" class="btn-primary" onclick="${hasExisting ? 'unlockSaveSection()' : 'createSaveSection()'}">
             ${hasExisting ? 'Разблокировать' : 'Создать и открыть'}
           </button>
+          ${hasExisting ? `
+          <button type="button" class="btn-danger" style="font-size:12px; margin-top:4px;" onclick="resetSaveSection()">
+            Сбросить пароль Save (создать заново)
+          </button>` : ''}
         </div>
       </div>
     `;
@@ -2568,7 +2804,10 @@ function renderSaveView(pane) {
 
   pane.innerHTML = `
     <div class="pane-header">
-      <div class="pane-title">Save</div>
+      <div class="pane-title-group">
+        <div class="pane-title">Save</div>
+        <button type="button" class="mobile-top-btn" onclick="scrollToTabsTop()">↑ Вкладки</button>
+      </div>
       <div class="pane-controls">
         <button type="button" class="btn-primary" onclick="createSaveNode()">+ Создать поле</button>
         <button type="button" onclick="exportSaveToWord()">Скачать в Word</button>
@@ -2599,6 +2838,20 @@ function renderSaveView(pane) {
   });
 }
 
+function resetSaveSection() {
+  if (!confirm('Сбросить старый пароль раздела Save? После сброса вы сможете задать новый мастер-пароль.')) return;
+  state.saveCipher = null;
+  state.saveVerifier = null;
+  state.saveUpdatedAt = Date.now();
+  saveSessionKey = null;
+  saveSessionSalt = null;
+  saveNodes = [];
+  saveStatusMsg = '';
+  renderMainPane();
+  scheduleSync();
+  showToast('Раздел Save сброшен — задайте новый пароль');
+}
+
 async function createSaveSection() {
   const p1 = (document.getElementById('masterPw1').value || '').trim();
   const p2 = (document.getElementById('masterPw2').value || '').trim();
@@ -2614,7 +2867,7 @@ async function createSaveSection() {
   }
   saveStatusMsg = '';
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await deriveCryptoKey(p1, salt);
+  const key = await deriveCryptoKey(p1, salt, 150000);
   saveSessionKey = key;
   saveSessionSalt = salt;
   saveNodes = [];
@@ -2628,10 +2881,15 @@ async function unlockSaveSection() {
   if (!p1 || !packed) return;
   try {
     const res = await decryptSavePayload(p1, packed);
-    saveSessionKey = res.key;
     saveSessionSalt = res.salt;
     saveNodes = res.nodes;
     saveStatusMsg = '';
+    if (res.upgraded) {
+      saveSessionKey = await deriveCryptoKey(p1, res.salt, 150000);
+      await persistSaveNodes();
+    } else {
+      saveSessionKey = res.key;
+    }
     renderMainPane();
   } catch (e) {
     saveStatusMsg = 'Неверный мастер-пароль';
@@ -2651,7 +2909,7 @@ async function changeSavePassword() {
   const newPw = prompt('Введите новый мастер-пароль (минимум 4 символа):');
   if (!newPw || newPw.trim().length < 4) return;
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await deriveCryptoKey(newPw.trim(), salt);
+  const key = await deriveCryptoKey(newPw.trim(), salt, 150000);
   saveSessionKey = key;
   saveSessionSalt = salt;
   await persistSaveNodes();
@@ -2730,8 +2988,8 @@ function clearCurrentSection() {
     showToast('Папка очищена');
     return;
   }
-  state.messages.filter(m => m.tab === tabId).forEach(m => state.deletedIds.push(m.id));
-  state.messages = state.messages.filter(m => m.tab !== tabId);
+  state.messages.filter(m => (m.tab || 'main') === tabId).forEach(m => state.deletedIds.push(m.id));
+  state.messages = state.messages.filter(m => (m.tab || 'main') !== tabId);
   renderMainPane();
   scheduleSync();
   showToast('Вкладка очищена');
@@ -2747,13 +3005,39 @@ function renderAll() {
   }
 }
 
+/* Автоподъём активного поля ввода над экранной клавиатурой на телефоне */
+document.addEventListener('focusin', (e) => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (isTouchMobile() && (tag === 'TEXTAREA' || tag === 'INPUT' || e.target.isContentEditable)) {
+    setTimeout(() => {
+      try {
+        e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {}
+    }, 320);
+  }
+});
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => {
+    const active = document.activeElement;
+    if (isTouchMobile() && active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT')) {
+      setTimeout(() => {
+        try {
+          active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (err) {}
+      }, 120);
+    }
+  });
+}
+
 /* Инициализация */
 loadLocalState();
 renderAll();
-syncWithCloud();
-setInterval(() => {
-  if ((localStorage.getItem(TOKEN_KEY) || '').trim()) {
-    syncWithCloud();
+syncWithCloud(false);
+setInterval(async () => {
+  const tok = await getSavedToken();
+  if (tok && initialCloudPullDone) {
+    syncWithCloud(true);
   }
 }, 5000);
 </script>
